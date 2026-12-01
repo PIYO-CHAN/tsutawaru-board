@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>教材ビジュアル翻訳スタジオ（日→越 精密保護エディタ）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-sub: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: #e0f2fe;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --guard: #16a34a;
+      --guard-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Zen Maru Gothic', 'Be Vietnam Pro', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ロック画面（認証ゲート） */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background-color: #e2e8f0;
+      background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .lock-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);
+      width: 100%;
+      max-width: 420px;
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .lock-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lock-badge-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lock-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .lock-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .lock-error {
+      background: var(--danger-soft);
+      border: 1px solid #fca5a5;
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .lock-gas-details {
+      border-top: 1px solid var(--border-light);
+      padding-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .lock-gas-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary-hover);
+      margin-bottom: 8px;
+    }
+
+    /* ヘッダー */
+    header {
+      height: 58px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* ボタン共通 */
+    button {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-sub);
+      border-color: #94a3b8;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    button.btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.btn-accent:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.btn-guard {
+      color: #15803d;
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    button.btn-guard:hover:not(:disabled) {
+      background: var(--guard-soft);
+    }
+
+    button.btn-guard.btn-active {
+      background: var(--guard-soft);
+      color: #166534;
+      border-color: var(--guard);
+    }
+
+    button.btn-danger {
+      color: var(--danger);
+      border-color: #fca5a5;
+      background: #fff;
+    }
+
+    button.btn-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+    }
+
+    button.btn-active {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border-color: var(--primary);
+    }
+
+    button.btn-subtle {
+      font-size: 0.75rem;
+      padding: 5px 8px;
+      background: var(--bg-sub);
+      color: var(--text-muted);
+    }
+
+    /* メイン3カラムレイアウト */
+    .workspace {
+      display: grid;
+      grid-template-columns: 175px 1fr 330px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* 左サイドバー：ページ一覧 */
+    .sidebar-left {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .panel-header {
+      padding: 10px 12px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-sub);
+    }
+
+    .page-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .page-thumb {
+      border: 2px solid var(--border-light);
+      border-radius: 8px;
+      padding: 6px;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      position: relative;
+    }
+
+    .page-thumb.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .page-thumb img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+      border: 1px solid var(--border-light);
+    }
+
+    .page-thumb-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 700;
+    }
+
+    .badge-done {
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+
+    .badge-wait {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .badge-kind {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.69rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .badge-guard {
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.69rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* 中央キャンバスエリア */
+    .canvas-stage {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background-color: #e2e8f0;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px;
+      position: relative;
+    }
+
+    .stage-toolbar {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .canvas-scroll {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      box-shadow: var(--shadow-md);
+      background: #fff;
+      line-height: 0;
+      transform-origin: top center;
+    }
+
+    #mainCanvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      cursor: default;
+      touch-action: none;
+    }
+
+    /* ドロップゾーン（初期画面） */
+    .drop-overlay {
+      position: absolute;
+      inset: 20px;
+      border: 3px dashed #94a3b8;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      z-index: 15;
+    }
+
+    .drop-overlay.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .drop-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .drop-desc {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      max-width: 520px;
+    }
+
+    .privacy-note {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 0.77rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      max-width: 520px;
+      line-height: 1.45;
+    }
+
+    /* 右サイドバー：プロパティ編集 */
+    .sidebar-right {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .prop-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    textarea, input[type="text"], input[type="password"], select {
+      font-family: 'Be Vietnam Pro', 'Zen Maru Gothic', sans-serif;
+      font-size: 0.85rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text-main);
+      width: 100%;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .ja-preview {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      min-height: 32px;
+      user-select: text;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .color-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="color"] {
+      width: 34px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .smart-panel {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .guard-panel {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .empty-prop {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      padding: 20px 12px;
+      line-height: 1.65;
+      background: var(--bg-sub);
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+    }
+
+    /* ステータスバー */
+    .status-bar {
+      height: 30px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .modal-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-sub);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* ローディングオーバーレイ */
+    .loading-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(3px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 250;
+    }
+
+    .loading-mask.open {
+      display: flex;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid var(--primary-soft);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ロック画面（先生専用認証ゲート） -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-head">
+        <div class="lock-badge-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="lock-title">教材ビジュアル翻訳スタジオ</div>
+          <div class="lock-sub">先生専用ツール（パスワード認証が必要です）</div>
+        </div>
+      </div>
+
+      <div id="lockErrorMsg" class="lock-error hidden"></div>
+
+      <form id="lockForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field-group">
+          <div class="field-label"><span>先生用パスワード</span></div>
+          <input type="password" id="lockPassInput" placeholder="パスワードを入力" autocomplete="current-password" required>
+        </div>
+        <button type="submit" id="btnUnlockSubmit" class="btn-primary" style="width:100%;padding:10px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+          認証して開く
+        </button>
+      </form>
+
+      <details class="lock-gas-details" id="lockGasDetails">
+        <summary>接続先GAS URLの設定（初回・直接起動時）</summary>
+        <div class="field-group">
+          <input type="text" id="lockGasInput" placeholder="https://script.google.com/macros/s/.../exec">
+          <span style="font-size:0.72rem;color:var(--text-muted);line-height:1.45;">
+            つたわるボードの先生画面から開く場合は自動連携されるため入力不要です。直接開く場合はGASのウェブアプリURLを一度登録してください。
+          </span>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- アプリ本体コンテナ（認証後のみ表示） -->
+  <div id="appContainer" class="hidden" style="display:flex;flex-direction:column;height:100vh;overflow:hidden;">
+    <!-- ヘッダー -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+          </svg>
+        </div>
+        <span>教材ビジュアル翻訳スタジオ（日→越 精密保護）</span>
+      </div>
+
+      <div class="header-actions">
+        <input type="file" id="fileInput" accept="application/pdf,image/png,image/jpeg,image/webp" multiple class="hidden">
+        <button id="btnOpenFile">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          PDF・画像を開く
+        </button>
+        <button id="btnTranslatePage" class="btn-primary" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          このページを翻訳
+        </button>
+        <button id="btnTranslateAll" class="btn-accent" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          全ページ一括翻訳
+        </button>
+        <button id="btnExportPng" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          PNG保存
+        </button>
+        <button id="btnExportPdf" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+          全ページPDF出力
+        </button>
+        <button id="btnSettings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          設定
+        </button>
+        <button id="btnLockNow" class="btn-danger" title="作業画面をロックして閉じる">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          ロック
+        </button>
+      </div>
+    </header>
+
+    <!-- メインワークスペース -->
+    <div class="workspace">
+      <!-- 左：ページサムネイル一覧 -->
+      <aside class="sidebar-left">
+        <div class="panel-header">
+          <span>ページ一覧</span>
+          <span id="pageCountLabel">0 枚</span>
+        </div>
+        <div class="page-list" id="pageList"></div>
+      </aside>
+
+      <!-- 中央：キャンバスプレビュー＆直接編集 -->
+      <main class="canvas-stage" id="canvasStage">
+        <div class="stage-toolbar">
+          <div class="toolbar-group">
+            <button id="btnAddBox" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              翻訳枠追加
+            </button>
+            <button id="btnAddGuard" class="btn-guard" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              保護枠追加（□・数字）
+            </button>
+            <button id="btnToggleBoxes" class="btn-active" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="4 4"/></svg>
+              編集枠線
+            </button>
+            <button id="btnToggleGuards" class="btn-guard btn-active" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+              保護領域表示
+            </button>
+            <button id="btnCompareOrig" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              長押しで原文
+            </button>
+          </div>
+          <div class="toolbar-group">
+            <button id="btnZoomOut" disabled>-</button>
+            <span id="zoomLabel" style="font-size:0.79rem;font-weight:700;min-width:42px;text-align:center;">100%</span>
+            <button id="btnZoomIn" disabled>+</button>
+          </div>
+        </div>
+
+        <div class="canvas-scroll" id="canvasScroll">
+          <div class="drop-overlay" id="dropOverlay">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>
+            </svg>
+            <div class="drop-title">教科書のPDFまたは画像をここにドロップ</div>
+            <div class="drop-desc">
+              数直線の弧線・数字・穴埋め四角（□）を<strong>AI保護枠＋曲線・中空四角ピクセル解析</strong>の二重防御で自動保護し、日本語だけを背景補間消去してベトナム語を上書きします。<br>
+              PDF（全ページ展開）・JPG/PNG・<strong>Ctrl+V</strong> スクショ貼り付け対応。
+            </div>
+            <button class="btn-primary" id="btnOverlaySelect">ファイルを選択する</button>
+            <div class="privacy-note">
+              <strong>個人情報保護の注意：</strong> オンラインAIで文字認識・翻訳を行うため、児童の実名・顔写真・成績等の個人情報が含まれるデータは読み込まないでください。
+            </div>
+          </div>
+
+          <div class="canvas-wrapper hidden" id="canvasWrapper">
+            <canvas id="mainCanvas"></canvas>
+          </div>
+        </div>
+      </main>
+
+      <!-- 右：選択枠のプロパティ微調整 -->
+      <aside class="sidebar-right">
+        <div class="panel-header">
+          <span>選択枠の微調整</span>
+          <span id="boxCountLabel">翻訳0 / 保護0</span>
+        </div>
+        <div class="prop-body" id="propBody">
+          <div class="empty-prop" id="emptyProp">
+            プレビュー上の<strong>青い枠（翻訳枠）</strong>または<strong>緑の枠（保護枠）</strong>をクリックすると微調整できます。<br><br>
+            <strong>操作ヒント：</strong><br>
+            ・枠内ドラッグで移動（矢印キーで1px移動）<br>
+            ・<strong>4隅のハンドル</strong>をドラッグして伸縮<br>
+            ・消したくない□や数字は「保護枠追加」で囲むと絶対に消えません
+          </div>
+
+          <!-- 翻訳枠用プロパティフォーム -->
+          <div id="propForm" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+            <div class="field-group">
+              <div class="field-label">
+                <span>検出された日本語（原文）</span>
+                <span class="badge-kind" id="propKindBadge">本文</span>
+              </div>
+              <div class="ja-preview" id="propJa"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label"><span>ベトナム語訳（編集可）</span></div>
+              <textarea id="propVi" rows="3" placeholder="ベトナム語を入力"></textarea>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <span>文字サイズ</span>
+                <label class="check-line" style="font-size:0.74rem;">
+                  <input type="checkbox" id="propAutoFit" checked> 枠に自動フィット
+                </label>
+              </div>
+              <div class="row-2">
+                <input type="range" id="propFontRange" min="8" max="72" value="18">
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <button id="btnFontMinus" style="padding:4px 8px;">-</button>
+                  <span id="propFontVal" style="font-size:0.81rem;font-weight:700;min-width:34px;text-align:center;">18px</span>
+                  <button id="btnFontPlus" style="padding:4px 8px;">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label"><span>文字揃え・太字</span></div>
+              <div class="row-2">
+                <select id="propAlign">
+                  <option value="left">左揃え</option>
+                  <option value="center">中央揃え</option>
+                  <option value="right">右揃え</option>
+                </select>
+                <select id="propWeight">
+                  <option value="500">標準 (Medium)</option>
+                  <option value="700">太字 (Bold)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 精密背景処理モード -->
+            <div class="field-group">
+              <div class="field-label"><span>元の日本語の消し方（背景透過・保護）</span></div>
+              <select id="propBgMode">
+                <option value="smart">精密文字消去（数直線・弧線・□保護）</option>
+                <option value="solid">四角くベタ塗りつぶし（完全消去）</option>
+                <option value="transparent">完全透過（元の画像を消さない）</option>
+              </select>
+            </div>
+
+            <!-- 精密消去オプションパネル（smart時のみ表示） -->
+            <div id="smartOptionsPanel" class="smart-panel">
+              <div class="field-group">
+                <div class="field-label">
+                  <span>文字消去の感度</span>
+                  <span id="propThresholdVal" style="color:var(--primary-hover);">40</span>
+                </div>
+                <input type="range" id="propSmartThreshold" min="15" max="115" value="40">
+                <div style="display:flex;justify-content:space-between;font-size:0.67rem;color:var(--text-muted);">
+                  <span>弱め（薄い線を残す）</span>
+                  <span>強め（消し残し除去）</span>
+                </div>
+              </div>
+              <label class="check-line">
+                <input type="checkbox" id="propLocalInpaint" checked>
+                周囲の背景色で自動補間（色ムラ・影に馴染ませる）
+              </label>
+              <label class="check-line">
+                <input type="checkbox" id="propProtectLines" checked>
+                数直線の直線・弧線・カラー枠線を自動保護
+              </label>
+              <label class="check-line">
+                <input type="checkbox" id="propProtectHollow" checked>
+                枠内の穴埋め四角（□・解答ボックス）を自動保護
+              </label>
+              <label class="check-line">
+                <input type="checkbox" id="propTextHalo" checked>
+                訳文に背景色の縁取りを付ける（線上の視認性UP）
+              </label>
+            </div>
+
+            <div class="row-2">
+              <div class="field-group">
+                <div class="field-label"><span>文字色</span></div>
+                <div class="color-control">
+                  <input type="color" id="propTextColor" value="#1e293b">
+                  <button id="btnPickTextColor" title="画像から文字色をスポイト取得" style="padding:5px 7px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label"><span>基準背景色（縁色）</span></div>
+                <div class="color-control">
+                  <input type="color" id="propBgColor" value="#ffffff">
+                  <button id="btnPickBgColor" title="画像から背景色をスポイト取得" style="padding:5px 7px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button id="btnApplyBgModeAll" class="btn-subtle" style="width:100%;">
+              この背景処理設定をこのページの全翻訳枠に適用
+            </button>
+
+            <div style="border-top:1px solid var(--border-light);padding-top:9px;">
+              <button id="btnDeleteBox" class="btn-danger" style="width:100%;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                この翻訳枠を削除
+              </button>
+            </div>
+          </div>
+
+          <!-- 保護枠用プロパティフォーム（独立要素で切替） -->
+          <div id="guardForm" class="hidden guard-panel">
+            <div class="field-label">
+              <span>選択中の保護枠</span>
+              <span class="badge-guard">消去禁止ガード</span>
+            </div>
+            <div class="field-group">
+              <div class="field-label"><span>保護対象ラベル</span></div>
+              <input type="text" id="guardLabelInput" placeholder="例: 穴埋め□ / 数直線数字">
+            </div>
+            <div style="font-size:0.76rem;color:#166534;line-height:1.55;">
+              この緑枠と重なる領域は、翻訳枠の下にあっても<strong>元の画像ピクセルが100%そのまま残ります</strong>（書き出し時のPNG/PDFに緑枠自体は印字されません）。
+            </div>
+            <button id="btnDeleteGuard" class="btn-danger" style="width:100%;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              この保護枠を削除
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ステータスバー -->
+    <div class="status-bar">
+      <span id="statusText">準備完了：PDFまたは画像ファイルを読み込んでください。</span>
+      <span id="apiStatusBadge">認証済み（GAS連携）</span>
+    </div>
+  </div>
+
+  <!-- 設定モーダル -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>接続・翻訳スタイル設定</span>
+        <button id="btnCloseSettings" style="padding:5px;" aria-label="閉じる">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <div class="field-label"><span>Google Apps Script ウェブアプリURL</span></div>
+          <input type="text" id="inputGasUrl" placeholder="https://script.google.com/macros/s/.../exec">
+          <div style="font-size:0.75rem;color:var(--text-muted);line-height:1.5;margin-top:3px;">
+            つたわるボードと共通のGAS URLを使用します。パスワード照合とGemini API呼び出しをすべてGAS側で安全に実行します。
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label"><span>教科・翻訳スタイル補助指示（任意）</span></div>
+          <input type="text" id="inputSubjectHint" value="日本の小学校の算数・学校教材プリント。ベトナム人の小学生に分かりやすい自然な表現で翻訳する。">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelSettings">キャンセル</button>
+        <button id="btnSaveSettings" class="btn-primary">設定を保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ローディング表示 -->
+  <div class="loading-mask" id="loadingMask">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-weight:700;font-size:1rem;">処理中...</div>
+    <div id="loadingSub" style="font-size:0.82rem;color:var(--text-muted);"></div>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const SESSION_AUTH_KEY = 'tsutawaru_teacher_auth_v1';
+    const LOCAL_CFG_KEY = 'overlay_translator_cfg_v2';
+
+    const state = {
+      authenticated: false,
+      passcode: '',
+      pages: [], // { id, name, img, origCanvas, origCtx, width, height, boxes: [], protectedAreas: [], translated: false }
+      currentPageIndex: -1,
+      selectedItem: null, // { type: 'box' | 'guard', id: string } | null
+      showBoxOutlines: true,
+      showGuardOutlines: true,
+      compareOriginal: false,
+      zoom: 1.0,
+      eyedropperTarget: null, // 'bg' | 'text' | null
+      dragState: null,
+      config: {
+        gasUrl: '',
+        subjectHint: '日本の小学校の算数・学校教材プリント。ベトナム人の小学生に分かりやすい自然な表現で翻訳する。'
+      }
+    };
+
+    const el = {
+      lockScreen: document.getElementById('lockScreen'),
+      lockForm: document.getElementById('lockForm'),
+      lockPassInput: document.getElementById('lockPassInput'),
+      lockGasDetails: document.getElementById('lockGasDetails'),
+      lockGasInput: document.getElementById('lockGasInput'),
+      lockErrorMsg: document.getElementById('lockErrorMsg'),
+      btnUnlockSubmit: document.getElementById('btnUnlockSubmit'),
+      appContainer: document.getElementById('appContainer'),
+      btnLockNow: document.getElementById('btnLockNow'),
+
+      fileInput: document.getElementById('fileInput'),
+      btnOpenFile: document.getElementById('btnOpenFile'),
+      btnOverlaySelect: document.getElementById('btnOverlaySelect'),
+      btnTranslatePage: document.getElementById('btnTranslatePage'),
+      btnTranslateAll: document.getElementById('btnTranslateAll'),
+      btnExportPng: document.getElementById('btnExportPng'),
+      btnExportPdf: document.getElementById('btnExportPdf'),
+      btnSettings: document.getElementById('btnSettings'),
+      pageList: document.getElementById('pageList'),
+      pageCountLabel: document.getElementById('pageCountLabel'),
+      canvasStage: document.getElementById('canvasStage'),
+      canvasScroll: document.getElementById('canvasScroll'),
+      dropOverlay: document.getElementById('dropOverlay'),
+      canvasWrapper: document.getElementById('canvasWrapper'),
+      mainCanvas: document.getElementById('mainCanvas'),
+      btnAddBox: document.getElementById('btnAddBox'),
+      btnAddGuard: document.getElementById('btnAddGuard'),
+      btnToggleBoxes: document.getElementById('btnToggleBoxes'),
+      btnToggleGuards: document.getElementById('btnToggleGuards'),
+      btnCompareOrig: document.getElementById('btnCompareOrig'),
+      btnZoomOut: document.getElementById('btnZoomOut'),
+      btnZoomIn: document.getElementById('btnZoomIn'),
+      zoomLabel: document.getElementById('zoomLabel'),
+      boxCountLabel: document.getElementById('boxCountLabel'),
+      emptyProp: document.getElementById('emptyProp'),
+      propForm: document.getElementById('propForm'),
+      guardForm: document.getElementById('guardForm'),
+      guardLabelInput: document.getElementById('guardLabelInput'),
+      btnDeleteGuard: document.getElementById('btnDeleteGuard'),
+      propKindBadge: document.getElementById('propKindBadge'),
+      propJa: document.getElementById('propJa'),
+      propVi: document.getElementById('propVi'),
+      propAutoFit: document.getElementById('propAutoFit'),
+      propFontRange: document.getElementById('propFontRange'),
+      propFontVal: document.getElementById('propFontVal'),
+      btnFontMinus: document.getElementById('btnFontMinus'),
+      btnFontPlus: document.getElementById('btnFontPlus'),
+      propAlign: document.getElementById('propAlign'),
+      propWeight: document.getElementById('propWeight'),
+      propBgMode: document.getElementById('propBgMode'),
+      smartOptionsPanel: document.getElementById('smartOptionsPanel'),
+      propSmartThreshold: document.getElementById('propSmartThreshold'),
+      propThresholdVal: document.getElementById('propThresholdVal'),
+      propLocalInpaint: document.getElementById('propLocalInpaint'),
+      propProtectLines: document.getElementById('propProtectLines'),
+      propProtectHollow: document.getElementById('propProtectHollow'),
+      propTextHalo: document.getElementById('propTextHalo'),
+      propTextColor: document.getElementById('propTextColor'),
+      btnPickTextColor: document.getElementById('btnPickTextColor'),
+      propBgColor: document.getElementById('propBgColor'),
+      btnPickBgColor: document.getElementById('btnPickBgColor'),
+      btnApplyBgModeAll: document.getElementById('btnApplyBgModeAll'),
+      btnDeleteBox: document.getElementById('btnDeleteBox'),
+      statusText: document.getElementById('statusText'),
+      apiStatusBadge: document.getElementById('apiStatusBadge'),
+      settingsModal: document.getElementById('settingsModal'),
+      btnCloseSettings: document.getElementById('btnCloseSettings'),
+      btnCancelSettings: document.getElementById('btnCancelSettings'),
+      btnSaveSettings: document.getElementById('btnSaveSettings'),
+      inputGasUrl: document.getElementById('inputGasUrl'),
+      inputSubjectHint: document.getElementById('inputSubjectHint'),
+      loadingMask: document.getElementById('loadingMask'),
+      loadingText: document.getElementById('loadingText'),
+      loadingSub: document.getElementById('loadingSub')
+    };
+
+    const ctx = el.mainCanvas.getContext('2d');
+
+    function init() {
+      loadConfig();
+      bindEvents();
+      checkInitialAuth();
+    }
+
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem(LOCAL_CFG_KEY);
+        if (saved) Object.assign(state.config, JSON.parse(saved));
+      } catch (e) {}
+
+      // URLに ?gas=... がある場合のみGAS URLを取得（パスコードはURLに載せない）
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('gas')) {
+        state.config.gasUrl = params.get('gas');
+        saveConfig();
+      }
+      el.lockGasInput.value = state.config.gasUrl || '';
+      if (!state.config.gasUrl) {
+        el.lockGasDetails.open = true;
+      }
+    }
+
+    function saveConfig() {
+      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(state.config));
+      updateApiBadge();
+    }
+
+    function updateApiBadge() {
+      if (state.config.gasUrl) {
+        el.apiStatusBadge.textContent = '先生認証済み・GAS連携中';
+        el.apiStatusBadge.style.color = '#0f766e';
+      } else {
+        el.apiStatusBadge.textContent = 'GAS URL未設定';
+        el.apiStatusBadge.style.color = '#dc2626';
+      }
+    }
+
+    // 先生画面（index.html）から遷移した場合の自動認証確認
+    async function checkInitialAuth() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_AUTH_KEY);
+        if (raw) {
+          const authObj = JSON.parse(raw);
+          if (authObj && authObj.passcode) {
+            if (authObj.gasUrl) {
+              state.config.gasUrl = authObj.gasUrl;
+              saveConfig();
+            }
+            if (state.config.gasUrl) {
+              // 体感待ち時間なくロックを解除しつつ、バックグラウンドでGAS再検証
+              unlockApp(authObj.passcode);
+              const ok = await verifyPasscodeWithGas(authObj.passcode, state.config.gasUrl);
+              if (!ok) {
+                lockApp('セッションの有効期限が切れたか、パスワードが一致しません。再度入力してください。');
+              }
+              return;
+            }
+          }
+        }
+      } catch (e) {}
+
+      lockApp('');
+    }
+
+    function unlockApp(passcode) {
+      state.authenticated = true;
+      state.passcode = passcode;
+      el.lockScreen.classList.add('hidden');
+      el.appContainer.classList.remove('hidden');
+      el.lockErrorMsg.classList.add('hidden');
+      updateApiBadge();
+    }
+
+    function lockApp(errorMessage = '') {
+      state.authenticated = false;
+      state.passcode = '';
+      sessionStorage.removeItem(SESSION_AUTH_KEY);
+      el.appContainer.classList.add('hidden');
+      el.lockScreen.classList.remove('hidden');
+      el.lockPassInput.value = '';
+      el.lockGasInput.value = state.config.gasUrl || '';
+      if (!state.config.gasUrl) el.lockGasDetails.open = true;
+
+      if (errorMessage) {
+        el.lockErrorMsg.textContent = errorMessage;
+        el.lockErrorMsg.classList.remove('hidden');
+      } else {
+        el.lockErrorMsg.classList.add('hidden');
+      }
+      setTimeout(() => el.lockPassInput.focus(), 50);
+    }
+
+    async function verifyPasscodeWithGas(passcode, gasUrl) {
+      const res = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'verifyPasscode',
+          passcode
+        })
+      });
+      if (!res.ok) throw new Error(`GAS通信エラー (${res.status})`);
+      const json = await res.json();
+      return !!json.ok;
+    }
+
+    function setStatus(msg) {
+      el.statusText.textContent = msg;
+    }
+
+    function showLoading(title, sub = '') {
+      el.loadingText.textContent = title;
+      el.loadingSub.textContent = sub;
+      el.loadingMask.classList.add('open');
+    }
+
+    function hideLoading() {
+      el.loadingMask.classList.remove('open');
+    }
+
+    // イベント登録
+    function bindEvents() {
+      // ロック画面フォーム送信
+      el.lockForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pass = el.lockPassInput.value.trim();
+        const gasUrl = el.lockGasInput.value.trim();
+
+        if (!gasUrl) {
+          el.lockGasDetails.open = true;
+          el.lockErrorMsg.textContent = '接続先GAS URLを入力してください。';
+          el.lockErrorMsg.classList.remove('hidden');
+          el.lockGasInput.focus();
+          return;
+        }
+        if (!pass) return;
+
+        el.btnUnlockSubmit.disabled = true;
+        el.lockErrorMsg.classList.add('hidden');
+        showLoading('先生用パスワードを照合しています...', 'GASサーバーと通信中');
+
+        try {
+          const ok = await verifyPasscodeWithGas(pass, gasUrl);
+          if (ok) {
+            state.config.gasUrl = gasUrl;
+            saveConfig();
+            sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({
+              passcode: pass,
+              gasUrl,
+              verifiedAt: Date.now()
+            }));
+            unlockApp(pass);
+          } else {
+            el.lockErrorMsg.textContent = 'パスワードが正しくありません。';
+            el.lockErrorMsg.classList.remove('hidden');
+            el.lockPassInput.select();
+          }
+        } catch (err) {
+          el.lockErrorMsg.textContent = '認証通信エラー：GAS URLまたはデプロイ設定を確認してください。';
+          el.lockErrorMsg.classList.remove('hidden');
+        } finally {
+          hideLoading();
+          el.btnUnlockSubmit.disabled = false;
+        }
+      });
+
+      // 即時ロックボタン
+      el.btnLockNow.addEventListener('click', () => {
+        lockApp('');
+      });
+
+      // ファイル読込
+      el.btnOpenFile.addEventListener('click', () => el.fileInput.click());
+      el.btnOverlaySelect.addEventListener('click', () => el.fileInput.click());
+      el.fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) handleFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      // ドラッグ＆ドロップ
+      ['dragenter', 'dragover'].forEach(evt => {
+        el.canvasStage.addEventListener(evt, (e) => {
+          if (!state.authenticated) return;
+          e.preventDefault();
+          el.dropOverlay.classList.add('dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        el.canvasStage.addEventListener(evt, (e) => {
+          if (!state.authenticated) return;
+          e.preventDefault();
+          el.dropOverlay.classList.remove('dragover');
+        });
+      });
+      el.canvasStage.addEventListener('drop', (e) => {
+        if (!state.authenticated) return;
+        if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+
+      // Ctrl+V 画像貼り付け
+      window.addEventListener('paste', (e) => {
+        if (!state.authenticated) return;
+        const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+        const files = [];
+        for (const item of items) {
+          if (item.kind === 'file' && item.type.startsWith('image/')) {
+            files.push(item.getAsFile());
+          }
+        }
+        if (files.length > 0) handleFiles(files);
+      });
+
+      // キーボード微移動・削除
+      window.addEventListener('keydown', (e) => {
+        if (!state.authenticated) return;
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+        const page = getCurrentPage();
+        const target = getSelectedRectObject();
+        if (!page || !target) return;
+
+        const step = e.shiftKey ? 5 : 1;
+        let moved = false;
+        if (e.key === 'ArrowLeft') { target.x = Math.max(0, target.x - step); moved = true; }
+        else if (e.key === 'ArrowRight') { target.x = Math.min(page.width - target.w, target.x + step); moved = true; }
+        else if (e.key === 'ArrowUp') { target.y = Math.max(0, target.y - step); moved = true; }
+        else if (e.key === 'ArrowDown') { target.y = Math.min(page.height - target.h, target.y + step); moved = true; }
+        else if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          deleteSelectedItem();
+          return;
+        }
+
+        if (moved) {
+          e.preventDefault();
+          if (state.selectedItem.type === 'box') invalidateSmartCache(target);
+          else invalidateAllSmartCaches(page);
+          renderCanvas();
+        }
+      });
+
+      // 翻訳実行
+      el.btnTranslatePage.addEventListener('click', () => translateSinglePage(state.currentPageIndex));
+      el.btnTranslateAll.addEventListener('click', translateAllPages);
+
+      // 書き出し
+      el.btnExportPng.addEventListener('click', exportCurrentPng);
+      el.btnExportPdf.addEventListener('click', exportAllPdf);
+
+      // ツールバー操作
+      el.btnAddBox.addEventListener('click', addManualBox);
+      el.btnAddGuard.addEventListener('click', addManualGuard);
+      el.btnToggleBoxes.addEventListener('click', () => {
+        state.showBoxOutlines = !state.showBoxOutlines;
+        el.btnToggleBoxes.classList.toggle('btn-active', state.showBoxOutlines);
+        renderCanvas();
+      });
+      el.btnToggleGuards.addEventListener('click', () => {
+        state.showGuardOutlines = !state.showGuardOutlines;
+        el.btnToggleGuards.classList.toggle('btn-active', state.showGuardOutlines);
+        renderCanvas();
+      });
+
+      // 原文比較（長押し）
+      const startCompare = () => { state.compareOriginal = true; renderCanvas(); };
+      const endCompare = () => { state.compareOriginal = false; renderCanvas(); };
+      el.btnCompareOrig.addEventListener('pointerdown', startCompare);
+      el.btnCompareOrig.addEventListener('pointerup', endCompare);
+      el.btnCompareOrig.addEventListener('pointerleave', endCompare);
+      el.btnCompareOrig.addEventListener('pointercancel', endCompare);
+
+      // ズーム
+      el.btnZoomIn.addEventListener('click', () => setZoom(state.zoom + 0.15));
+      el.btnZoomOut.addEventListener('click', () => setZoom(state.zoom - 0.15));
+
+      // キャンバス上ポインター操作
+      el.mainCanvas.addEventListener('pointerdown', onCanvasPointerDown);
+      window.addEventListener('pointermove', onCanvasPointerMove);
+      window.addEventListener('pointerup', onCanvasPointerUp);
+
+      // 右プロパティ変更
+      el.propVi.addEventListener('input', () => updateSelectedBox({ vi: el.propVi.value }));
+      el.propAutoFit.addEventListener('change', () => {
+        updateSelectedBox({ autoFit: el.propAutoFit.checked });
+        syncPropPanel();
+      });
+      el.propFontRange.addEventListener('input', () => {
+        updateSelectedBox({ autoFit: false, fontSize: Number(el.propFontRange.value) });
+        syncPropPanel();
+      });
+      el.btnFontMinus.addEventListener('click', () => {
+        const box = getSelectedBox();
+        if (!box) return;
+        updateSelectedBox({ autoFit: false, fontSize: Math.max(8, box.fontSize - 2) });
+        syncPropPanel();
+      });
+      el.btnFontPlus.addEventListener('click', () => {
+        const box = getSelectedBox();
+        if (!box) return;
+        updateSelectedBox({ autoFit: false, fontSize: Math.min(96, box.fontSize + 2) });
+        syncPropPanel();
+      });
+      el.propAlign.addEventListener('change', () => updateSelectedBox({ align: el.propAlign.value }));
+      el.propWeight.addEventListener('change', () => updateSelectedBox({ fontWeight: el.propWeight.value }));
+
+      // 精密背景処理コントロール
+      el.propBgMode.addEventListener('change', () => {
+        const mode = el.propBgMode.value;
+        updateSelectedBox({ bgMode: mode, textHalo: mode !== 'solid' }, true);
+        syncPropPanel();
+      });
+      el.propSmartThreshold.addEventListener('input', () => {
+        const val = Number(el.propSmartThreshold.value);
+        el.propThresholdVal.textContent = String(val);
+        updateSelectedBox({ smartThreshold: val }, true);
+      });
+      el.propLocalInpaint.addEventListener('change', () => {
+        updateSelectedBox({ localInpaint: el.propLocalInpaint.checked }, true);
+      });
+      el.propProtectLines.addEventListener('change', () => {
+        updateSelectedBox({ protectLines: el.propProtectLines.checked }, true);
+      });
+      el.propProtectHollow.addEventListener('change', () => {
+        updateSelectedBox({ protectHollow: el.propProtectHollow.checked }, true);
+      });
+      el.propTextHalo.addEventListener('change', () => {
+        updateSelectedBox({ textHalo: el.propTextHalo.checked });
+      });
+
+      el.propTextColor.addEventListener('input', () => updateSelectedBox({ textColor: el.propTextColor.value }, true));
+      el.propBgColor.addEventListener('input', () => updateSelectedBox({ bgColor: el.propBgColor.value }, true));
+
+      // スポイト起動
+      el.btnPickBgColor.addEventListener('click', () => {
+        state.eyedropperTarget = 'bg';
+        el.mainCanvas.style.cursor = 'crosshair';
+        setStatus('スポイトモード：画像上の背景色にしたい場所をクリックしてください。');
+      });
+      el.btnPickTextColor.addEventListener('click', () => {
+        state.eyedropperTarget = 'text';
+        el.mainCanvas.style.cursor = 'crosshair';
+        setStatus('スポイトモード：画像上の文字色にしたい場所をクリックしてください。');
+      });
+
+      // 背景設定の一括適用
+      el.btnApplyBgModeAll.addEventListener('click', () => {
+        const page = getCurrentPage();
+        const sel = getSelectedBox();
+        if (!page || !sel) return;
+        for (const b of page.boxes) {
+          b.bgMode = sel.bgMode;
+          b.smartThreshold = sel.smartThreshold;
+          b.localInpaint = sel.localInpaint;
+          b.protectLines = sel.protectLines;
+          b.protectHollow = sel.protectHollow;
+          b.textHalo = sel.textHalo;
+          invalidateSmartCache(b);
+        }
+        renderCanvas();
+        updateThumbnail(state.currentPageIndex);
+        setStatus('このページの全翻訳枠に背景処理設定を適用しました。');
+      });
+
+      // 保護枠ラベル変更・削除
+      el.guardLabelInput.addEventListener('input', () => {
+        const g = getSelectedGuard();
+        if (g) g.label = el.guardLabelInput.value;
+      });
+      el.btnDeleteBox.addEventListener('click', deleteSelectedItem);
+      el.btnDeleteGuard.addEventListener('click', deleteSelectedItem);
+
+      // 設定モーダル
+      el.btnSettings.addEventListener('click', openSettingsModal);
+      el.btnCloseSettings.addEventListener('click', () => el.settingsModal.classList.remove('open'));
+      el.btnCancelSettings.addEventListener('click', () => el.settingsModal.classList.remove('open'));
+      el.btnSaveSettings.addEventListener('click', () => {
+        state.config.gasUrl = el.inputGasUrl.value.trim();
+        state.config.subjectHint = el.inputSubjectHint.value.trim();
+        saveConfig();
+        el.settingsModal.classList.remove('open');
+        setStatus('設定を保存しました。');
+      });
+    }
+
+    function deleteSelectedItem() {
+      const page = getCurrentPage();
+      if (!page || !state.selectedItem) return;
+      if (state.selectedItem.type === 'box') {
+        page.boxes = page.boxes.filter(b => b.id !== state.selectedItem.id);
+      } else if (state.selectedItem.type === 'guard') {
+        page.protectedAreas = page.protectedAreas.filter(g => g.id !== state.selectedItem.id);
+        invalidateAllSmartCaches(page);
+      }
+      state.selectedItem = null;
+      syncPropPanel();
+      renderCanvas();
+      updateThumbnail(state.currentPageIndex);
+    }
+
+    function openSettingsModal() {
+      el.inputGasUrl.value = state.config.gasUrl;
+      el.inputSubjectHint.value = state.config.subjectHint;
+      el.settingsModal.classList.add('open');
+    }
+
+    function createPageRecord(name, img) {
+      const origCanvas = document.createElement('canvas');
+      origCanvas.width = img.width;
+      origCanvas.height = img.height;
+      const origCtx = origCanvas.getContext('2d', { willReadFrequently: true });
+      origCtx.drawImage(img, 0, 0);
+
+      return {
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        name,
+        img,
+        origCanvas,
+        origCtx,
+        width: img.width,
+        height: img.height,
+        boxes: [],
+        protectedAreas: [],
+        translated: false
+      };
+    }
+
+    // ファイル読み込み（PDF & 画像）
+    async function handleFiles(fileList) {
+      showLoading('ファイルを読み込んでいます...', 'PDFの場合は全ページを高精細画像に展開します');
+      try {
+        for (const file of fileList) {
+          if (file.type === 'application/pdf') {
+            await loadPdfFile(file);
+          } else if (file.type.startsWith('image/')) {
+            await loadImageFile(file);
+          }
+        }
+        if (state.pages.length > 0) {
+          el.dropOverlay.classList.add('hidden');
+          el.canvasWrapper.classList.remove('hidden');
+          enableControls(true);
+          renderPageList();
+          selectPage(state.currentPageIndex === -1 ? 0 : state.currentPageIndex);
+          setStatus(`合計 ${state.pages.length} ページを読み込みました。「このページを翻訳」または「全ページ一括翻訳」を押してください。`);
+        }
+      } catch (err) {
+        alert('ファイルの読み込みに失敗しました: ' + err.message);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function loadPdfFile(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const baseName = file.name.replace(/\.pdf$/i, '');
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        el.loadingSub.textContent = `${file.name} (${i} / ${pdf.numPages} ページ展開中)`;
+        const page = await pdf.getPage(i);
+        const unscaledViewport = page.getViewport({ scale: 1 });
+        const scale = Math.min(2.5, Math.max(1.6, 1700 / unscaledViewport.width));
+        const viewport = page.getViewport({ scale });
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = Math.round(viewport.width);
+        offCanvas.height = Math.round(viewport.height);
+        const offCtx = offCanvas.getContext('2d');
+        await page.render({ canvasContext: offCtx, viewport }).promise;
+
+        const img = await canvasToImage(offCanvas);
+        state.pages.push(createPageRecord(`${baseName}_P${i}`, img));
+      }
+    }
+
+    function loadImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            state.pages.push(createPageRecord(file.name.replace(/\.[^.]+$/, ''), img));
+            resolve();
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function canvasToImage(canvas) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.src = canvas.toDataURL('image/png');
+      });
+    }
+
+    function enableControls(enabled) {
+      [
+        el.btnTranslatePage, el.btnTranslateAll, el.btnExportPng, el.btnExportPdf,
+        el.btnAddBox, el.btnAddGuard, el.btnToggleBoxes, el.btnToggleGuards,
+        el.btnCompareOrig, el.btnZoomIn, el.btnZoomOut
+      ].forEach(btn => btn.disabled = !enabled);
+    }
+
+    function renderPageList() {
+      el.pageCountLabel.textContent = `${state.pages.length} 枚`;
+      el.pageList.innerHTML = '';
+
+      state.pages.forEach((p, idx) => {
+        const item = document.createElement('div');
+        item.className = 'page-thumb' + (idx === state.currentPageIndex ? ' active' : '');
+        item.addEventListener('click', () => selectPage(idx));
+
+        const thumbImg = document.createElement('img');
+        thumbImg.id = `thumb_img_${idx}`;
+        thumbImg.src = renderComposedDataUrl(p, 0.24);
+
+        const meta = document.createElement('div');
+        meta.className = 'page-thumb-meta';
+        meta.innerHTML = `
+          <span>${idx + 1}ページ</span>
+          <span class="badge ${p.translated ? 'badge-done' : 'badge-wait'}">${p.translated ? '翻訳済' : '未翻訳'}</span>
+        `;
+
+        item.appendChild(thumbImg);
+        item.appendChild(meta);
+        el.pageList.appendChild(item);
+      });
+    }
+
+    function updateThumbnail(idx) {
+      const p = state.pages[idx];
+      const imgEl = document.getElementById(`thumb_img_${idx}`);
+      if (p && imgEl) {
+        imgEl.src = renderComposedDataUrl(p, 0.24);
+      }
+      renderPageList();
+    }
+
+    function selectPage(idx) {
+      if (idx < 0 || idx >= state.pages.length) return;
+      state.currentPageIndex = idx;
+      state.selectedItem = null;
+
+      const page = state.pages[idx];
+      const availWidth = el.canvasScroll.clientWidth - 48;
+      if (availWidth > 100 && page.width > 0) {
+        state.zoom = Math.min(1.0, Math.max(0.3, availWidth / page.width));
+      }
+      updateZoomDisplay();
+      renderPageList();
+      syncPropPanel();
+      renderCanvas();
+    }
+
+    function setZoom(newZoom) {
+      state.zoom = Math.min(2.5, Math.max(0.25, newZoom));
+      updateZoomDisplay();
+      renderCanvas();
+    }
+
+    function updateZoomDisplay() {
+      el.zoomLabel.textContent = Math.round(state.zoom * 100) + '%';
+    }
+
+    function getCurrentPage() {
+      return state.pages[state.currentPageIndex] || null;
+    }
+
+    function getSelectedBox() {
+      const page = getCurrentPage();
+      if (!page || !state.selectedItem || state.selectedItem.type !== 'box') return null;
+      return page.boxes.find(b => b.id === state.selectedItem.id) || null;
+    }
+
+    function getSelectedGuard() {
+      const page = getCurrentPage();
+      if (!page || !state.selectedItem || state.selectedItem.type !== 'guard') return null;
+      return page.protectedAreas.find(g => g.id === state.selectedItem.id) || null;
+    }
+
+    function getSelectedRectObject() {
+      return getSelectedBox() || getSelectedGuard();
+    }
+
+    function containsJapanese(text) {
+      if (!text || typeof text !== 'string') return false;
+      return /[ぁ-んァ-ヶ一-龠々]/.test(text);
+    }
+
+    function trimBoxAgainstGuards(box, guards) {
+      for (const g of guards) {
+        const ix1 = Math.max(box.x, g.x);
+        const iy1 = Math.max(box.y, g.y);
+        const ix2 = Math.min(box.x + box.w, g.x + g.w);
+        const iy2 = Math.min(box.y + box.h, g.y + g.h);
+        const iw = ix2 - ix1;
+        const ih = iy2 - iy1;
+        if (iw <= 0 || ih <= 0) continue;
+
+        const overlapRatioY = ih / Math.min(box.h, g.h);
+        if (overlapRatioY < 0.45) continue;
+
+        if (g.x <= box.x + 6 && ix2 < box.x + box.w - 12 && iw < box.w * 0.65) {
+          const newX = Math.min(box.x + box.w - 14, ix2 + 2);
+          box.w = (box.x + box.w) - newX;
+          box.x = newX;
+        } else if (g.x + g.w >= box.x + box.w - 6 && ix1 > box.x + 12 && iw < box.w * 0.65) {
+          box.w = Math.max(14, (ix1 - 2) - box.x);
+        }
+      }
+    }
+
+    // AI翻訳実行（1ページ）
+    async function translateSinglePage(idx, silent = false) {
+      const page = state.pages[idx];
+      if (!page) return;
+      if (!state.authenticated || !state.passcode) {
+        lockApp('認証が必要です。パスワードを入力してください。');
+        return;
+      }
+      if (!state.config.gasUrl) {
+        alert('接続先GAS URLが未設定です。右上の「設定」から登録してください。');
+        openSettingsModal();
+        return;
+      }
+
+      if (!silent) showLoading(`${idx + 1}ページ目をAI二層解析中...`, '日本語テキストと、保護すべき数字・□・数式を分離検出しています');
+      try {
+        const result = await requestAiTranslation(page);
+        const rawBlocks = result.blocks || [];
+        const rawProtected = result.protectedAreas || [];
+
+        page.protectedAreas = rawProtected
+          .filter(p => p && Array.isArray(p.box) && p.box.length === 4)
+          .map((p, i) => {
+            const [ymin, xmin, ymax, xmax] = p.box;
+            const x = Math.max(0, Math.round((xmin / 1000) * page.width));
+            const y = Math.max(0, Math.round((ymin / 1000) * page.height));
+            const w = Math.max(8, Math.min(page.width - x, Math.round(((xmax - xmin) / 1000) * page.width)));
+            const h = Math.max(8, Math.min(page.height - y, Math.round(((ymax - ymin) / 1000) * page.height)));
+            return {
+              id: `guard_${Date.now()}_${i}`,
+              label: p.label || '保護対象',
+              x, y, w, h
+            };
+          });
+
+        const filtered = rawBlocks.filter(blk =>
+          blk && Array.isArray(blk.box) && blk.box.length === 4 && containsJapanese(blk.ja)
+        );
+
+        page.boxes = filtered.map((blk, i) => {
+          const [ymin, xmin, ymax, xmax] = blk.box;
+          const x = Math.max(0, Math.round((xmin / 1000) * page.width));
+          const y = Math.max(0, Math.round((ymin / 1000) * page.height));
+          const w = Math.max(18, Math.min(page.width - x, Math.round(((xmax - xmin) / 1000) * page.width)));
+          const h = Math.max(14, Math.min(page.height - y, Math.round(((ymax - ymin) / 1000) * page.height)));
+          const kind = blk.kind === 'diagram' ? 'diagram' : 'text';
+
+          const boxObj = {
+            id: `box_${Date.now()}_${i}`,
+            kind,
+            ja: blk.ja || '',
+            vi: blk.vi || '',
+            x, y, w, h,
+            fontSize: kind === 'diagram' ? 14 : 18,
+            autoFit: true,
+            textColor: '#1e293b',
+            bgColor: '#ffffff',
+            bgMode: 'smart',
+            smartThreshold: kind === 'diagram' ? 44 : 40,
+            localInpaint: true,
+            protectLines: true,
+            protectHollow: true,
+            textHalo: true,
+            align: blk.align || (kind === 'diagram' ? 'center' : 'left'),
+            fontWeight: blk.bold ? '700' : (kind === 'diagram' ? '600' : '500'),
+            _smartCache: null
+          };
+
+          trimBoxAgainstGuards(boxObj, page.protectedAreas);
+
+          const sampledBg = sampleSurroundingColor(page.origCtx, boxObj.x, boxObj.y, boxObj.w, boxObj.h, page.width, page.height);
+          boxObj.bgColor = sampledBg;
+          const bgLum = hexLuminance(sampledBg);
+          let textColor = isValidHex(blk.color) ? blk.color : (bgLum < 128 ? '#ffffff' : '#1e293b');
+          if (bgLum < 110 && hexLuminance(textColor) < 120) textColor = '#ffffff';
+          boxObj.textColor = textColor;
+
+          return boxObj;
+        });
+
+        page.translated = true;
+        if (idx === state.currentPageIndex) {
+          state.selectedItem = null;
+          syncPropPanel();
+          renderCanvas();
+        }
+        updateThumbnail(idx);
+        if (!silent) {
+          setStatus(`${idx + 1}ページ目の精密翻訳が完了（翻訳 ${page.boxes.length}枠 / 自動保護 ${page.protectedAreas.length}枠）。`);
+        }
+      } catch (err) {
+        if (!silent) alert('翻訳エラー: ' + err.message);
+        else throw err;
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function translateAllPages() {
+      if (!state.authenticated || !state.passcode) {
+        lockApp('認証が必要です。パスワードを入力してください。');
+        return;
+      }
+      if (!state.config.gasUrl) {
+        alert('接続先GAS URLが未設定です。右上の「設定」から登録してください。');
+        openSettingsModal();
+        return;
+      }
+      showLoading('全ページを一括精密翻訳しています...', `0 / ${state.pages.length} ページ完了`);
+      try {
+        for (let i = 0; i < state.pages.length; i++) {
+          el.loadingSub.textContent = `${i + 1} / ${state.pages.length} ページ目を処理中...`;
+          await translateSinglePage(i, true);
+        }
+        selectPage(state.currentPageIndex >= 0 ? state.currentPageIndex : 0);
+        setStatus(`全 ${state.pages.length} ページの翻訳が完了しました。緑枠（保護領域）や青枠（翻訳）を微調整できます。`);
+      } catch (err) {
+        alert('一括翻訳の途中でエラーが発生しました: ' + err.message);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    // GAS経由 AI二層検出リクエスト（毎回パスコードをサーバー側で検証）
+    async function requestAiTranslation(page) {
+      const maxDim = 1550;
+      const scale = Math.min(1, maxDim / Math.max(page.width, page.height));
+      const sendCanvas = document.createElement('canvas');
+      sendCanvas.width = Math.round(page.width * scale);
+      sendCanvas.height = Math.round(page.height * scale);
+      sendCanvas.getContext('2d').drawImage(page.img, 0, 0, sendCanvas.width, sendCanvas.height);
+      const dataUrl = sendCanvas.toDataURL('image/jpeg', 0.88);
+      const base64Data = dataUrl.split(',')[1];
+
+      const systemPrompt = `あなたは日本の小学校教材をベトナム語へ精密に上書き翻訳するレイアウト解析エンジンです。
+対象教材の前提: ${state.config.subjectHint}
+
+出力は必ず { "blocks": [...], "protectedAreas": [...] } の2配列を持つJSONオブジェクトで返してください。
+
+【ルール1：protectedAreas（絶対に消してはいけない保護領域）】
+以下を漏れなく検出し、タイトな正規化座標 [ymin, xmin, ymax, xmax]（0〜1000）を protectedAreas に列挙してください：
+- 児童が答えを書き込む穴埋め四角（□、緑や水色の空欄解答ボックス）すべて
+- 数直線・テープ図・関係図の周辺にある数字（例: 0, 1, 0.35, 0.4, 0.6, 1.6, 42, 63, 105, 200, 100%, 10% 等）
+- 数式（例: 6÷4=, 200×0.35=□, □×1.6=24 等）の数字・演算記号・□の部分
+
+【ルール2：blocks（ベトナム語に置き換える日本語領域）】
+1. **数字・数式・穴埋め四角（□・解答ボックス）は絶対に blocks に含めないでください。**
+2. **「数字＋単位」「□＋単位」「式＋解答欄」の厳格分離：**
+   - 数直線・関係図・式欄にある「42人」「200さつ」「1.6倍」「□倍」「□円」「□人」「[空欄] さつ」は、数字や□を protectedAreas に入れ、**日本語の単位文字（人、さつ、倍、円 など）だけのタイトな位置**を blocks (kind="diagram") にしてください。
+   - 単位のみの訳語：人 → người / さつ → quyển / 倍 → lần / 円 → yên / 個 → cái / 本 → chai
+   - 「式 [   ] = [   ]」は、左端の「式」の文字だけ（訳: Phép tính）を blocks に入れ、右側の空欄枠は protectedAreas に入れてください。
+3. **領域種別 kind：**
+   - "text": 問題文、見出し、めあて、まとめ、吹き出し、表の見出し・項目
+   - "diagram": 数直線・テープ図・関係図の中の短いラベル（全体、5年生、去年、ことし、ねだん、代金など）、および数字や□の横の単位文字
+   - kind="diagram" の box は日本語文字のみを最小限に囲み、数直線の弧線や隣の数字・□に重ねないでください。
+4. **ルビ（ふりがな）：** 漢字の上の小さなふりがなは別枠にせず、下の本文の box 上端に含めて1枠にしてください。
+5. **学校・算数・音楽の重要用語（誤訳防止辞書）：**
+   - 割合: tỉ số / phần trăm
+   - 百分率: tỉ số phần trăm
+   - 歩合: tỉ lệ phần mười (割: phần mười / 分: phần trăm / 厘: phần nghìn)
+   - もとにする量: đại lượng gốc / くらべる量: đại lượng so sánh
+   - めあて: Mục tiêu / まとめ: Tổng kết / もっと練習: Luyện tập thêm
+   - たしかめよう: Kiểm tra lại / ふりかえろう: Nhìn lại bài học
+   - 定員: số lượng tối đa / 希望者: số người đăng ký
+   - オルガン: đàn organ / 木きん: đàn mộc cầm / リコーダー: sáo recorder / けんばんハーモニカ: kèn phím melodion / 打楽器: nhạc cụ gõ
+   - 消費税: thuế tiêu thụ / 増量: tăng thêm / 割引・引き: giảm giá
+6. **座標形式：** 0〜1000の正規化整数座標 [ymin, xmin, ymax, xmax]。JSONのみ出力。`;
+
+      const responseSchema = {
+        type: 'OBJECT',
+        properties: {
+          blocks: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                kind: { type: 'STRING', enum: ['text', 'diagram'] },
+                ja: { type: 'STRING' },
+                vi: { type: 'STRING' },
+                box: { type: 'ARRAY', items: { type: 'INTEGER' } },
+                color: { type: 'STRING' },
+                align: { type: 'STRING', enum: ['left', 'center', 'right'] },
+                bold: { type: 'BOOLEAN' }
+              },
+              required: ['kind', 'ja', 'vi', 'box']
+            }
+          },
+          protectedAreas: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                label: { type: 'STRING' },
+                box: { type: 'ARRAY', items: { type: 'INTEGER' } }
+              },
+              required: ['box']
+            }
+          }
+        },
+        required: ['blocks', 'protectedAreas']
+      };
+
+      const res = await fetch(state.config.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'translateOverlay',
+          passcode: state.passcode,
+          imageBase64: base64Data,
+          mimeType: 'image/jpeg',
+          prompt: systemPrompt,
+          responseSchema
+        })
+      });
+
+      if (!res.ok) throw new Error(`GAS通信エラー (${res.status})`);
+      const json = await res.json();
+      if (json.authError) {
+        lockApp('認証エラー：パスワードが無効です。再度ログインしてください。');
+        throw new Error(json.error || '認証エラー');
+      }
+      if (json.error) throw new Error(json.error);
+      return normalizeAiResult(json);
+    }
+
+    function parseJsonSafe(rawText) {
+      const cleaned = String(rawText || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+      return JSON.parse(cleaned);
+    }
+
+    function normalizeAiResult(obj) {
+      if (typeof obj === 'string') obj = parseJsonSafe(obj);
+      if (obj && typeof obj.result === 'string') obj = parseJsonSafe(obj.result);
+      if (Array.isArray(obj)) {
+        return { blocks: obj, protectedAreas: [] };
+      }
+      if (obj && Array.isArray(obj.blocks)) {
+        return {
+          blocks: obj.blocks,
+          protectedAreas: Array.isArray(obj.protectedAreas) ? obj.protectedAreas : []
+        };
+      }
+      throw new Error('AIから有効な座標データが返りませんでした。');
+    }
+
+    function sampleSurroundingColor(context, x, y, w, h, maxW, maxH) {
+      const samples = [];
+      const pad = 2;
+      const points = [];
+
+      const stepX = Math.max(3, Math.floor(w / 10));
+      const stepY = Math.max(3, Math.floor(h / 8));
+      for (let dx = 0; dx <= w; dx += stepX) {
+        points.push([x + dx, y - pad]);
+        points.push([x + dx, y + h + pad]);
+      }
+      for (let dy = 0; dy <= h; dy += stepY) {
+        points.push([x - pad, y + dy]);
+        points.push([x + w + pad, y + dy]);
+      }
+
+      const allPixels = [];
+      for (const [px, py] of points) {
+        const cx = Math.min(maxW - 1, Math.max(0, Math.round(px)));
+        const cy = Math.min(maxH - 1, Math.max(0, Math.round(py)));
+        const d = context.getImageData(cx, cy, 1, 1).data;
+        const lum = 0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2];
+        allPixels.push([d[0], d[1], d[2]]);
+        if (lum > 135) samples.push([d[0], d[1], d[2]]);
+      }
+
+      const targetList = samples.length >= 4 ? samples : allPixels;
+      if (targetList.length === 0) return '#ffffff';
+
+      const rs = targetList.map(s => s[0]).sort((a, b) => a - b);
+      const gs = targetList.map(s => s[1]).sort((a, b) => a - b);
+      const bs = targetList.map(s => s[2]).sort((a, b) => a - b);
+      const mid = Math.floor(targetList.length / 2);
+      return rgbToHex(rs[mid], gs[mid], bs[mid]);
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+    }
+
+    function hexToRgb(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '#ffffff');
+      if (!m) return { r: 255, g: 255, b: 255 };
+      return { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) };
+    }
+
+    function isValidHex(str) {
+      return typeof str === 'string' && /^#[0-9a-fA-F]{6}$/.test(str);
+    }
+
+    function hexLuminance(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      return 0.299 * r + 0.587 * g + 0.114 * b;
+    }
+
+    function invalidateSmartCache(box) {
+      if (box) box._smartCache = null;
+    }
+
+    function invalidateAllSmartCaches(page) {
+      if (!page) return;
+      for (const b of page.boxes) b._smartCache = null;
+    }
+
+    // =========================================================================
+    // 精密文字消去＆保護エンジン v2
+    // =========================================================================
+    function getSmartErasedPatch(page, box) {
+      const bx = Math.max(0, Math.min(page.width - 1, Math.round(box.x)));
+      const by = Math.max(0, Math.min(page.height - 1, Math.round(box.y)));
+      const bw = Math.max(1, Math.min(page.width - bx, Math.round(box.w)));
+      const bh = Math.max(1, Math.min(page.height - by, Math.round(box.h)));
+
+      const threshold = typeof box.smartThreshold === 'number' ? box.smartThreshold : 40;
+      const protectLines = box.protectLines !== false;
+      const protectHollow = box.protectHollow !== false;
+      const localInpaint = box.localInpaint !== false;
+
+      const activeGuards = [];
+      for (const g of (page.protectedAreas || [])) {
+        const ix1 = Math.max(bx, g.x);
+        const iy1 = Math.max(by, g.y);
+        const ix2 = Math.min(bx + bw, g.x + g.w);
+        const iy2 = Math.min(by + bh, g.y + g.h);
+        if (ix2 > ix1 && iy2 > iy1) {
+          activeGuards.push([ix1 - bx, iy1 - by, ix2 - bx, iy2 - by]);
+        }
+      }
+      const guardSig = activeGuards.map(a => a.join(',')).join('|');
+      const cacheKey = `${bx}_${by}_${bw}_${bh}_${box.bgColor}_${box.textColor}_${threshold}_${protectLines}_${protectHollow}_${localInpaint}_${guardSig}`;
+
+      if (box._smartCache && box._smartCache.key === cacheKey) {
+        return box._smartCache.canvas;
+      }
+
+      const imgData = page.origCtx.getImageData(bx, by, bw, bh);
+      const data = imgData.data;
+      const origCopy = new Uint8ClampedArray(data);
+      const total = bw * bh;
+
+      const bg = hexToRgb(box.bgColor || '#ffffff');
+      const txt = hexToRgb(box.textColor || '#1e293b');
+      const bgLum = 0.299 * bg.r + 0.587 * bg.g + 0.114 * bg.b;
+      const txtLum = 0.299 * txt.r + 0.587 * txt.g + 0.114 * txt.b;
+      const txtSat = Math.max(txt.r, txt.g, txt.b) - Math.min(txt.r, txt.g, txt.b);
+      const isDarkNeutralText = (bgLum > 145 && txtLum < 125 && txtSat < 45);
+
+      const fg = new Uint8Array(total);
+      const protect = new Uint8Array(total);
+
+      // 1. AI/手動の保護枠（数字・□・解答欄）を最優先保護
+      for (const [gx1, gy1, gx2, gy2] of activeGuards) {
+        const x1 = Math.max(0, Math.floor(gx1) - 1);
+        const y1 = Math.max(0, Math.floor(gy1) - 1);
+        const x2 = Math.min(bw, Math.ceil(gx2) + 1);
+        const y2 = Math.min(bh, Math.ceil(gy2) + 1);
+        for (let y = y1; y < y2; y++) {
+          const rowOff = y * bw;
+          for (let x = x1; x < x2; x++) {
+            protect[rowOff + x] = 1;
+          }
+        }
+      }
+
+      // 2. 前景抽出＋カラー解答枠の保護
+      const thSq = threshold * threshold;
+      for (let i = 0; i < total; i++) {
+        const p = i * 4;
+        const r = data[p], g = data[p + 1], b = data[p + 2];
+        const dr = r - bg.r, dg = g - bg.g, db = b - bg.b;
+        const distSq = dr * dr + dg * dg + db * db;
+        if (distSq > thSq) {
+          fg[i] = 1;
+          if (protectLines && isDarkNeutralText && !protect[i]) {
+            const sat = Math.max(r, g, b) - Math.min(r, g, b);
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (sat > 42 && lum > 75) {
+              protect[i] = 1;
+            }
+          }
+        }
+      }
+
+      // 3. 連結成分解析（数直線の弧線・直線・中空四角□の幾何学保護）
+      if ((protectLines || protectHollow) && bw >= 12 && bh >= 10) {
+        const visited = new Uint8Array(total);
+        const queue = new Int32Array(total);
+        const compPixels = new Int32Array(total);
+
+        for (let start = 0; start < total; start++) {
+          if (!fg[start] || visited[start]) continue;
+
+          let qHead = 0, qTail = 0, compLen = 0;
+          queue[qTail++] = start;
+          visited[start] = 1;
+
+          let minX = bw, maxX = 0, minY = bh, maxY = 0;
+          let touchesTop = false, touchesBottom = false, touchesLeft = false, touchesRight = false;
+
+          while (qHead < qTail) {
+            const cur = queue[qHead++];
+            compPixels[compLen++] = cur;
+            const cx = cur % bw;
+            const cy = (cur - cx) / bw;
+
+            if (cx < minX) minX = cx;
+            if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy;
+            if (cy > maxY) maxY = cy;
+
+            if (cx <= 1) touchesLeft = true;
+            if (cx >= bw - 2) touchesRight = true;
+            if (cy <= 1) touchesTop = true;
+            if (cy >= bh - 2) touchesBottom = true;
+
+            for (let dy = -1; dy <= 1; dy++) {
+              const ny = cy + dy;
+              if (ny < 0 || ny >= bh) continue;
+              const nOff = ny * bw;
+              for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                const nx = cx + dx;
+                if (nx < 0 || nx >= bw) continue;
+                const ni = nOff + nx;
+                if (fg[ni] && !visited[ni]) {
+                  visited[ni] = 1;
+                  queue[qTail++] = ni;
+                }
+              }
+            }
+          }
+
+          const cw = maxX - minX + 1;
+          const ch = maxY - minY + 1;
+          const bboxArea = cw * ch;
+          const density = compLen / Math.max(1, bboxArea);
+          const edgeCount = (touchesTop ? 1 : 0) + (touchesBottom ? 1 : 0) + (touchesLeft ? 1 : 0) + (touchesRight ? 1 : 0);
+
+          let shouldProtectComp = false;
+
+          if (protectLines) {
+            if (edgeCount >= 2 && (cw >= bw * 0.45 || ch >= bh * 0.45) && density < 0.42) {
+              shouldProtectComp = true;
+            } else if (edgeCount >= 1 && cw >= bw * 0.72 && (compLen / cw) <= 4.5) {
+              shouldProtectComp = true;
+            } else if (edgeCount >= 1 && ch >= bh * 0.72 && (compLen / ch) <= 4.5) {
+              shouldProtectComp = true;
+            }
+          }
+
+          if (!shouldProtectComp && protectHollow && cw >= 12 && ch >= 12 && cw <= 240 && ch <= 110) {
+            const aspect = cw / ch;
+            if (aspect >= 0.72 && aspect <= 4.0 && density < 0.48) {
+              let topRun = 0, topMax = 0, botRun = 0, botMax = 0;
+              for (let x = minX; x <= maxX; x++) {
+                const hasTop = fg[minY * bw + x] || (minY + 1 <= maxY && fg[(minY + 1) * bw + x]);
+                const hasBot = fg[maxY * bw + x] || (maxY - 1 >= minY && fg[(maxY - 1) * bw + x]);
+                if (hasTop) { topRun++; if (topRun > topMax) topMax = topRun; } else topRun = 0;
+                if (hasBot) { botRun++; if (botRun > botMax) botMax = botRun; } else botRun = 0;
+              }
+              let leftRun = 0, leftMax = 0, rightRun = 0, rightMax = 0;
+              for (let y = minY; y <= maxY; y++) {
+                const hasL = fg[y * bw + minX] || (minX + 1 <= maxX && fg[y * bw + minX + 1]);
+                const hasR = fg[y * bw + maxX] || (maxX - 1 >= minX && fg[y * bw + maxX - 1]);
+                if (hasL) { leftRun++; if (leftRun > leftMax) leftMax = leftRun; } else leftRun = 0;
+                if (hasR) { rightRun++; if (rightRun > rightMax) rightMax = rightRun; } else rightRun = 0;
+              }
+
+              const fourSidesStraight =
+                topMax >= cw * 0.75 && botMax >= cw * 0.75 &&
+                leftMax >= ch * 0.75 && rightMax >= ch * 0.75;
+
+              if (fourSidesStraight) {
+                const padInX = Math.max(3, Math.floor(cw * 0.22));
+                const padInY = Math.max(3, Math.floor(ch * 0.22));
+                let innerTotal = 0, innerFg = 0;
+                for (let y = minY + padInY; y <= maxY - padInY; y++) {
+                  const rOff = y * bw;
+                  for (let x = minX + padInX; x <= maxX - padInX; x++) {
+                    innerTotal++;
+                    if (fg[rOff + x]) innerFg++;
+                  }
+                }
+                if (innerTotal > 0 && (innerFg / innerTotal) < 0.08) {
+                  shouldProtectComp = true;
+                }
+              }
+            }
+          }
+
+          if (shouldProtectComp) {
+            for (let k = 0; k < compLen; k++) {
+              protect[compPixels[k]] = 1;
+            }
+          }
+        }
+      }
+
+      // 4. 消去マスク＋アンチエイリアス縁除去
+      const eraseCore = new Uint8Array(total);
+      for (let i = 0; i < total; i++) {
+        if (fg[i] && !protect[i]) eraseCore[i] = 1;
+      }
+
+      const eraseFinal = new Uint8Array(eraseCore);
+      for (let y = 1; y < bh - 1; y++) {
+        const rowOff = y * bw;
+        for (let x = 1; x < bw - 1; x++) {
+          const idx = rowOff + x;
+          if (eraseCore[idx] || protect[idx]) continue;
+          if (
+            eraseCore[idx - 1] || eraseCore[idx + 1] ||
+            eraseCore[idx - bw] || eraseCore[idx + bw] ||
+            eraseCore[idx - bw - 1] || eraseCore[idx - bw + 1] ||
+            eraseCore[idx + bw - 1] || eraseCore[idx + bw + 1]
+          ) {
+            eraseFinal[idx] = 2;
+          }
+        }
+      }
+
+      // 5. 局所近傍補間または基準背景色で置換
+      const maxSearchR = 14;
+      for (let y = 0; y < bh; y++) {
+        const rowOff = y * bw;
+        for (let x = 0; x < bw; x++) {
+          const i = rowOff + x;
+          const flag = eraseFinal[i];
+          if (!flag) continue;
+
+          let fillR = bg.r, fillG = bg.g, fillB = bg.b;
+
+          if (localInpaint) {
+            let sumR = 0, sumG = 0, sumB = 0, sumW = 0;
+            const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+            for (const [dx, dy] of dirs) {
+              for (let step = 1; step <= maxSearchR; step++) {
+                const sx = x + dx * step;
+                const sy = y + dy * step;
+                if (sx < 0 || sx >= bw || sy < 0 || sy >= bh) break;
+                const si = sy * bw + sx;
+                if (!fg[si] && !eraseFinal[si] && !protect[si]) {
+                  const sp = si * 4;
+                  const w = 1 / step;
+                  sumR += origCopy[sp] * w;
+                  sumG += origCopy[sp + 1] * w;
+                  sumB += origCopy[sp + 2] * w;
+                  sumW += w;
+                  break;
+                }
+              }
+            }
+            if (sumW > 0) {
+              fillR = Math.round(sumR / sumW);
+              fillG = Math.round(sumG / sumW);
+              fillB = Math.round(sumB / sumW);
+            }
+          }
+
+          const p = i * 4;
+          if (flag === 1) {
+            data[p] = fillR;
+            data[p + 1] = fillG;
+            data[p + 2] = fillB;
+            data[p + 3] = 255;
+          } else {
+            data[p] = Math.round(fillR * 0.85 + origCopy[p] * 0.15);
+            data[p + 1] = Math.round(fillG * 0.85 + origCopy[p + 1] * 0.15);
+            data[p + 2] = Math.round(fillB * 0.85 + origCopy[p + 2] * 0.15);
+            data[p + 3] = 255;
+          }
+        }
+      }
+
+      const patchCanvas = document.createElement('canvas');
+      patchCanvas.width = bw;
+      patchCanvas.height = bh;
+      patchCanvas.getContext('2d').putImageData(imgData, 0, 0);
+
+      box._smartCache = { key: cacheKey, canvas: patchCanvas };
+      return patchCanvas;
+    }
+
+    function renderCanvas() {
+      const page = getCurrentPage();
+      if (!page) return;
+
+      el.mainCanvas.width = page.width;
+      el.mainCanvas.height = page.height;
+      el.mainCanvas.style.width = Math.round(page.width * state.zoom) + 'px';
+      el.mainCanvas.style.height = Math.round(page.height * state.zoom) + 'px';
+
+      drawPageToContext(ctx, page, {
+        showOutlines: state.showBoxOutlines && !state.compareOriginal,
+        showGuards: state.showGuardOutlines && !state.compareOriginal,
+        selectedItem: state.compareOriginal ? null : state.selectedItem,
+        hideTranslations: state.compareOriginal
+      });
+
+      el.boxCountLabel.textContent = `翻訳${page.boxes.length} / 保護${page.protectedAreas.length}`;
+    }
+
+    function renderComposedDataUrl(page, scale = 1.0) {
+      const c = document.createElement('canvas');
+      c.width = Math.round(page.width * scale);
+      c.height = Math.round(page.height * scale);
+      const cCtx = c.getContext('2d');
+      cCtx.scale(scale, scale);
+      drawPageToContext(cCtx, page, {
+        showOutlines: false,
+        showGuards: false,
+        selectedItem: null,
+        hideTranslations: false
+      });
+      return c.toDataURL('image/jpeg', 0.92);
+    }
+
+    function drawPageToContext(targetCtx, page, opts) {
+      targetCtx.clearRect(0, 0, page.width, page.height);
+      targetCtx.drawImage(page.img, 0, 0, page.width, page.height);
+
+      if (opts.hideTranslations) return;
+
+      for (const box of page.boxes) {
+        const bgMode = box.bgMode || 'smart';
+
+        if (bgMode === 'smart') {
+          const patch = getSmartErasedPatch(page, box);
+          targetCtx.drawImage(patch, Math.round(box.x), Math.round(box.y));
+        } else if (bgMode === 'solid') {
+          targetCtx.fillStyle = box.bgColor || '#ffffff';
+          targetCtx.fillRect(box.x, box.y, box.w, box.h);
+          for (const g of (page.protectedAreas || [])) {
+            const ix1 = Math.max(box.x, g.x);
+            const iy1 = Math.max(box.y, g.y);
+            const ix2 = Math.min(box.x + box.w, g.x + g.w);
+            const iy2 = Math.min(box.y + box.h, g.y + g.h);
+            if (ix2 > ix1 && iy2 > iy1) {
+              targetCtx.drawImage(page.img, ix1, iy1, ix2 - ix1, iy2 - iy1, ix1, iy1, ix2 - ix1, iy2 - iy1);
+            }
+          }
+        }
+
+        const padX = box.kind === 'diagram' ? 2 : 4;
+        const padY = 2;
+        const innerW = Math.max(10, box.w - padX * 2);
+        const innerH = Math.max(10, box.h - padY * 2);
+        const weight = box.fontWeight || '500';
+
+        let fontSize = box.fontSize || 18;
+        let lines = [];
+
+        if (box.autoFit) {
+          let testSize = Math.min(64, Math.max(9, Math.floor(innerH * 0.86)));
+          while (testSize >= 9) {
+            targetCtx.font = `${weight} ${testSize}px "Be Vietnam Pro", "Zen Maru Gothic", sans-serif`;
+            lines = wrapVietnameseText(targetCtx, box.vi, innerW);
+            const totalH = lines.length * (testSize * 1.22);
+            if (totalH <= innerH) break;
+            testSize -= 1;
+          }
+          fontSize = Math.max(9, testSize);
+          box.fontSize = fontSize;
+        } else {
+          targetCtx.font = `${weight} ${fontSize}px "Be Vietnam Pro", "Zen Maru Gothic", sans-serif`;
+          lines = wrapVietnameseText(targetCtx, box.vi, innerW);
+        }
+
+        targetCtx.font = `${weight} ${fontSize}px "Be Vietnam Pro", "Zen Maru Gothic", sans-serif`;
+        targetCtx.textBaseline = 'top';
+
+        const lineHeight = fontSize * 1.22;
+        const totalTextHeight = lines.length * lineHeight;
+        let startY = box.y + Math.max(padY, (box.h - totalTextHeight) / 2);
+        const useHalo = (bgMode !== 'solid') && (box.textHalo !== false);
+
+        for (const line of lines) {
+          const metrics = targetCtx.measureText(line);
+          let drawX = box.x + padX;
+          if (box.align === 'center') {
+            drawX = box.x + (box.w - metrics.width) / 2;
+          } else if (box.align === 'right') {
+            drawX = box.x + box.w - padX - metrics.width;
+          }
+
+          if (useHalo) {
+            targetCtx.save();
+            targetCtx.lineJoin = 'round';
+            targetCtx.miterLimit = 2;
+            targetCtx.lineWidth = Math.max(2.6, fontSize * 0.22);
+            targetCtx.strokeStyle = box.bgColor || '#ffffff';
+            targetCtx.strokeText(line, drawX, startY);
+            targetCtx.restore();
+          }
+
+          targetCtx.fillStyle = box.textColor || '#1e293b';
+          targetCtx.fillText(line, drawX, startY);
+          startY += lineHeight;
+        }
+
+        if (opts.showOutlines) {
+          const isSelected = opts.selectedItem && opts.selectedItem.type === 'box' && opts.selectedItem.id === box.id;
+          targetCtx.save();
+          targetCtx.strokeStyle = isSelected
+            ? '#0284c7'
+            : (box.kind === 'diagram' ? 'rgba(13, 148, 136, 0.55)' : 'rgba(2, 132, 199, 0.45)');
+          targetCtx.lineWidth = isSelected ? 2.4 : 1.2;
+          if (!isSelected) targetCtx.setLineDash([4, 3]);
+          targetCtx.strokeRect(box.x, box.y, box.w, box.h);
+
+          if (isSelected) drawCornerHandles(targetCtx, box, '#0284c7');
+          targetCtx.restore();
+        }
+      }
+
+      if (opts.showGuards) {
+        for (const g of (page.protectedAreas || [])) {
+          const isSelected = opts.selectedItem && opts.selectedItem.type === 'guard' && opts.selectedItem.id === g.id;
+          targetCtx.save();
+          targetCtx.fillStyle = isSelected ? 'rgba(22, 163, 74, 0.22)' : 'rgba(22, 163, 74, 0.11)';
+          targetCtx.fillRect(g.x, g.y, g.w, g.h);
+          targetCtx.strokeStyle = isSelected ? '#15803d' : 'rgba(22, 163, 74, 0.72)';
+          targetCtx.lineWidth = isSelected ? 2.4 : 1.3;
+          if (!isSelected) targetCtx.setLineDash([3, 2]);
+          targetCtx.strokeRect(g.x, g.y, g.w, g.h);
+
+          if (isSelected) drawCornerHandles(targetCtx, g, '#15803d');
+          targetCtx.restore();
+        }
+      }
+    }
+
+    function drawCornerHandles(targetCtx, rect, strokeColor) {
+      targetCtx.setLineDash([]);
+      const hs = 9;
+      const half = hs / 2;
+      const corners = [
+        [rect.x, rect.y],
+        [rect.x + rect.w, rect.y],
+        [rect.x, rect.y + rect.h],
+        [rect.x + rect.w, rect.y + rect.h]
+      ];
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.strokeStyle = strokeColor;
+      targetCtx.lineWidth = 2;
+      for (const [cx, cy] of corners) {
+        targetCtx.fillRect(cx - half, cy - half, hs, hs);
+        targetCtx.strokeRect(cx - half, cy - half, hs, hs);
+      }
+    }
+
+    function wrapVietnameseText(context, text, maxWidth) {
+      if (!text) return [''];
+      const paragraphs = text.split('\n');
+      const resultLines = [];
+
+      for (const para of paragraphs) {
+        const words = para.split(/\s+/);
+        let currentLine = '';
+
+        for (const word of words) {
+          if (!word) continue;
+          const testLine = currentLine ? currentLine + ' ' + word : word;
+          if (context.measureText(testLine).width <= maxWidth) {
+            currentLine = testLine;
+          } else {
+            if (currentLine) resultLines.push(currentLine);
+            if (context.measureText(word).width > maxWidth) {
+              let sub = '';
+              for (const ch of word) {
+                if (context.measureText(sub + ch).width <= maxWidth) {
+                  sub += ch;
+                } else {
+                  if (sub) resultLines.push(sub);
+                  sub = ch;
+                }
+              }
+              currentLine = sub;
+            } else {
+              currentLine = word;
+            }
+          }
+        }
+        resultLines.push(currentLine);
+      }
+      return resultLines;
+    }
+
+    function getCanvasCoords(e) {
+      const rect = el.mainCanvas.getBoundingClientRect();
+      const scaleX = el.mainCanvas.width / rect.width;
+      const scaleY = el.mainCanvas.height / rect.height;
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+      };
+    }
+
+    function hitCornerHandle(rect, pt) {
+      const r = 12;
+      if (Math.abs(pt.x - rect.x) <= r && Math.abs(pt.y - rect.y) <= r) return 'resize-nw';
+      if (Math.abs(pt.x - (rect.x + rect.w)) <= r && Math.abs(pt.y - rect.y) <= r) return 'resize-ne';
+      if (Math.abs(pt.x - rect.x) <= r && Math.abs(pt.y - (rect.y + rect.h)) <= r) return 'resize-sw';
+      if (Math.abs(pt.x - (rect.x + rect.w)) <= r && Math.abs(pt.y - (rect.y + rect.h)) <= r) return 'resize-se';
+      return null;
+    }
+
+    function onCanvasPointerDown(e) {
+      const page = getCurrentPage();
+      if (!page) return;
+      const pt = getCanvasCoords(e);
+
+      if (state.eyedropperTarget) {
+        const px = Math.min(page.width - 1, Math.max(0, Math.round(pt.x)));
+        const py = Math.min(page.height - 1, Math.max(0, Math.round(pt.y)));
+        const d = page.origCtx.getImageData(px, py, 1, 1).data;
+        const hex = rgbToHex(d[0], d[1], d[2]);
+
+        if (state.eyedropperTarget === 'bg') {
+          updateSelectedBox({ bgColor: hex }, true);
+        } else if (state.eyedropperTarget === 'text') {
+          updateSelectedBox({ textColor: hex }, true);
+        }
+        state.eyedropperTarget = null;
+        el.mainCanvas.style.cursor = 'default';
+        syncPropPanel();
+        setStatus(`色を取得しました (${hex})`);
+        return;
+      }
+
+      const selObj = getSelectedRectObject();
+      if (selObj && state.selectedItem) {
+        const handleMode = hitCornerHandle(selObj, pt);
+        if (handleMode) {
+          state.dragState = {
+            itemType: state.selectedItem.type,
+            mode: handleMode,
+            id: selObj.id,
+            startX: pt.x,
+            startY: pt.y,
+            origRect: { x: selObj.x, y: selObj.y, w: selObj.w, h: selObj.h }
+          };
+          return;
+        }
+      }
+
+      if (state.showGuardOutlines) {
+        for (let i = page.protectedAreas.length - 1; i >= 0; i--) {
+          const g = page.protectedAreas[i];
+          if (pt.x >= g.x && pt.x <= g.x + g.w && pt.y >= g.y && pt.y <= g.y + g.h) {
+            state.selectedItem = { type: 'guard', id: g.id };
+            state.dragState = {
+              itemType: 'guard',
+              mode: 'move',
+              id: g.id,
+              startX: pt.x,
+              startY: pt.y,
+              origRect: { x: g.x, y: g.y, w: g.w, h: g.h }
+            };
+            syncPropPanel();
+            renderCanvas();
+            return;
+          }
+        }
+      }
+
+      let hitBox = null;
+      for (let i = page.boxes.length - 1; i >= 0; i--) {
+        const b = page.boxes[i];
+        if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
+          hitBox = b;
+          break;
+        }
+      }
+
+      if (hitBox) {
+        state.selectedItem = { type: 'box', id: hitBox.id };
+        state.dragState = {
+          itemType: 'box',
+          mode: 'move',
+          id: hitBox.id,
+          startX: pt.x,
+          startY: pt.y,
+          origRect: { x: hitBox.x, y: hitBox.y, w: hitBox.w, h: hitBox.h }
+        };
+      } else {
+        state.selectedItem = null;
+      }
+
+      syncPropPanel();
+      renderCanvas();
+    }
+
+    function onCanvasPointerMove(e) {
+      const page = getCurrentPage();
+      if (!page) return;
+
+      if (!state.dragState && !state.eyedropperTarget && e.target === el.mainCanvas) {
+        const pt = getCanvasCoords(e);
+        const sel = getSelectedRectObject();
+        if (sel) {
+          const hm = hitCornerHandle(sel, pt);
+          if (hm === 'resize-nw' || hm === 'resize-se') {
+            el.mainCanvas.style.cursor = 'nwse-resize';
+            return;
+          }
+          if (hm === 'resize-ne' || hm === 'resize-sw') {
+            el.mainCanvas.style.cursor = 'nesw-resize';
+            return;
+          }
+        }
+        el.mainCanvas.style.cursor = 'default';
+        return;
+      }
+
+      if (!state.dragState) return;
+      const pt = getCanvasCoords(e);
+      const dx = pt.x - state.dragState.startX;
+      const dy = pt.y - state.dragState.startY;
+      const target = state.dragState.itemType === 'box'
+        ? page.boxes.find(b => b.id === state.dragState.id)
+        : page.protectedAreas.find(g => g.id === state.dragState.id);
+      if (!target) return;
+
+      const ob = state.dragState.origRect;
+      const minW = state.dragState.itemType === 'guard' ? 10 : 18;
+      const minH = state.dragState.itemType === 'guard' ? 10 : 14;
+
+      if (state.dragState.mode === 'move') {
+        target.x = Math.round(Math.max(0, Math.min(page.width - ob.w, ob.x + dx)));
+        target.y = Math.round(Math.max(0, Math.min(page.height - ob.h, ob.y + dy)));
+      } else if (state.dragState.mode === 'resize-se') {
+        target.w = Math.round(Math.max(minW, Math.min(page.width - ob.x, ob.w + dx)));
+        target.h = Math.round(Math.max(minH, Math.min(page.height - ob.y, ob.h + dy)));
+      } else if (state.dragState.mode === 'resize-nw') {
+        const newX = Math.round(Math.max(0, Math.min(ob.x + ob.w - minW, ob.x + dx)));
+        const newY = Math.round(Math.max(0, Math.min(ob.y + ob.h - minH, ob.y + dy)));
+        target.x = newX;
+        target.y = newY;
+        target.w = (ob.x + ob.w) - newX;
+        target.h = (ob.y + ob.h) - newY;
+      } else if (state.dragState.mode === 'resize-ne') {
+        const newY = Math.round(Math.max(0, Math.min(ob.y + ob.h - minH, ob.y + dy)));
+        target.y = newY;
+        target.w = Math.round(Math.max(minW, Math.min(page.width - ob.x, ob.w + dx)));
+        target.h = (ob.y + ob.h) - newY;
+      } else if (state.dragState.mode === 'resize-sw') {
+        const newX = Math.round(Math.max(0, Math.min(ob.x + ob.w - minW, ob.x + dx)));
+        target.x = newX;
+        target.w = (ob.x + ob.w) - newX;
+        target.h = Math.round(Math.max(minH, Math.min(page.height - ob.y, ob.h + dy)));
+      }
+
+      if (state.dragState.itemType === 'box') invalidateSmartCache(target);
+      else invalidateAllSmartCaches(page);
+      renderCanvas();
+    }
+
+    function onCanvasPointerUp() {
+      if (state.dragState) {
+        state.dragState = null;
+        syncPropPanel();
+        updateThumbnail(state.currentPageIndex);
+      }
+    }
+
+    function addManualBox() {
+      const page = getCurrentPage();
+      if (!page) return;
+      const bx = Math.round(page.width * 0.25);
+      const by = Math.round(page.height * 0.25);
+      const bw = Math.round(page.width * 0.28);
+      const bh = 46;
+      const sampledBg = sampleSurroundingColor(page.origCtx, bx, by, bw, bh, page.width, page.height);
+
+      const newBox = {
+        id: 'box_manual_' + Date.now(),
+        kind: 'text',
+        ja: '（手動追加枠）',
+        vi: 'Nhập văn bản tiếng Việt',
+        x: bx, y: by, w: bw, h: bh,
+        fontSize: 18,
+        autoFit: true,
+        textColor: '#0f172a',
+        bgColor: sampledBg,
+        bgMode: 'smart',
+        smartThreshold: 40,
+        localInpaint: true,
+        protectLines: true,
+        protectHollow: true,
+        textHalo: true,
+        align: 'left',
+        fontWeight: '600',
+        _smartCache: null
+      };
+      page.boxes.push(newBox);
+      page.translated = true;
+      state.selectedItem = { type: 'box', id: newBox.id };
+      syncPropPanel();
+      renderCanvas();
+      updateThumbnail(state.currentPageIndex);
+      el.propVi.focus();
+      el.propVi.select();
+    }
+
+    function addManualGuard() {
+      const page = getCurrentPage();
+      if (!page) return;
+      const newGuard = {
+        id: 'guard_manual_' + Date.now(),
+        label: '手動保護（□・数字）',
+        x: Math.round(page.width * 0.42),
+        y: Math.round(page.height * 0.42),
+        w: 76,
+        h: 44
+      };
+      page.protectedAreas.push(newGuard);
+      state.showGuardOutlines = true;
+      el.btnToggleGuards.classList.add('btn-active');
+      state.selectedItem = { type: 'guard', id: newGuard.id };
+      invalidateAllSmartCaches(page);
+      syncPropPanel();
+      renderCanvas();
+      setStatus('保護枠（緑）を追加しました。残したい数字や□の上に移動・リサイズしてください。');
+    }
+
+    function syncPropPanel() {
+      const box = getSelectedBox();
+      const guard = getSelectedGuard();
+
+      el.emptyProp.classList.toggle('hidden', !!(box || guard));
+      el.propForm.classList.toggle('hidden', !box);
+      el.guardForm.classList.toggle('hidden', !guard);
+
+      if (guard) {
+        el.guardLabelInput.value = guard.label || '';
+        return;
+      }
+      if (!box) return;
+
+      el.propKindBadge.textContent = box.kind === 'diagram' ? '数直線・図ラベル' : '本文・表';
+      el.propJa.textContent = box.ja || '（原文なし）';
+      el.propVi.value = box.vi;
+      el.propAutoFit.checked = !!box.autoFit;
+      el.propFontRange.value = box.fontSize;
+      el.propFontVal.textContent = box.fontSize + 'px';
+      el.propAlign.value = box.align || 'left';
+      el.propWeight.value = box.fontWeight || '500';
+
+      const bgMode = box.bgMode || 'smart';
+      el.propBgMode.value = bgMode;
+      el.smartOptionsPanel.classList.toggle('hidden', bgMode !== 'smart');
+      const th = typeof box.smartThreshold === 'number' ? box.smartThreshold : 40;
+      el.propSmartThreshold.value = th;
+      el.propThresholdVal.textContent = String(th);
+      el.propLocalInpaint.checked = box.localInpaint !== false;
+      el.propProtectLines.checked = box.protectLines !== false;
+      el.propProtectHollow.checked = box.protectHollow !== false;
+      el.propTextHalo.checked = box.textHalo !== false;
+
+      el.propTextColor.value = box.textColor || '#1e293b';
+      el.propBgColor.value = box.bgColor || '#ffffff';
+    }
+
+    function updateSelectedBox(patch, resetCache = false) {
+      const box = getSelectedBox();
+      if (!box) return;
+      Object.assign(box, patch);
+      if (resetCache) invalidateSmartCache(box);
+      renderCanvas();
+    }
+
+    function exportCurrentPng() {
+      const page = getCurrentPage();
+      if (!page) return;
+      const dataUrl = renderComposedDataUrl(page, 1.0);
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `${page.name}_vi.png`;
+      a.click();
+      setStatus(`${page.name}_vi.png を保存しました。`);
+    }
+
+    async function exportAllPdf() {
+      if (state.pages.length === 0) return;
+      showLoading('全ページをPDFに結合しています...', '高画質で書き出しています');
+      try {
+        const { jsPDF } = window.jspdf;
+        let pdf = null;
+
+        for (let i = 0; i < state.pages.length; i++) {
+          const p = state.pages[i];
+          const orientation = p.width > p.height ? 'l' : 'p';
+          if (i === 0) {
+            pdf = new jsPDF({ orientation, unit: 'px', format: [p.width, p.height] });
+          } else {
+            pdf.addPage([p.width, p.height], orientation);
+          }
+          const imgData = renderComposedDataUrl(p, 1.0);
+          pdf.addImage(imgData, 'JPEG', 0, 0, p.width, p.height);
+        }
+
+        const firstName = state.pages[0].name.replace(/_P\d+$/, '');
+        pdf.save(`${firstName}_ベトナム語訳.pdf`);
+        setStatus(`全 ${state.pages.length} ページのPDFを保存しました。`);
+      } catch (err) {
+        alert('PDF書き出しエラー: ' + err.message);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    init();
+  </script>
+
+  <script>
+    window.ALLOW_SELECT = true;
+    window.ALLOW_DRAG = true;
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.logClientEnvironment({
+          userAgent: navigator.userAgent,
+          viewportSize: window.innerWidth + 'x' + window.innerHeight
+        });
+      }
+    });
+  </script>
+  <script src="https://script.google.com/macros/s/AKfycbxxnV1Wz1pTZm92Thr_1XpayOHjRo3AFjP8H9acQPeH5h-ZNPGM-81zwT4js_ubGzc/exec"></script>
+</body>
+</html>
