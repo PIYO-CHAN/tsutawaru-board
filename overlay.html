@@ -48,7 +48,7 @@
       user-select: none;
     }
 
-    /* ロック画面（認証ゲート） */
+    /* ロック画面（先生専用認証ゲート） */
     .lock-screen {
       position: fixed;
       inset: 0;
@@ -68,11 +68,11 @@
       border-radius: 16px;
       box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);
       width: 100%;
-      max-width: 420px;
-      padding: 26px 24px;
+      max-width: 430px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
 
     .lock-head {
@@ -113,6 +113,7 @@
       font-weight: 700;
       padding: 8px 10px;
       border-radius: 8px;
+      line-height: 1.45;
     }
 
     .lock-gas-details {
@@ -726,7 +727,7 @@
 
       <form id="lockForm" style="display:flex;flex-direction:column;gap:12px;">
         <div class="field-group">
-          <div class="field-label"><span>先生用パスワード</span></div>
+          <div class="field-label"><span>先生用パスワード（TEACHER_PASSCODE）</span></div>
           <input type="password" id="lockPassInput" placeholder="パスワードを入力" autocomplete="current-password" required>
         </div>
         <button type="submit" id="btnUnlockSubmit" class="btn-primary" style="width:100%;padding:10px;">
@@ -736,11 +737,18 @@
       </form>
 
       <details class="lock-gas-details" id="lockGasDetails">
-        <summary>接続先GAS URLの設定（初回・直接起動時）</summary>
-        <div class="field-group">
-          <input type="text" id="lockGasInput" placeholder="https://script.google.com/macros/s/.../exec">
+        <summary>接続先GAS URL・合言葉（APP_TOKEN）の設定</summary>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="field-group">
+            <div class="field-label"><span>GAS ウェブアプリ URL（末尾が /exec）</span></div>
+            <input type="text" id="lockGasInput" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <div class="field-group">
+            <div class="field-label"><span>合言葉（GAS スクリプトプロパティの APP_TOKEN）</span></div>
+            <input type="password" id="lockTokenInput" placeholder="合言葉を入力">
+          </div>
           <span style="font-size:0.72rem;color:var(--text-muted);line-height:1.45;">
-            つたわるボードの先生画面から開く場合は自動連携されるため入力不要です。直接開く場合はGASのウェブアプリURLを一度登録してください。
+            同じブラウザで「つたわるボード」を設定済みの場合は自動で引き継がれます。未設定の場合のみ入力してください。
           </span>
         </div>
       </details>
@@ -1037,8 +1045,13 @@
         <div class="field-group">
           <div class="field-label"><span>Google Apps Script ウェブアプリURL</span></div>
           <input type="text" id="inputGasUrl" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label"><span>合言葉（GAS スクリプトプロパティの APP_TOKEN）</span></div>
+          <input type="password" id="inputGasToken" placeholder="合言葉を入力">
           <div style="font-size:0.75rem;color:var(--text-muted);line-height:1.5;margin-top:3px;">
-            つたわるボードと共通のGAS URLを使用します。パスワード照合とGemini API呼び出しをすべてGAS側で安全に実行します。
+            つたわるボードと共通のGAS URL・合言葉（APP_TOKEN）を使用します。パスワード照合とGemini API呼び出しをすべてGAS側で実行します。
           </div>
         </div>
 
@@ -1068,6 +1081,8 @@
 
     const SESSION_AUTH_KEY = 'tsutawaru_teacher_auth_v1';
     const LOCAL_CFG_KEY = 'overlay_translator_cfg_v2';
+    const SHARED_URL_KEY = 'tsutawaru_v2_gas_url';
+    const SHARED_TOKEN_KEY = 'tsutawaru_v2_token';
 
     const state = {
       authenticated: false,
@@ -1083,6 +1098,7 @@
       dragState: null,
       config: {
         gasUrl: '',
+        token: '',
         subjectHint: '日本の小学校の算数・学校教材プリント。ベトナム人の小学生に分かりやすい自然な表現で翻訳する。'
       }
     };
@@ -1093,6 +1109,7 @@
       lockPassInput: document.getElementById('lockPassInput'),
       lockGasDetails: document.getElementById('lockGasDetails'),
       lockGasInput: document.getElementById('lockGasInput'),
+      lockTokenInput: document.getElementById('lockTokenInput'),
       lockErrorMsg: document.getElementById('lockErrorMsg'),
       btnUnlockSubmit: document.getElementById('btnUnlockSubmit'),
       appContainer: document.getElementById('appContainer'),
@@ -1158,6 +1175,7 @@
       btnCancelSettings: document.getElementById('btnCancelSettings'),
       btnSaveSettings: document.getElementById('btnSaveSettings'),
       inputGasUrl: document.getElementById('inputGasUrl'),
+      inputGasToken: document.getElementById('inputGasToken'),
       inputSubjectHint: document.getElementById('inputSubjectHint'),
       loadingMask: document.getElementById('loadingMask'),
       loadingText: document.getElementById('loadingText'),
@@ -1173,25 +1191,58 @@
     }
 
     function loadConfig() {
+      // 1. つたわるボード本体（同一ドメイン）の保存済み設定を自動引き継ぎ
       try {
-        const saved = localStorage.getItem(LOCAL_CFG_KEY);
-        if (saved) Object.assign(state.config, JSON.parse(saved));
+        const sharedUrl = localStorage.getItem(SHARED_URL_KEY) || '';
+        const sharedToken = localStorage.getItem(SHARED_TOKEN_KEY) || '';
+        if (sharedUrl) state.config.gasUrl = sharedUrl;
+        if (sharedToken) state.config.token = sharedToken;
       } catch (e) {}
 
-      // URLに ?gas=... がある場合のみGAS URLを取得（パスコードはURLに載せない）
+      // 2. このアプリ固有の保存設定をマージ
+      try {
+        const saved = localStorage.getItem(LOCAL_CFG_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.gasUrl) state.config.gasUrl = parsed.gasUrl;
+          if (parsed.token) state.config.token = parsed.token;
+          if (parsed.subjectHint) state.config.subjectHint = parsed.subjectHint;
+        }
+      } catch (e) {}
+
+      // 3. URLパラメータ（?gid=...&token=... または ?gas=...&token=...）対応（パスコードは載せない）
       const params = new URLSearchParams(window.location.search);
-      if (params.get('gas')) {
-        state.config.gasUrl = params.get('gas');
-        saveConfig();
+      const gid = (params.get('gid') || '').trim();
+      const gas = (params.get('gas') || '').trim();
+      const urlToken = (params.get('token') || '').trim();
+      let updatedFromUrl = false;
+
+      if (gid) {
+        state.config.gasUrl = 'https://script.google.com/macros/s/' + encodeURIComponent(gid) + '/exec';
+        updatedFromUrl = true;
+      } else if (gas) {
+        state.config.gasUrl = gas;
+        updatedFromUrl = true;
       }
+      if (urlToken) {
+        state.config.token = urlToken;
+        updatedFromUrl = true;
+      }
+      if (updatedFromUrl) saveConfig();
+
       el.lockGasInput.value = state.config.gasUrl || '';
+      el.lockTokenInput.value = state.config.token || '';
       if (!state.config.gasUrl) {
         el.lockGasDetails.open = true;
       }
     }
 
     function saveConfig() {
-      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(state.config));
+      try {
+        localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(state.config));
+        if (state.config.gasUrl) localStorage.setItem(SHARED_URL_KEY, state.config.gasUrl);
+        if (state.config.token) localStorage.setItem(SHARED_TOKEN_KEY, state.config.token);
+      } catch (e) {}
       updateApiBadge();
     }
 
@@ -1212,16 +1263,15 @@
         if (raw) {
           const authObj = JSON.parse(raw);
           if (authObj && authObj.passcode) {
-            if (authObj.gasUrl) {
-              state.config.gasUrl = authObj.gasUrl;
-              saveConfig();
-            }
+            if (authObj.gasUrl) state.config.gasUrl = authObj.gasUrl;
+            if (typeof authObj.token === 'string') state.config.token = authObj.token;
+            saveConfig();
+
             if (state.config.gasUrl) {
-              // 体感待ち時間なくロックを解除しつつ、バックグラウンドでGAS再検証
               unlockApp(authObj.passcode);
-              const ok = await verifyPasscodeWithGas(authObj.passcode, state.config.gasUrl);
-              if (!ok) {
-                lockApp('セッションの有効期限が切れたか、パスワードが一致しません。再度入力してください。');
+              const res = await verifyPasscodeWithGas(authObj.passcode, state.config.gasUrl, state.config.token);
+              if (!res.ok) {
+                lockApp(res.error || 'セッションの有効期限が切れたか、パスワードが一致しません。再度入力してください。');
               }
               return;
             }
@@ -1249,29 +1299,37 @@
       el.lockScreen.classList.remove('hidden');
       el.lockPassInput.value = '';
       el.lockGasInput.value = state.config.gasUrl || '';
+      el.lockTokenInput.value = state.config.token || '';
       if (!state.config.gasUrl) el.lockGasDetails.open = true;
 
       if (errorMessage) {
         el.lockErrorMsg.textContent = errorMessage;
         el.lockErrorMsg.classList.remove('hidden');
+        if (/トークン|合言葉/.test(errorMessage)) {
+          el.lockGasDetails.open = true;
+        }
       } else {
         el.lockErrorMsg.classList.add('hidden');
       }
       setTimeout(() => el.lockPassInput.focus(), 50);
     }
 
-    async function verifyPasscodeWithGas(passcode, gasUrl) {
+    async function verifyPasscodeWithGas(passcode, gasUrl, token) {
       const res = await fetch(gasUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'verifyPasscode',
+          token: token || '',
           passcode
         })
       });
       if (!res.ok) throw new Error(`GAS通信エラー (${res.status})`);
       const json = await res.json();
-      return !!json.ok;
+      return {
+        ok: Boolean(json && json.ok),
+        error: (json && json.error) ? String(json.error) : ''
+      };
     }
 
     function setStatus(msg) {
@@ -1295,6 +1353,7 @@
         e.preventDefault();
         const pass = el.lockPassInput.value.trim();
         const gasUrl = el.lockGasInput.value.trim();
+        const token = el.lockTokenInput.value.trim();
 
         if (!gasUrl) {
           el.lockGasDetails.open = true;
@@ -1310,24 +1369,32 @@
         showLoading('先生用パスワードを照合しています...', 'GASサーバーと通信中');
 
         try {
-          const ok = await verifyPasscodeWithGas(pass, gasUrl);
-          if (ok) {
+          const res = await verifyPasscodeWithGas(pass, gasUrl, token);
+          if (res.ok) {
             state.config.gasUrl = gasUrl;
+            state.config.token = token;
             saveConfig();
             sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({
               passcode: pass,
               gasUrl,
+              token,
               verifiedAt: Date.now()
             }));
             unlockApp(pass);
           } else {
-            el.lockErrorMsg.textContent = 'パスワードが正しくありません。';
+            el.lockErrorMsg.textContent = res.error || 'パスワードが正しくありません。';
             el.lockErrorMsg.classList.remove('hidden');
-            el.lockPassInput.select();
+            if (/トークン|合言葉/.test(res.error || '')) {
+              el.lockGasDetails.open = true;
+              el.lockTokenInput.focus();
+            } else {
+              el.lockPassInput.select();
+            }
           }
         } catch (err) {
           el.lockErrorMsg.textContent = '認証通信エラー：GAS URLまたはデプロイ設定を確認してください。';
           el.lockErrorMsg.classList.remove('hidden');
+          el.lockGasDetails.open = true;
         } finally {
           hideLoading();
           el.btnUnlockSubmit.disabled = false;
@@ -1335,9 +1402,7 @@
       });
 
       // 即時ロックボタン
-      el.btnLockNow.addEventListener('click', () => {
-        lockApp('');
-      });
+      el.btnLockNow.addEventListener('click', () => lockApp(''));
 
       // ファイル読込
       el.btnOpenFile.addEventListener('click', () => el.fileInput.click());
@@ -1547,8 +1612,17 @@
       el.btnCancelSettings.addEventListener('click', () => el.settingsModal.classList.remove('open'));
       el.btnSaveSettings.addEventListener('click', () => {
         state.config.gasUrl = el.inputGasUrl.value.trim();
+        state.config.token = el.inputGasToken.value.trim();
         state.config.subjectHint = el.inputSubjectHint.value.trim();
         saveConfig();
+        if (state.authenticated && state.passcode) {
+          sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({
+            passcode: state.passcode,
+            gasUrl: state.config.gasUrl,
+            token: state.config.token,
+            verifiedAt: Date.now()
+          }));
+        }
         el.settingsModal.classList.remove('open');
         setStatus('設定を保存しました。');
       });
@@ -1571,6 +1645,7 @@
 
     function openSettingsModal() {
       el.inputGasUrl.value = state.config.gasUrl;
+      el.inputGasToken.value = state.config.token;
       el.inputSubjectHint.value = state.config.subjectHint;
       el.settingsModal.classList.add('open');
     }
@@ -1910,7 +1985,7 @@
       }
     }
 
-    // GAS経由 AI二層検出リクエスト（毎回パスコードをサーバー側で検証）
+    // GAS経由 AI二層検出リクエスト（APP_TOKEN ＋ TEACHER_PASSCODE 二重認証）
     async function requestAiTranslation(page) {
       const maxDim = 1550;
       const scale = Math.min(1, maxDim / Math.max(page.width, page.height));
@@ -1994,6 +2069,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'translateOverlay',
+          token: state.config.token || '',
           passcode: state.passcode,
           imageBase64: base64Data,
           mimeType: 'image/jpeg',
@@ -2005,10 +2081,12 @@
       if (!res.ok) throw new Error(`GAS通信エラー (${res.status})`);
       const json = await res.json();
       if (json.authError) {
-        lockApp('認証エラー：パスワードが無効です。再度ログインしてください。');
+        lockApp(json.error || '認証エラー：パスワードが無効です。再度ログインしてください。');
         throw new Error(json.error || '認証エラー');
       }
-      if (json.error) throw new Error(json.error);
+      if (json.ok === false || json.error) {
+        throw new Error(json.error || 'GASエラー');
+      }
       return normalizeAiResult(json);
     }
 
