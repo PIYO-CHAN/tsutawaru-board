@@ -179,28 +179,28 @@
       color: var(--ink-sub);
     }
 
-    /* 4大モードタブ */
+    /* 4大モードタブ（横スクロールなしで収まる設計） */
     .nav-tabs {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: nowrap;
-      overflow-x: auto;
+      min-width: 0;
     }
     .nav-tab {
-      padding: 6px 11px;
+      padding: 5px 9px;
       border-radius: var(--radius-md);
-      font-size: 0.85rem;
+      font-size: 0.8rem;
     }
     .nav-tab-inner {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      line-height: 1.15;
+      line-height: 1.12;
     }
     .nav-tab-sub {
       font-family: var(--font-vi);
-      font-size: 0.67rem;
+      font-size: 0.62rem;
       font-weight: 700;
       opacity: 0.88;
     }
@@ -211,15 +211,17 @@
       box-shadow: 0 3px 0 var(--primary-dark);
     }
 
-    /* ヘッダー右側ユーティリティ */
+    /* ヘッダー右側ユーティリティ（音量アイコン＋教員メニュー折りたたみ） */
     .header-utils {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
+      position: relative;
     }
     .util-btn {
-      padding: 6px 10px;
-      font-size: 0.8rem;
+      padding: 5px 8px;
+      font-size: 0.78rem;
     }
     .util-btn-col {
       display: flex;
@@ -232,15 +234,60 @@
       font-size: 0.62rem;
       opacity: 0.82;
     }
-    .util-btn.is-slow {
+    .btn-vol-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+    }
+    .btn-vol-icon.is-slow {
       background: var(--amber-soft);
       border-color: var(--amber);
       color: #78350f;
     }
-    .util-btn.is-test-on {
+    .btn-vol-icon.is-fast {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue-dark);
+    }
+    .teacher-menu-wrap {
+      position: relative;
+    }
+    .btn-teacher-menu.is-open,
+    .btn-teacher-menu.is-test-on {
       background: var(--purple);
       border-color: var(--purple-dark);
       color: #ffffff;
+    }
+    .teacher-drawer {
+      display: none;
+      position: fixed;
+      top: 52px;
+      right: 14px;
+      width: 220px;
+      background: var(--surface);
+      border: 2.5px solid var(--purple);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+      padding: 8px;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 95;
+    }
+    .teacher-drawer.is-open {
+      display: flex;
+    }
+    .teacher-drawer-title {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--purple-dark);
+      padding: 2px 6px;
+    }
+    .drawer-item-btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 8px 10px;
+      font-size: 0.82rem;
     }
 
     /* プライバシー保護バー */
@@ -1520,18 +1567,134 @@
       line-height: 1.45;
     }
 
-    /* 右サイドエリア（全体要約 ＋ タップ詳細・音声） */
+    .live-draft-banner {
+      display: none;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: #fef3c7;
+      border: 1.5px dashed #d97706;
+      color: #78350f;
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .live-draft-banner.is-visible {
+      display: block;
+    }
+
+    /* 右サイドエリア（上：リアルタイム先生指示 ／ 下：まとめ・場所切替） */
     .cam-right {
-      flex: 0.92;
+      flex: 0.94;
       min-width: 300px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       min-height: 0;
       overflow: hidden;
     }
+    .cam-live-bar {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cam-live-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+    .cam-live-target {
+      font-family: var(--font-vi);
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.28;
+      word-break: break-word;
+    }
+    .cam-live-jp {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cam-subtab-bar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .cam-subtab-btn {
+      padding: 5px 8px;
+      font-size: 0.78rem;
+    }
+    .cam-subtab-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+    }
+    .cam-tab-pane {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+    }
+    .cam-tab-pane.is-active {
+      display: flex;
+    }
+    .cloud-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 900;
+      margin-left: 3px;
+    }
+    .cloud-print-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cloud-print-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--line);
+      background: var(--surface-soft);
+    }
+    .cloud-print-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .cloud-print-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
     .cam-summary-box {
-      flex: 1.05;
+      flex: 1;
       min-height: 0;
       background: var(--surface);
       border: 2px solid var(--primary);
@@ -1589,7 +1752,7 @@
     }
 
     .cam-detail-box {
-      flex: 0.95;
+      flex: 1;
       min-height: 0;
       background: #fffbeb;
       border: 2px solid #f59e0b;
@@ -1815,10 +1978,12 @@
     /* ==========================================================================
        8. レスポンシブ調整
        ========================================================================== */
-    @media (max-width: 1180px) {
+    @media (max-width: 1220px) {
       .brand-vi { display: none; }
-      .nav-tab { padding: 5px 9px; font-size: 0.8rem; }
-      .nav-tab-sub { font-size: 0.62rem; }
+      .nav-tab { padding: 5px 7px; font-size: 0.76rem; }
+      .nav-tab-sub { display: none; }
+      .util-btn { padding: 5px 7px; font-size: 0.74rem; }
+      .util-sub { display: none; }
     }
     @media (max-width: 1024px) {
       .card-grid { grid-template-columns: repeat(3, 1fr); }
@@ -1863,34 +2028,34 @@
 
     <nav class="nav-tabs" aria-label="メインタブ">
       <button type="button" id="nav-cards" class="btn nav-tab is-active" data-tab="cards">
-        <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         <span class="nav-tab-inner">
-          <span>きもち・SOSカード</span>
-          <span class="nav-tab-sub">Thẻ cảm xúc / SOS</span>
+          <span>きもち・SOS</span>
+          <span class="nav-tab-sub">Cảm xúc / SOS</span>
         </span>
       </button>
 
       <button type="button" id="nav-live" class="btn nav-tab" data-tab="live">
-        <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor"/></svg>
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor"/></svg>
         <span class="nav-tab-inner">
-          <span><ruby>授業連携<rt>じゅぎょうれんけい</rt></ruby>（ライブ）</span>
-          <span class="nav-tab-sub">Kết nối lớp học</span>
+          <span><ruby>授業連携<rt>じゅぎょうれんけい</rt></ruby></span>
+          <span class="nav-tab-sub">Lớp học</span>
         </span>
       </button>
 
       <button type="button" id="nav-dialog" class="btn nav-tab" data-tab="dialog">
-        <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
         <span class="nav-tab-inner">
           <span>たいわ<ruby>翻訳<rt>ほんやく</rt></ruby></span>
-          <span class="nav-tab-sub">Dịch hội thoại</span>
+          <span class="nav-tab-sub">Hội thoại</span>
         </span>
       </button>
 
       <button type="button" id="nav-camera" class="btn nav-tab" data-tab="camera">
-        <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         <span class="nav-tab-inner">
           <span>カメラ<ruby>翻訳<rt>ほんやく</rt></ruby></span>
-          <span class="nav-tab-sub">Dịch camera</span>
+          <span class="nav-tab-sub">Camera</span>
         </span>
       </button>
     </nav>
@@ -1903,29 +2068,35 @@
           <span class="util-sub">Học tập</span>
         </span>
       </a>
-<a href="balance.html" class="btn util-btn" style="background:#ede9fe;border-color:#6d28d9;color:#5b21b6;text-decoration:none;" title="どっち派？バランスゲーム（教員用）">
-        <span class="util-btn-col">
-          <span>どっち<ruby>派<rt>は</rt></ruby></span>
-          <span class="util-sub">Trò chơi</span>
-        </span>
-      </a>
-      <button type="button" id="btn-speed" class="btn util-btn" title="読み上げ速度の切り替え">
-        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        <span class="util-btn-col">
-          <span id="speed-jp">ふつう</span>
-          <span id="speed-vi" class="util-sub">Bình thường</span>
-        </span>
+
+      <button type="button" id="btn-speed" class="btn btn-vol-icon" aria-label="読み上げ速度（ゆっくり・ふつう・はやい）" title="読み上げ速度：ふつう（クリックで切替）">
+        <span id="vol-icon-slot" style="display:inline-flex;width:20px;height:20px;"></span>
       </button>
 
-      <button type="button" id="btn-open-gas" class="btn util-btn" title="GAS設定">
-        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
-        <span>GAS<ruby>設定<rt>せってい</rt></ruby></span>
-      </button>
+      <div class="teacher-menu-wrap">
+        <button type="button" id="btn-teacher-drawer" class="btn util-btn btn-teacher-menu" aria-expanded="false" aria-controls="teacher-drawer" title="教員メニュー（GAS設定・テスト・どっち派）">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          <span id="teacher-drawer-label"><ruby>先生<rt>せんせい</rt></ruby></span>
+        </button>
 
-      <button type="button" id="btn-test-mode" class="btn util-btn" title="検証テストモード">
-        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span id="test-btn-label">テスト</span>
-      </button>
+        <div id="teacher-drawer" class="teacher-drawer" role="menu">
+          <div class="teacher-drawer-title"><ruby>先生<rt>せんせい</rt></ruby>メニュー</div>
+          <button type="button" id="btn-open-gas" class="btn drawer-item-btn" role="menuitem">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+            <span>GAS<ruby>設定<rt>せってい</rt></ruby></span>
+          </button>
+
+          <button type="button" id="btn-test-mode" class="btn drawer-item-btn" role="menuitem">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="test-btn-label">テストモード</span>
+          </button>
+
+          <a href="balance.html" class="btn drawer-item-btn" role="menuitem" style="background:#ede9fe;border-color:#6d28d9;color:#5b21b6;text-decoration:none;">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v18"/><path d="M5 8l7-3 7 3"/><path d="M5 8l-2 6h6l-2-6z"/><path d="M19 8l-2 6h6l-2-6z"/></svg>
+            <span>どっち<ruby>派<rt>は</rt></ruby>ゲーム</span>
+          </a>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -2077,6 +2248,7 @@
           <div id="teacher-transcript-box" class="live-transcript-box" aria-live="polite">
             <div class="box-caption">ききとっている ことば（はなし終わると 自動で子どもの画面へ）</div>
             <div id="teacher-transcript-text" class="live-transcript-text">ROOMをえらんで「接続」をおしてから、マイクを開始してください。</div>
+            <div id="teacher-student-draft" class="live-draft-banner vi"></div>
             <div id="teacher-last-sent" class="live-last-sent"></div>
           </div>
 
@@ -2136,6 +2308,7 @@
           <div class="student-main-msg">
             <div id="student-msg-target" class="student-msg-target vi">Đang chờ thầy cô nói...</div>
             <div id="student-msg-jp" class="student-msg-jp">先生のことばを まっています…</div>
+            <div id="student-live-draft" class="live-draft-banner vi"></div>
           </div>
 
           <div id="student-prev-strip" class="student-prev-strip"></div>
@@ -2253,7 +2426,7 @@
     </section>
 
     <!-- ====================================================================
-         タブ4: カメラ翻訳（Googleレンズ風・座標オーバーレイ＋要点要約）
+         タブ4: カメラ翻訳（Googleレンズ風・リアルタイム指示＆先生プリント共有）
          ==================================================================== -->
     <section id="panel-camera" class="tab-panel" aria-label="カメラ翻訳">
       <div class="cam-layout">
@@ -2279,12 +2452,15 @@
               <button type="button" id="btn-cam-overlay-toggle" class="btn cam-tool-btn is-on" aria-pressed="true">
                 <span id="cam-overlay-toggle-label">ほんやくを<ruby>重<rt>かさ</rt></ruby>ねる：ON</span>
               </button>
+              <button type="button" id="btn-cam-share-print" class="btn cam-tool-btn" style="background:#fef3c7;border-color:#d97706;color:#92400e;" title="接続中のROOMへプリントを共有">
+                <span>ROOMへ<ruby>配<rt>くば</rt></ruby>る</span>
+              </button>
               <button type="button" id="btn-cam-retake" class="btn cam-tool-btn">とりなおす</button>
             </div>
           </div>
 
           <div class="cam-viewport">
-            <!-- サブビュー1: 待機画面（3つの入力導線） -->
+            <!-- サブビュー1: 待機画面（4つの入力導線：カメラ・しゃしん・はりつけ・先生の写真） -->
             <div id="cam-idle-view" class="cam-subview is-active">
               <div class="cam-idle-illus" aria-hidden="true">
                 <svg viewBox="0 0 96 96" fill="none">
@@ -2316,6 +2492,11 @@
                   <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
                   <span>はりつけ（Ctrl+V）</span>
                   <span id="cam-paste-sub" class="cam-launch-sub">Dán ảnh</span>
+                </button>
+                <button type="button" id="btn-cam-cloud" class="btn cam-launch-btn" style="background:#ede9fe;border-color:#7c3aed;color:#5b21b6;">
+                  <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                  <span><ruby>先生<rt>せんせい</rt></ruby>の<ruby>写真<rt>しゃしん</rt></ruby><span id="cam-cloud-count" class="cloud-badge">0</span></span>
+                  <span id="cam-cloud-sub" class="cam-launch-sub">Ảnh thầy cô gửi</span>
                 </button>
               </div>
               <input type="file" id="cam-file-input" accept="image/*" style="display:none;">
@@ -2356,39 +2537,66 @@
           </div>
         </div>
 
-        <!-- 右サイドエリア：全体の見通し要約 ＋ 選んだ箇所の拡大・音声 -->
+        <!-- 右サイドエリア：上＝リアルタイム先生指示 ／ 下＝まとめ・場所切替 -->
         <div class="cam-right">
-          <div class="cam-summary-box" aria-live="polite">
-            <div class="panel-head">
-              <span class="panel-title" style="color:var(--primary-dark);"><ruby>全体<rt>ぜんたい</rt></ruby>の まとめ ／ <span id="cam-summary-head-sub" class="vi">Tóm tắt</span></span>
-              <button type="button" id="btn-cam-summary-speak" class="btn btn-vi-play" style="padding:4px 10px;color:#fff;font-size:0.76rem;">
-                <span id="cam-summary-speak-label">きく (Tiếng Việt)</span>
-              </button>
-            </div>
-            <div id="cam-summary-target" class="cam-summary-target">Hãy chụp hoặc chọn ảnh tài liệu nhé!</div>
-            <div id="cam-summary-ja" class="cam-summary-ja">プリントや <ruby>教科書<rt>きょうかしょ</rt></ruby>を うつすと、だいじな ことが ここに でます。</div>
-            <ul id="cam-points-list" class="cam-points-list"></ul>
-          </div>
-
-          <div class="cam-detail-box" aria-live="polite">
-            <div class="panel-head">
-              <span class="panel-title">えらんだ <ruby>場所<rt>ばしょ</rt></ruby> ／ <span id="cam-detail-head-sub" class="vi">Chi tiết</span></span>
-              <div class="cam-detail-nav">
-                <button type="button" id="btn-cam-prev" class="btn cam-nav-mini" disabled>まえ</button>
-                <span id="cam-detail-counter" class="cam-detail-counter">0 / 0</span>
-                <button type="button" id="btn-cam-next" class="btn cam-nav-mini" disabled>つぎ</button>
+          <div class="cam-live-bar" aria-live="polite">
+            <div class="cam-live-head">
+              <span><ruby>先生<rt>せんせい</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>（リアルタイム） ／ <span id="cam-live-head-sub" class="vi">Lời thầy cô</span></span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" id="btn-cam-live-speak-vi" class="btn btn-vi-play" style="padding:3px 8px;color:#fff;font-size:0.72rem;" disabled>
+                  <span id="cam-live-speak-vi-label">VN</span>
+                </button>
+                <button type="button" id="btn-cam-live-speak-jp" class="btn btn-jp-play" style="padding:3px 8px;color:#fff;font-size:0.72rem;" disabled>日</button>
               </div>
             </div>
-            <div class="cam-detail-body">
-              <div id="cam-detail-target" class="cam-detail-target">Chạm vào khung chữ trên ảnh để xem rõ hơn</div>
-              <div id="cam-detail-ja" class="cam-detail-ja"><ruby>写真<rt>しゃしん</rt></ruby>の うえの わくを おすと、大きく 読めます。</div>
+            <div id="cam-live-target" class="cam-live-target vi">「授業連携」で接続すると、ここに先生の指示が出ます</div>
+            <div id="cam-live-jp" class="cam-live-jp">プリントを見ながら 先生のことばを きけます</div>
+          </div>
+
+          <div class="cam-subtab-bar" role="tablist" aria-label="翻訳表示切替">
+            <button type="button" id="btn-cam-tab-summary" class="btn cam-subtab-btn is-active" role="tab" aria-selected="true">
+              <span><ruby>全体<rt>ぜんたい</rt></ruby>のまとめ</span>
+            </button>
+            <button type="button" id="btn-cam-tab-detail" class="btn cam-subtab-btn" role="tab" aria-selected="false">
+              <span>えらんだ<ruby>場所<rt>ばしょ</rt></ruby></span>
+            </button>
+          </div>
+
+          <div id="cam-pane-summary" class="cam-tab-pane is-active">
+            <div class="cam-summary-box" aria-live="polite">
+              <div class="panel-head">
+                <span class="panel-title" style="color:var(--primary-dark);"><ruby>全体<rt>ぜんたい</rt></ruby>の まとめ ／ <span id="cam-summary-head-sub" class="vi">Tóm tắt</span></span>
+                <button type="button" id="btn-cam-summary-speak" class="btn btn-vi-play" style="padding:4px 10px;color:#fff;font-size:0.76rem;">
+                  <span id="cam-summary-speak-label">きく (Tiếng Việt)</span>
+                </button>
+              </div>
+              <div id="cam-summary-target" class="cam-summary-target">Hãy chụp hoặc chọn ảnh tài liệu nhé!</div>
+              <div id="cam-summary-ja" class="cam-summary-ja">プリントや <ruby>教科書<rt>きょうかしょ</rt></ruby>を うつすと、だいじな ことが ここに でます。</div>
+              <ul id="cam-points-list" class="cam-points-list"></ul>
             </div>
-            <div class="cam-detail-actions">
-              <button type="button" id="btn-cam-speak-vi" class="btn btn-vi-play" disabled>
-                <span id="cam-speak-vi-label">ベトナム語</span>
-              </button>
-              <button type="button" id="btn-cam-speak-jp" class="btn btn-jp-play" disabled>にほんご</button>
-              <button type="button" id="btn-cam-zoom" class="btn btn-zoom" disabled>おおきく</button>
+          </div>
+
+          <div id="cam-pane-detail" class="cam-tab-pane">
+            <div class="cam-detail-box" aria-live="polite">
+              <div class="panel-head">
+                <span class="panel-title">えらんだ <ruby>場所<rt>ばしょ</rt></ruby> ／ <span id="cam-detail-head-sub" class="vi">Chi tiết</span></span>
+                <div class="cam-detail-nav">
+                  <button type="button" id="btn-cam-prev" class="btn cam-nav-mini" disabled>まえ</button>
+                  <span id="cam-detail-counter" class="cam-detail-counter">0 / 0</span>
+                  <button type="button" id="btn-cam-next" class="btn cam-nav-mini" disabled>つぎ</button>
+                </div>
+              </div>
+              <div class="cam-detail-body">
+                <div id="cam-detail-target" class="cam-detail-target">Chạm vào khung chữ trên ảnh để xem rõ hơn</div>
+                <div id="cam-detail-ja" class="cam-detail-ja"><ruby>写真<rt>しゃしん</rt></ruby>の うえの わくを おすと、大きく 読めます。</div>
+              </div>
+              <div class="cam-detail-actions">
+                <button type="button" id="btn-cam-speak-vi" class="btn btn-vi-play" disabled>
+                  <span id="cam-speak-vi-label">ベトナム語</span>
+                </button>
+                <button type="button" id="btn-cam-speak-jp" class="btn btn-jp-play" disabled>にほんご</button>
+                <button type="button" id="btn-cam-zoom" class="btn btn-zoom" disabled>おおきく</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2396,6 +2604,25 @@
     </section>
 
   </main>
+
+  <!-- ======================================================================
+       モーダル0: 先生が配ったプリント一覧（クラウド一時共有・2時間で自動消滅）
+       ====================================================================== -->
+  <div id="modal-cloud-prints" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cloud-prints-title">
+    <div class="dialog-modal">
+      <div class="dialog-modal-head">
+        <span id="cloud-prints-title"><ruby>先生<rt>せんせい</rt></ruby>の<ruby>写真<rt>しゃしん</rt></ruby>（ROOM<ruby>共有<rt>きょうゆう</rt></ruby>・2時間で自動消去）</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="btn-cloud-prints-refresh" class="btn" style="padding:4px 9px;font-size:0.76rem;"><ruby>更新<rt>こうしん</rt></ruby></button>
+          <button type="button" id="btn-cloud-prints-close" class="btn" style="padding:4px 10px;font-size:0.8rem;">とじる</button>
+        </div>
+      </div>
+      <div class="dialog-modal-body">
+        <div id="cloud-prints-status" style="font-size:0.8rem;font-weight:700;color:var(--ink-sub);"></div>
+        <div id="cloud-prints-list" class="cloud-print-list"></div>
+      </div>
+    </div>
+  </div>  </main>
 
   <!-- ======================================================================
        モーダル1: 拡大表示（「おおきく」）
@@ -2948,7 +3175,18 @@
 
       const Speech = {
         voices: [],
+        speedMode: 'normal', // 'slow' | 'normal' | 'fast'
         slow: false,
+        getRate() {
+          if (this.speedMode === 'slow') return 0.72;
+          if (this.speedMode === 'fast') return 1.25;
+          return 1.0;
+        },
+        getFallbackRate() {
+          if (this.speedMode === 'slow') return 0.78;
+          if (this.speedMode === 'fast') return 1.18;
+          return 1.0;
+        },
         speaking: false,
         micBlockedUntil: 0,
         safetyTimer: null,
@@ -3084,7 +3322,7 @@
           try {
             const u = new SpeechSynthesisUtterance(text);
             u.lang = (voice && voice.lang) ? voice.lang : langCode;
-            u.rate = this.slow ? 0.72 : 1.0;
+            u.rate = this.getRate();
             if (voice) u.voice = voice;
             this.currentUtterance = u;
             this.speaking = true;
@@ -3144,7 +3382,7 @@
 
             const audio = new Audio();
             audio.preload = 'auto';
-            audio.playbackRate = this.slow ? 0.78 : 1.0;
+            audio.playbackRate = this.getFallbackRate();
             audio.src = url;
             this.currentAudio = audio;
             this.speaking = true;
@@ -3335,8 +3573,13 @@
         roomState: {
           teacherLatest: null,
           teacherHistory: [],
-          studentReply: null
+          studentReply: null,
+          teacherDraft: null,
+          studentDraft: null,
+          sharedPrints: []
         },
+        camSubTab: 'summary', // 'summary' | 'detail'
+        sharedPrints: [],
 
         // タブ3（たいわ翻訳）
         dialogDir: 'ja-target',  // 'ja-target' | 'target-ja'
@@ -3381,8 +3624,36 @@
         panelDialog: $('panel-dialog'),
 
         btnSpeed: $('btn-speed'),
-        speedJp: $('speed-jp'),
-        speedVi: $('speed-vi'),
+        btnVolIconSlot: $('vol-icon-slot'),
+        btnTeacherDrawer: $('btn-teacher-drawer'),
+        teacherDrawer: $('teacher-drawer'),
+
+        teacherStudentDraft: $('teacher-student-draft'),
+        studentLiveDraft: $('student-live-draft'),
+
+        btnCamSharePrint: $('btn-cam-share-print'),
+        btnCamCloud: $('btn-cam-cloud'),
+        camCloudCount: $('cam-cloud-count'),
+        camCloudSub: $('cam-cloud-sub'),
+
+        camLiveHeadSub: $('cam-live-head-sub'),
+        btnCamLiveSpeakVi: $('btn-cam-live-speak-vi'),
+        camLiveSpeakViLabel: $('cam-live-speak-vi-label'),
+        btnCamLiveSpeakJp: $('btn-cam-live-speak-jp'),
+        camLiveTarget: $('cam-live-target'),
+        camLiveJp: $('cam-live-jp'),
+
+        btnCamTabSummary: $('btn-cam-tab-summary'),
+        btnCamTabDetail: $('btn-cam-tab-detail'),
+        camPaneSummary: $('cam-pane-summary'),
+        camPaneDetail: $('cam-pane-detail'),
+
+        modalCloudPrints: $('modal-cloud-prints'),
+        btnCloudPrintsRefresh: $('btn-cloud-prints-refresh'),
+        btnCloudPrintsClose: $('btn-cloud-prints-close'),
+        cloudPrintsStatus: $('cloud-prints-status'),
+        cloudPrintsList: $('cloud-prints-list'),
+
         btnOpenGas: $('btn-open-gas'),
         btnTestMode: $('btn-test-mode'),
         testBtnLabel: $('test-btn-label'),
@@ -3629,8 +3900,43 @@
         DOM.camSummaryHeadSub.textContent = State.testMode ? 'Summary' : 'Tóm tắt';
         DOM.camDetailHeadSub.textContent = State.testMode ? 'Selected Text' : 'Chi tiết';
 
+        const isEn = State.testMode;
+        const shortNat = isEn ? 'En' : 'VN';
+        if (DOM.camLiveHeadSub) DOM.camLiveHeadSub.textContent = isEn ? 'Teacher' : 'Lời thầy cô';
+        if (DOM.camLiveSpeakViLabel) DOM.camLiveSpeakViLabel.textContent = shortNat;
+        if (DOM.camCloudSub) DOM.camCloudSub.textContent = isEn ? 'Shared prints' : 'Ảnh thầy cô gửi';
+        renderCameraLiveDirective();
+
         renderCardStage(State.selectedCard);
         renderCardGrid(State.activeCat);
+      }
+
+      function renderVolumeIcon() {
+        const mode = Speech.speedMode || 'normal';
+        let waves = '';
+        let titleText = '読み上げ速度：ふつう（クリックで切替）';
+        DOM.btnSpeed.classList.remove('is-slow', 'is-fast');
+        if (mode === 'slow') {
+          DOM.btnSpeed.classList.add('is-slow');
+          titleText = '読み上げ速度：ゆっくり（クリックで切替）';
+          waves = '<path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/>';
+        } else if (mode === 'fast') {
+          DOM.btnSpeed.classList.add('is-fast');
+          titleText = '読み上げ速度：はやい（クリックで切替）';
+          waves = '<path d="M15.2 9.8a3.2 3.2 0 0 1 0 4.4"/><path d="M18 7.5a6.5 6.5 0 0 1 0 9"/><path d="M20.8 5.5a9.5 9.5 0 0 1 0 13"/>';
+        } else {
+          titleText = '読み上げ速度：ふつう（クリックで切替）';
+          waves = '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 6a8.5 8.5 0 0 1 0 12"/>';
+        }
+        DOM.btnSpeed.setAttribute('title', titleText);
+        DOM.btnVolIconSlot.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>${waves}</svg>`;
+      }
+
+      function updateSharedPrintBadge() {
+        const cnt = (State.sharedPrints || []).length;
+        if (DOM.camCloudCount) {
+          DOM.camCloudCount.textContent = String(cnt);
+        }
       }
 
       /* ====================================================================
@@ -3861,7 +4167,7 @@
         }
         pollRoomNow();
         clearInterval(State.pollTimer);
-        State.pollTimer = setInterval(pollRoomNow, 2200);
+        State.pollTimer = setInterval(pollRoomNow, 1200);
         showToast(State.room + ' に接続しました');
       }
 
@@ -3965,6 +4271,57 @@
           chip.textContent = (h.timeLabel ? h.timeLabel + ' ' : '') + (h.translated || '');
           DOM.studentPrevStrip.appendChild(chip);
         });
+
+        // 4. 途中経過ドラフトを相手画面へリアルタイム表示
+        const tDraft = st.teacherDraft;
+        if (tDraft && tDraft.original) {
+          DOM.studentLiveDraft.textContent = '（はなし中）' + (tDraft.translated || tDraft.original);
+          DOM.studentLiveDraft.classList.add('is-visible');
+        } else {
+          DOM.studentLiveDraft.textContent = '';
+          DOM.studentLiveDraft.classList.remove('is-visible');
+        }
+
+        const sDraft = st.studentDraft;
+        if (sDraft && sDraft.original) {
+          DOM.teacherStudentDraft.textContent = '（子ども入力中）' + (sDraft.translated || sDraft.original);
+          DOM.teacherStudentDraft.classList.add('is-visible');
+        } else {
+          DOM.teacherStudentDraft.textContent = '';
+          DOM.teacherStudentDraft.classList.remove('is-visible');
+        }
+
+        // 5. 共有プリント一覧のバッジ更新＆カメラタブのリアルタイム指示更新
+        if (Array.isArray(st.sharedPrints)) {
+          State.sharedPrints = st.sharedPrints;
+          updateSharedPrintBadge();
+        }
+        renderCameraLiveDirective();
+      }
+
+      function renderCameraLiveDirective() {
+        if (!DOM.camLiveTarget || !DOM.camLiveJp) return;
+        const tDraft = State.roomState && State.roomState.teacherDraft;
+        const latest = State.roomState && State.roomState.teacherLatest;
+
+        if (tDraft && tDraft.original) {
+          DOM.camLiveTarget.textContent = '（はなし中）' + (tDraft.translated || tDraft.original);
+          DOM.camLiveJp.textContent = tDraft.original;
+          if (DOM.btnCamLiveSpeakVi) DOM.btnCamLiveSpeakVi.disabled = false;
+          if (DOM.btnCamLiveSpeakJp) DOM.btnCamLiveSpeakJp.disabled = false;
+        } else if (latest && (latest.translated || latest.original)) {
+          DOM.camLiveTarget.textContent = latest.translated || latest.original;
+          DOM.camLiveJp.textContent = latest.original || '';
+          if (DOM.btnCamLiveSpeakVi) DOM.btnCamLiveSpeakVi.disabled = false;
+          if (DOM.btnCamLiveSpeakJp) DOM.btnCamLiveSpeakJp.disabled = false;
+        } else {
+          DOM.camLiveTarget.textContent = State.connected
+            ? (State.room + ' 接続中：先生のことばを まっています…')
+            : '「授業連携」で接続すると、ここに先生の指示が出ます';
+          DOM.camLiveJp.textContent = 'プリントを見ながら 先生のことばを きけます';
+          if (DOM.btnCamLiveSpeakVi) DOM.btnCamLiveSpeakVi.disabled = true;
+          if (DOM.btnCamLiveSpeakJp) DOM.btnCamLiveSpeakJp.disabled = true;
+        }
       }
 
       let teacherSendSeq = 0;
@@ -4717,6 +5074,188 @@
         }
       }
 
+      function setCamSubTab(sub) {
+        State.camSubTab = sub === 'detail' ? 'detail' : 'summary';
+        if (DOM.btnCamTabSummary && DOM.btnCamTabDetail) {
+          DOM.btnCamTabSummary.classList.toggle('is-active', State.camSubTab === 'summary');
+          DOM.btnCamTabSummary.setAttribute('aria-selected', State.camSubTab === 'summary' ? 'true' : 'false');
+          DOM.btnCamTabDetail.classList.toggle('is-active', State.camSubTab === 'detail');
+          DOM.btnCamTabDetail.setAttribute('aria-selected', State.camSubTab === 'detail' ? 'true' : 'false');
+        }
+        if (DOM.camPaneSummary && DOM.camPaneDetail) {
+          DOM.camPaneSummary.classList.toggle('is-active', State.camSubTab === 'summary');
+          DOM.camPaneDetail.classList.toggle('is-active', State.camSubTab === 'detail');
+        }
+        if (State.camSubTab === 'detail') {
+          requestAnimationFrame(fitCamStageBox);
+        }
+      }
+
+      async function shareCurrentPrintToRoom() {
+        if (State.camera.mode !== 'result' || !State.camera.imageDataUrl) {
+          showToast('先にプリントや教科書の写真を翻訳してください');
+          return;
+        }
+        if (!State.connected) {
+          showToast('先に「授業連携」タブでROOMに接続してください');
+          return;
+        }
+        DOM.btnCamSharePrint.disabled = true;
+        try {
+          const res = await callGas({
+            action: 'sharePrint',
+            room: State.room,
+            imageBase64: State.camera.imageDataUrl,
+            summaryJa: State.camera.summaryJa || '',
+            summaryTarget: State.camera.summaryTarget || '',
+            points: State.camera.points || [],
+            blocks: State.camera.blocks || []
+          });
+          if (Array.isArray(res.prints)) {
+            State.sharedPrints = res.prints;
+            updateSharedPrintBadge();
+          }
+          Sound.send();
+          showToast(res.message || (State.room + ' へプリントを配りました！'));
+        } catch (err) {
+          showToast('配布エラー：' + err.message);
+        } finally {
+          DOM.btnCamSharePrint.disabled = false;
+        }
+      }
+
+      function renderCloudPrintsModalList(prints) {
+        DOM.cloudPrintsList.innerHTML = '';
+        const list = Array.isArray(prints) ? prints : [];
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'padding:18px;text-align:center;color:var(--ink-muted);font-size:0.86rem;font-weight:700;';
+          empty.textContent = 'まだ先生が配った写真はありません';
+          DOM.cloudPrintsList.appendChild(empty);
+          return;
+        }
+
+        list.forEach((p) => {
+          const row = document.createElement('div');
+          row.className = 'cloud-print-row';
+
+          const info = document.createElement('div');
+          info.style.cssText = 'flex:1;min-width:0;';
+          const tEl = document.createElement('div');
+          tEl.className = 'cloud-print-title';
+          tEl.textContent = p.title || '先生のプリント';
+          const sEl = document.createElement('div');
+          sEl.className = 'cloud-print-sub vi';
+          sEl.textContent = (p.timeLabel ? (p.timeLabel + ' · ') : '') + (p.summaryTarget || ((p.blockCount || 0) + 'か所'));
+          info.appendChild(tEl);
+          info.appendChild(sEl);
+
+          const actions = document.createElement('div');
+          actions.style.cssText = 'display:flex;gap:6px;flex-shrink:0;';
+
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'btn btn-send-blue';
+          openBtn.style.cssText = 'padding:6px 12px;font-size:0.8rem;';
+          openBtn.textContent = 'ひらく';
+          openBtn.addEventListener('click', () => {
+            Sound.tap();
+            openSharedPrintById(p.id);
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn';
+          delBtn.style.cssText = 'padding:6px 9px;font-size:0.78rem;color:var(--red-dark);border-color:#fca5a5;';
+          delBtn.textContent = '消す';
+          delBtn.addEventListener('click', () => {
+            Sound.tap();
+            deleteSharedPrintById(p.id);
+          });
+
+          actions.appendChild(openBtn);
+          actions.appendChild(delBtn);
+          row.appendChild(info);
+          row.appendChild(actions);
+          DOM.cloudPrintsList.appendChild(row);
+        });
+      }
+
+      async function openCloudPrintsModal() {
+        if (!State.gasUrl) {
+          showToast('先に右上の「先生メニュー → GAS設定」でURLを設定してください');
+          return;
+        }
+        DOM.modalCloudPrints.classList.add('is-open');
+        DOM.cloudPrintsStatus.textContent = State.room + ' の共有プリントを読み込み中…';
+        DOM.cloudPrintsList.innerHTML = '';
+
+        try {
+          const res = await callGas({ action: 'listPrints', room: State.room });
+          State.sharedPrints = Array.isArray(res.prints) ? res.prints : [];
+          updateSharedPrintBadge();
+          DOM.cloudPrintsStatus.textContent = State.room + ' の共有写真（最大3枚・2時間で自動消去）';
+          renderCloudPrintsModalList(State.sharedPrints);
+        } catch (err) {
+          DOM.cloudPrintsStatus.textContent = '読み込みエラー：' + err.message;
+        }
+      }
+
+      function closeCloudPrintsModal() {
+        DOM.modalCloudPrints.classList.remove('is-open');
+      }
+
+      async function openSharedPrintById(printId) {
+        DOM.cloudPrintsStatus.textContent = '画像と翻訳データを展開中…';
+        try {
+          const res = await callGas({ action: 'getPrint', room: State.room, printId: printId });
+          if (!res || !res.print || !res.print.imageBase64) {
+            throw new Error('プリント画像を取得できませんでした');
+          }
+          const pr = res.print;
+          const img = new Image();
+          img.onload = () => {
+            stopCameraStream();
+            State.camera.busy = false;
+            State.camera.imageDataUrl = pr.imageBase64;
+            State.camera.naturalW = img.naturalWidth || 800;
+            State.camera.naturalH = img.naturalHeight || 600;
+            State.camera.summaryJa = pr.summaryJa || '';
+            State.camera.summaryTarget = pr.summaryTarget || '';
+            State.camera.points = Array.isArray(pr.points) ? pr.points : [];
+            State.camera.blocks = Array.isArray(pr.blocks) ? pr.blocks : [];
+            State.camera.showOverlay = true;
+
+            DOM.camResultImg.src = pr.imageBase64;
+            setCameraMode('result');
+            closeCloudPrintsModal();
+            renderCameraSummary();
+            renderCameraOverlayBlocks();
+            fitCamStageBox();
+            Sound.send();
+            showToast('先生のプリントを開きました');
+          };
+          img.onerror = () => {
+            DOM.cloudPrintsStatus.textContent = '画像の表示に失敗しました';
+          };
+          img.src = pr.imageBase64;
+        } catch (err) {
+          DOM.cloudPrintsStatus.textContent = '取得エラー：' + err.message;
+        }
+      }
+
+      async function deleteSharedPrintById(printId) {
+        try {
+          const res = await callGas({ action: 'deletePrint', room: State.room, printId: printId });
+          State.sharedPrints = Array.isArray(res.prints) ? res.prints : [];
+          updateSharedPrintBadge();
+          renderCloudPrintsModalList(State.sharedPrints);
+          showToast('共有プリントを削除しました');
+        } catch (err) {
+          showToast('削除エラー：' + err.message);
+        }
+      }
+
       /* ====================================================================
          11. 音声認識エンジン（途中経過の先行仮訳 ＋ 長押しPTT即確定対応）
          ==================================================================== */
@@ -4738,6 +5277,41 @@
         try { rec.stop(); } catch (e) {}
       }
 
+      function pushRoomDraft(role, original, translated, src, tgt) {
+        if (!State.connected || !State.gasUrl) return;
+        callGas({
+          action: 'draft',
+          room: State.room,
+          role: role,
+          original: original,
+          translated: translated,
+          sourceLang: src,
+          targetLang: tgt
+        }).then(function (res) {
+          if (res && res.state && activeMicOwner) {
+            if (role === 'teacher' && res.state.teacherDraft) {
+              DOM.studentLiveDraft.textContent = '（はなし中）' + (res.state.teacherDraft.translated || original);
+              DOM.studentLiveDraft.classList.add('is-visible');
+              renderCameraLiveDirective();
+            } else if (role === 'student' && res.state.studentDraft) {
+              DOM.teacherStudentDraft.textContent = '（子ども入力中）' + (res.state.studentDraft.translated || original);
+              DOM.teacherStudentDraft.classList.add('is-visible');
+            }
+          }
+        }).catch(function () {});
+      }
+
+      function clearRoomDraft(role) {
+        if (!State.connected || !State.gasUrl) return;
+        callGas({
+          action: 'draft',
+          room: State.room,
+          role: role,
+          original: '',
+          translated: ''
+        }).catch(function () {});
+      }
+
       function scheduleInterimPreview(owner, interimText) {
         const clean = String(interimText || '').trim();
         if (!clean || clean.length < 2 || !State.gasUrl) return;
@@ -4748,6 +5322,7 @@
           const isJa = (owner === 'teacher' || owner === 'dialog-ja');
           const src = isJa ? 'ja' : getTargetLangCode();
           const tgt = isJa ? getTargetLangCode() : 'ja';
+          const roomRole = (owner === 'teacher') ? 'teacher' : ((owner === 'student') ? 'student' : '');
 
           if (owner === 'dialog-ja' || owner === 'dialog-vi') {
             setDialogDir(owner === 'dialog-ja' ? 'ja-target' : 'target-ja');
@@ -4757,6 +5332,9 @@
           if (cached) {
             if (owner === 'teacher') {
               DOM.teacherLastSent.textContent = '先読み仮訳：' + cached;
+              pushRoomDraft('teacher', clean, cached, src, tgt);
+            } else if (owner === 'student') {
+              pushRoomDraft('student', clean, cached, src, tgt);
             } else if (owner === 'dialog-ja' || owner === 'dialog-vi') {
               State.dialogLatest = {
                 jp: src === 'ja' ? clean : cached,
@@ -4779,6 +5357,9 @@
             if (res && res.translated) {
               if (owner === 'teacher') {
                 DOM.teacherLastSent.textContent = '先読み仮訳：' + res.translated;
+                pushRoomDraft('teacher', clean, res.translated, src, tgt);
+              } else if (owner === 'student') {
+                pushRoomDraft('student', clean, res.translated, src, tgt);
               } else if (owner === 'dialog-ja' || owner === 'dialog-vi') {
                 setDialogDir(owner === 'dialog-ja' ? 'ja-target' : 'target-ja');
                 State.dialogLatest = {
@@ -4788,6 +5369,8 @@
                 };
                 renderDialogLatest();
               }
+            } else if (roomRole) {
+              pushRoomDraft(roomRole, clean, clean, src, tgt);
             }
           } catch (e) {}
         }, 360);
@@ -4813,10 +5396,13 @@
         clearTimeout(interimDebounceTimer);
         interimSeq += 1;
         activeMicOwner = '';
+        const prevOwner = activeMicOwner;
         const recToStop = activeRec;
         activeRec = null;
         detachAndStopRec(recToStop);
         resetMicButtonStates();
+        if (prevOwner === 'teacher') clearRoomDraft('teacher');
+        if (prevOwner === 'student') clearRoomDraft('student');
       }
 
       // 長押し（PTT）の指を離した瞬間に無音待ちゼロで即確定させる（二重送信防止済み）
@@ -5133,18 +5719,41 @@
           });
         });
 
-        // 読み上げ速度
+        // 読み上げ速度（3段階：ゆっくり → ふつう → はやい）
         DOM.btnSpeed.addEventListener('click', () => {
           Sound.tap();
-          Speech.slow = !Speech.slow;
-          DOM.btnSpeed.classList.toggle('is-slow', Speech.slow);
-          DOM.speedJp.textContent = Speech.slow ? 'ゆっくり' : 'ふつう';
-          DOM.speedVi.textContent = Speech.slow ? 'Chậm' : 'Bình thường';
-          showToast(Speech.slow ? 'ゆっくり読み上げにしました' : 'ふつうの速さに戻しました');
+          const order = ['slow', 'normal', 'fast'];
+          const nextMode = order[(order.indexOf(Speech.speedMode || 'normal') + 1) % order.length];
+          Speech.speedMode = nextMode;
+          Speech.slow = (nextMode === 'slow');
+          renderVolumeIcon();
+          if (nextMode === 'slow') showToast('読み上げ：ゆっくり');
+          else if (nextMode === 'fast') showToast('読み上げ：はやい');
+          else showToast('読み上げ：ふつう');
+        });
+
+        // 教員メニュー（アコーディオン／ドロップダウン）
+        const closeTeacherDrawer = () => {
+          DOM.teacherDrawer.classList.remove('is-open');
+          DOM.btnTeacherDrawer.classList.remove('is-open');
+          DOM.btnTeacherDrawer.setAttribute('aria-expanded', 'false');
+        };
+        DOM.btnTeacherDrawer.addEventListener('click', (e) => {
+          e.stopPropagation();
+          Sound.tap();
+          const willOpen = !DOM.teacherDrawer.classList.contains('is-open');
+          DOM.teacherDrawer.classList.toggle('is-open', willOpen);
+          DOM.btnTeacherDrawer.classList.toggle('is-open', willOpen);
+          DOM.btnTeacherDrawer.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+        document.addEventListener('click', (e) => {
+          if (DOM.teacherDrawer.classList.contains('is-open') && !e.target.closest('.teacher-menu-wrap')) {
+            closeTeacherDrawer();
+          }
         });
 
         // GAS設定モーダル
-        DOM.btnOpenGas.addEventListener('click', () => { Sound.tap(); openGasModal(); });
+        DOM.btnOpenGas.addEventListener('click', () => { Sound.tap(); closeTeacherDrawer(); openGasModal(); });
         DOM.btnGasClose.addEventListener('click', closeGasModal);
         DOM.modalGas.addEventListener('click', (e) => { if (e.target === DOM.modalGas) closeGasModal(); });
 
@@ -5184,6 +5793,7 @@
         // テストモード（パスコード 086）
         DOM.btnTestMode.addEventListener('click', () => {
           Sound.tap();
+          closeTeacherDrawer();
           if (State.testMode) {
             State.testMode = false;
             refreshLanguageLabels();
@@ -5443,6 +6053,38 @@
           Sound.tap();
           handleCameraClipboardButton();
         });
+        DOM.btnCamCloud.addEventListener('click', () => {
+          Sound.tap();
+          openCloudPrintsModal();
+        });
+        DOM.btnCamSharePrint.addEventListener('click', () => {
+          Sound.tap();
+          shareCurrentPrintToRoom();
+        });
+        DOM.btnCamTabSummary.addEventListener('click', () => {
+          Sound.tap();
+          setCamSubTab('summary');
+        });
+        DOM.btnCamTabDetail.addEventListener('click', () => {
+          Sound.tap();
+          setCamSubTab('detail');
+        });
+        DOM.btnCamLiveSpeakVi.addEventListener('click', () => {
+          Sound.tap();
+          Speech.speak(DOM.camLiveTarget.textContent, getTargetSpeechLang());
+        });
+        DOM.btnCamLiveSpeakJp.addEventListener('click', () => {
+          Sound.tap();
+          Speech.speak(DOM.camLiveJp.textContent, 'ja-JP');
+        });
+        DOM.btnCloudPrintsRefresh.addEventListener('click', () => {
+          Sound.tap();
+          openCloudPrintsModal();
+        });
+        DOM.btnCloudPrintsClose.addEventListener('click', closeCloudPrintsModal);
+        DOM.modalCloudPrints.addEventListener('click', (e) => {
+          if (e.target === DOM.modalCloudPrints) closeCloudPrintsModal();
+        });
         DOM.camFileInput.addEventListener('change', (e) => {
           const f = e.target.files && e.target.files[0];
           if (f) handleCameraFileSelection(f);
@@ -5559,6 +6201,8 @@
             closeExpand();
             closeGasModal();
             closeTestModal();
+            closeCloudPrintsModal();
+            closeTeacherDrawer();
           }
         });
       }
@@ -5598,6 +6242,8 @@
           try { localStorage.setItem(STORE_TOKEN, State.token); } catch (e) {}
         }
 
+        renderVolumeIcon();
+        updateSharedPrintBadge();
         renderCardStage(FIXED_CARDS.sos[0]);
         renderCardGrid('sos');
         renderDialogLatest();
