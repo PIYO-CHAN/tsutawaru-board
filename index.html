@@ -735,14 +735,35 @@
       box-shadow: var(--shadow);
       padding: 12px;
     }
-    .btn-live-mic {
+    .teacher-mic-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
       width: 100%;
+    }
+    .btn-live-mic {
+      flex: 1;
+      min-width: 0;
       padding: 13px 16px;
       font-size: 1.05rem;
       background: var(--primary);
       border-color: var(--primary-dark);
       color: #ffffff;
       box-shadow: 0 4px 0 var(--primary-dark);
+    }
+    .btn-pip-launch {
+      flex-shrink: 0;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      background: var(--surface-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      flex-direction: column;
+      gap: 2px;
+    }
+    .btn-pip-launch.is-open {
+      background: var(--primary-soft);
+      border-color: var(--primary-dark);
     }
     .btn-live-mic.is-recording {
       background: var(--red);
@@ -2081,6 +2102,11 @@
 
         <div id="teacher-drawer" class="teacher-drawer" role="menu">
           <div class="teacher-drawer-title"><ruby>先生<rt>せんせい</rt></ruby>メニュー</div>
+          <button type="button" id="btn-open-pip" class="btn drawer-item-btn" role="menuitem" style="background:var(--primary-soft);border-color:var(--primary);color:var(--primary-dark);">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="12" y="9" width="8" height="6" rx="1.2" fill="currentColor" opacity="0.22"/><rect x="12" y="9" width="8" height="6" rx="1.2"/></svg>
+            <span id="drawer-pip-label">マイク<ruby>小窓<rt>こまど</rt></ruby>（PiP）</span>
+          </button>
+
           <button type="button" id="btn-open-gas" class="btn drawer-item-btn" role="menuitem">
             <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
             <span>GAS<ruby>設定<rt>せってい</rt></ruby></span>
@@ -2240,10 +2266,16 @@
       <!-- 先生用ビュー -->
       <div id="teacher-view" class="live-view is-active">
         <div class="teacher-left">
-          <button type="button" id="btn-teacher-mic" class="btn btn-live-mic mic-touch-btn" title="タップで連続配信 ／ 長押ししてはなすと即送信">
-            <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-            <span id="teacher-mic-label"><ruby>連続<rt>れんぞく</rt></ruby>マイク<ruby>配信<rt>はいしん</rt></ruby>を<ruby>開始<rt>かいし</rt></ruby></span>
-          </button>
+          <div class="teacher-mic-row">
+            <button type="button" id="btn-teacher-mic" class="btn btn-live-mic mic-touch-btn" title="タップで連続配信 ／ 長押ししてはなすと即送信">
+              <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+              <span id="teacher-mic-label"><ruby>連続<rt>れんぞく</rt></ruby>マイク<ruby>配信<rt>はいしん</rt></ruby>を<ruby>開始<rt>かいし</rt></ruby></span>
+            </button>
+            <button type="button" id="btn-teacher-pip" class="btn btn-pip-launch" title="別画面を見ながら使える極小マイク小窓を開く">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="12" y="9" width="8" height="6" rx="1.2" fill="currentColor" opacity="0.22"/><rect x="12" y="9" width="8" height="6" rx="1.2"/></svg>
+              <span><ruby>小窓<rt>こまど</rt></ruby></span>
+            </button>
+          </div>
 
           <div id="teacher-transcript-box" class="live-transcript-box" aria-live="polite">
             <div class="box-caption">ききとっている ことば（はなし終わると 自動で子どもの画面へ）</div>
@@ -2622,7 +2654,7 @@
         <div id="cloud-prints-list" class="cloud-print-list"></div>
       </div>
     </div>
-  </div>  </main>
+  </div>
 
   <!-- ======================================================================
        モーダル1: 拡大表示（「おおきく」）
@@ -3627,6 +3659,9 @@
         btnVolIconSlot: $('vol-icon-slot'),
         btnTeacherDrawer: $('btn-teacher-drawer'),
         teacherDrawer: $('teacher-drawer'),
+        btnOpenPip: $('btn-open-pip'),
+        drawerPipLabel: $('drawer-pip-label'),
+        btnTeacherPip: $('btn-teacher-pip'),
 
         teacherStudentDraft: $('teacher-student-draft'),
         studentLiveDraft: $('student-live-draft'),
@@ -5387,6 +5422,7 @@
 
         DOM.btnDialogMicJa.classList.remove('is-recording');
         DOM.btnDialogMicVi.classList.remove('is-recording');
+        syncPipMicUI();
       }
 
       function stopActiveMic() {
@@ -5395,8 +5431,8 @@
         latestInterimBuffer = '';
         clearTimeout(interimDebounceTimer);
         interimSeq += 1;
-        activeMicOwner = '';
         const prevOwner = activeMicOwner;
+        activeMicOwner = '';
         const recToStop = activeRec;
         activeRec = null;
         detachAndStopRec(recToStop);
@@ -5484,6 +5520,7 @@
                 ? '話終わったら指をはなしてください（即翻訳）…'
                 : (getTargetLangLabelJp() + 'で 話してください…');
             }
+            syncPipMicUI();
           };
 
           rec.onresult = (event) => {
@@ -5642,6 +5679,244 @@
       }
 
       /* ====================================================================
+         11.5 極小マイク小窓（Document Picture-in-Picture ＋ 非対応時ポップアップ）
+              ※ 学習への影響を防ぐため、ROOM名・翻訳文などの更新表示は一切出さない
+         ==================================================================== */
+      let pipWin = null;
+      let pipMicBtn = null;
+
+      function syncPipMicUI() {
+        const isOpen = Boolean(pipWin && !pipWin.closed);
+        if (DOM.btnTeacherPip) {
+          DOM.btnTeacherPip.classList.toggle('is-open', isOpen);
+        }
+        if (DOM.drawerPipLabel) {
+          DOM.drawerPipLabel.innerHTML = isOpen
+            ? 'マイク<ruby>小窓<rt>こまど</rt></ruby>をとじる'
+            : 'マイク<ruby>小窓<rt>こまど</rt></ruby>（PiP）';
+        }
+        if (!isOpen || !pipMicBtn) return;
+        const isRec = Boolean(activeMicOwner && activeRec);
+        pipMicBtn.classList.toggle('is-recording', isRec);
+        pipMicBtn.setAttribute('aria-pressed', isRec ? 'true' : 'false');
+      }
+
+      function closePipMicWindow() {
+        const w = pipWin;
+        pipWin = null;
+        pipMicBtn = null;
+        if (w && !w.closed) {
+          try { w.close(); } catch (e) {}
+        }
+        syncPipMicUI();
+      }
+
+      function getPipTargetSpec() {
+        if (State.connected) {
+          return { owner: 'teacher', lang: 'ja-JP', continuous: true };
+        }
+        return { owner: 'dialog-ja', lang: 'ja-JP', continuous: false };
+      }
+
+      function mountPipMinimalUI(win) {
+        const doc = win.document;
+        doc.title = 'つたわるボード マイク';
+
+        // 既存要素をクリアして最小限の2ボタン（マイク＋元画面へ戻す）のみ構成
+        doc.head.innerHTML = '';
+        doc.body.innerHTML = '';
+
+        const style = doc.createElement('style');
+        style.textContent = [
+          '*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }',
+          'html, body { width: 100%; height: 100%; overflow: hidden; background: #f4f7fb; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; user-select: none; }',
+          '.pip-wrap { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px; width: 100%; height: 100%; }',
+          '.pip-mic { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #115e59; background: #0f766e; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 0 #115e59; touch-action: none; transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; }',
+          '.pip-mic:active { transform: translateY(2px); box-shadow: none; }',
+          '.pip-mic:focus-visible, .pip-back:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }',
+          '.pip-mic.is-recording { background: #dc2626; border-color: #991b1b; box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.28), 0 3px 0 #991b1b; }',
+          '.pip-back { width: 42px; height: 42px; border-radius: 12px; border: 2px solid #cbd5e1; background: #ffffff; color: #334155; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 0 rgba(30, 41, 59, 0.14); transition: transform 0.08s ease, background-color 0.14s ease; }',
+          '.pip-back:hover { background: #f8fafc; }',
+          '.pip-back:active { transform: translateY(2px); box-shadow: none; }',
+          '.pip-mic svg { width: 30px; height: 30px; pointer-events: none; }',
+          '.pip-back svg { width: 20px; height: 20px; pointer-events: none; }'
+        ].join('\n');
+        doc.head.appendChild(style);
+
+        const wrap = doc.createElement('div');
+        wrap.className = 'pip-wrap';
+
+        const micBtn = doc.createElement('button');
+        micBtn.type = 'button';
+        micBtn.className = 'pip-mic';
+        micBtn.setAttribute('aria-label', 'マイク録音（タップで切替・長押しで離して即送信）');
+        micBtn.setAttribute('aria-pressed', 'false');
+        micBtn.title = 'タップで開始/停止 ／ 長押しして離すと即送信';
+        micBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>';
+
+        const backBtn = doc.createElement('button');
+        backBtn.type = 'button';
+        backBtn.className = 'pip-back';
+        backBtn.setAttribute('aria-label', 'もとの画面へもどる');
+        backBtn.title = 'もとの画面へもどる';
+        backBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+
+        wrap.appendChild(micBtn);
+        wrap.appendChild(backBtn);
+        doc.body.appendChild(wrap);
+
+        pipMicBtn = micBtn;
+
+        // ポインター操作（タップ切替 ＋ 長押しPTT即確定を単一ハンドラに統合）
+        let pressTimer = null;
+        let downAt = 0;
+        let startedOnThisDown = false;
+        let activePointerId = null;
+
+        micBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        micBtn.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          e.preventDefault();
+          try { micBtn.setPointerCapture(e.pointerId); } catch (err) {}
+          activePointerId = e.pointerId;
+          downAt = Date.now();
+
+          if (activeMicOwner && activeRec) {
+            startedOnThisDown = false;
+            return;
+          }
+
+          const spec = getPipTargetSpec();
+          startedOnThisDown = true;
+          startMic(spec.owner, spec.lang, spec.continuous, false);
+
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(() => {
+            if (activePointerId === e.pointerId && activeMicOwner === spec.owner) {
+              isPttHoldSession = true;
+            }
+          }, 360);
+        });
+
+        const handlePipRelease = (e) => {
+          if (activePointerId !== e.pointerId) return;
+          activePointerId = null;
+          clearTimeout(pressTimer);
+          try { micBtn.releasePointerCapture(e.pointerId); } catch (err) {}
+
+          if (!startedOnThisDown) {
+            if (activeMicOwner) stopActiveMic();
+            return;
+          }
+
+          const heldMs = Date.now() - downAt;
+          if (heldMs >= 360 || isPttHoldSession) {
+            commitAndStopPttMic();
+          }
+        };
+
+        micBtn.addEventListener('pointerup', handlePipRelease);
+        micBtn.addEventListener('pointercancel', handlePipRelease);
+
+        // PiP小窓にフォーカスがあるときの Space キー操作（短押しトグル／長押し即確定）
+        let keyDownAt = 0;
+        let keyStartedMic = false;
+        let keyPressTimer = null;
+
+        win.addEventListener('keydown', (e) => {
+          if (e.code !== 'Space' || e.repeat) return;
+          e.preventDefault();
+          keyDownAt = Date.now();
+          if (activeMicOwner && activeRec) {
+            keyStartedMic = false;
+            return;
+          }
+          const spec = getPipTargetSpec();
+          keyStartedMic = true;
+          startMic(spec.owner, spec.lang, spec.continuous, false);
+          clearTimeout(keyPressTimer);
+          keyPressTimer = setTimeout(() => {
+            if (keyStartedMic && activeMicOwner === spec.owner) {
+              isPttHoldSession = true;
+            }
+          }, 360);
+        });
+
+        win.addEventListener('keyup', (e) => {
+          if (e.code !== 'Space') return;
+          e.preventDefault();
+          clearTimeout(keyPressTimer);
+          if (!keyStartedMic) {
+            if (activeMicOwner) stopActiveMic();
+            return;
+          }
+          const heldMs = Date.now() - keyDownAt;
+          keyStartedMic = false;
+          if (heldMs >= 360 || isPttHoldSession) {
+            commitAndStopPttMic();
+          }
+        });
+
+        // 元画面へ戻すボタン
+        backBtn.addEventListener('click', () => {
+          Sound.tap();
+          try { window.focus(); } catch (e) {}
+          closePipMicWindow();
+        });
+
+        // 小窓が×ボタン等で閉じられた際のクリーンアップ
+        const onPipClose = () => {
+          clearTimeout(pressTimer);
+          clearTimeout(keyPressTimer);
+          if (pipWin === win) {
+            pipWin = null;
+            pipMicBtn = null;
+            syncPipMicUI();
+          }
+        };
+        win.addEventListener('pagehide', onPipClose);
+        win.addEventListener('beforeunload', onPipClose);
+
+        syncPipMicUI();
+      }
+
+      async function togglePipMicWindow() {
+        if (pipWin && !pipWin.closed) {
+          closePipMicWindow();
+          return;
+        }
+
+        // 1. Document Picture-in-Picture API（Chrome / Chromebook 向け最前面小窓）
+        if ('documentPictureInPicture' in window && window.documentPictureInPicture && typeof window.documentPictureInPicture.requestWindow === 'function') {
+          try {
+            const w = await window.documentPictureInPicture.requestWindow({
+              width: 168,
+              height: 108
+            });
+            pipWin = w;
+            mountPipMinimalUI(w);
+            return;
+          } catch (err) {
+            // 権限や制約で開けなかった場合は小型ポップアップへフォールバック
+          }
+        }
+
+        // 2. 非対応ブラウザ向けフォールバック：通常の小型ポップアップウィンドウ
+        const popup = window.open(
+          '',
+          'tsutawaru_pip_mic',
+          'width=190,height=120,menubar=no,toolbar=no,location=no,status=no,resizable=yes'
+        );
+        if (!popup) {
+          showToast('ポップアップがブロックされました。ブラウザの許可設定を確認してください');
+          return;
+        }
+        pipWin = popup;
+        mountPipMinimalUI(popup);
+      }
+
+      /* ====================================================================
          12. モーダル操作（拡大 / GAS設定 / テストパスコード）
          ==================================================================== */
       function openExpand(payload) {
@@ -5753,6 +6028,15 @@
         });
 
         // GAS設定モーダル
+        DOM.btnOpenPip.addEventListener('click', () => {
+          Sound.tap();
+          closeTeacherDrawer();
+          togglePipMicWindow();
+        });
+        DOM.btnTeacherPip.addEventListener('click', () => {
+          Sound.tap();
+          togglePipMicWindow();
+        });
         DOM.btnOpenGas.addEventListener('click', () => { Sound.tap(); closeTeacherDrawer(); openGasModal(); });
         DOM.btnGasClose.addEventListener('click', closeGasModal);
         DOM.modalGas.addEventListener('click', (e) => { if (e.target === DOM.modalGas) closeGasModal(); });
@@ -6182,7 +6466,10 @@
           }
         });
 
-        window.addEventListener('beforeunload', stopCameraStream);
+        window.addEventListener('beforeunload', () => {
+          stopCameraStream();
+          closePipMicWindow();
+        });
 
         // 拡大モーダル
         DOM.btnExpVi.addEventListener('click', () => {
