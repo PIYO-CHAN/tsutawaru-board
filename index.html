@@ -2121,6 +2121,11 @@
             <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v18"/><path d="M5 8l7-3 7 3"/><path d="M5 8l-2 6h6l-2-6z"/><path d="M19 8l-2 6h6l-2-6z"/></svg>
             <span>どっち<ruby>派<rt>は</rt></ruby>ゲーム</span>
           </a>
+
+          <button type="button" id="btn-open-overlay" class="btn drawer-item-btn" role="menuitem" style="background:#e0f2fe;border-color:#0284c7;color:#0369a1;">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+            <span><ruby>教材<rt>きょうざい</rt></ruby>プリント<ruby>翻訳<rt>ほんやく</rt></ruby></span>
+          </button>
         </div>
       </div>
     </div>
@@ -2723,6 +2728,32 @@
         <div id="test-err-box" class="status-box is-err"></div>
         <div style="display:flex;gap:8px;">
           <button type="button" id="btn-test-start" class="btn" style="flex:1;padding:9px;background:var(--purple);border-color:var(--purple-dark);color:#fff;">テストを開始</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       モーダル4: 教材プリント上書き翻訳（先生専用パスワード認証）
+       ====================================================================== -->
+  <div id="modal-overlay-auth" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="overlay-auth-title">
+    <div class="dialog-modal" style="max-width:420px;">
+      <div class="dialog-modal-head">
+        <span id="overlay-auth-title"><ruby>教材<rt>きょうざい</rt></ruby>プリント<ruby>翻訳<rt>ほんやく</rt></ruby>（<ruby>先生専用<rt>せんせいせんよう</rt></ruby>）</span>
+        <button type="button" id="btn-overlay-auth-close" class="btn" style="padding:4px 10px;font-size:0.8rem;">とじる</button>
+      </div>
+      <div class="dialog-modal-body">
+        <p style="font-size:0.84rem;color:var(--ink-sub);line-height:1.5;">
+          PDF・画像をベトナム語へ上書き翻訳する専用エディタを別タブで開きます。GASに設定した先生用パスワードを入力してください。
+        </p>
+        <div class="field-group">
+          <label for="input-overlay-pass" class="field-label">先生用パスワード</label>
+          <input type="password" id="input-overlay-pass" class="text-input vi" autocomplete="current-password" placeholder="パスワードを入力">
+        </div>
+        <div id="overlay-auth-status" class="status-box"></div>
+        <div style="display:flex;gap:8px;flex-direction:column;">
+          <button type="button" id="btn-overlay-auth-start" class="btn" style="width:100%;padding:9px;background:#0284c7;border-color:#0369a1;color:#fff;">認証して開く</button>
+          <a id="link-overlay-fallback" href="overlay.html" target="_blank" rel="noopener" class="btn" style="display:none;width:100%;padding:9px;background:var(--green);border-color:var(--green-dark);color:#fff;text-decoration:none;">翻訳スタジオを開く（別タブ）</a>
         </div>
       </div>
     </div>
@@ -3804,6 +3835,14 @@
         inputTestCode: $('input-test-code'),
         testErrBox: $('test-err-box'),
         btnTestStart: $('btn-test-start'),
+
+        btnOpenOverlay: $('btn-open-overlay'),
+        modalOverlayAuth: $('modal-overlay-auth'),
+        btnOverlayAuthClose: $('btn-overlay-auth-close'),
+        inputOverlayPass: $('input-overlay-pass'),
+        overlayAuthStatus: $('overlay-auth-status'),
+        btnOverlayAuthStart: $('btn-overlay-auth-start'),
+        linkOverlayFallback: $('link-overlay-fallback'),
 
         // タブ4（カメラ翻訳）
         panelCamera: $('panel-camera'),
@@ -5959,6 +5998,20 @@
 
       function closeTestModal() { DOM.modalTest.classList.remove('is-open'); }
 
+      const SESSION_OVERLAY_AUTH_KEY = 'tsutawaru_teacher_auth_v1';
+
+      function openOverlayAuthModal() {
+        DOM.inputOverlayPass.value = '';
+        DOM.overlayAuthStatus.className = 'status-box';
+        DOM.overlayAuthStatus.textContent = '';
+        DOM.linkOverlayFallback.style.display = 'none';
+        DOM.btnOverlayAuthStart.disabled = false;
+        DOM.modalOverlayAuth.classList.add('is-open');
+        setTimeout(() => DOM.inputOverlayPass.focus(), 60);
+      }
+
+      function closeOverlayAuthModal() { DOM.modalOverlayAuth.classList.remove('is-open'); }
+
       /* ====================================================================
          13. タブ切替 & イベント登録
          ==================================================================== */
@@ -6109,6 +6162,96 @@
         };
         DOM.btnTestStart.addEventListener('click', tryStartTest);
         DOM.inputTestCode.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryStartTest(); });
+
+        // 教材プリント上書き翻訳（先生専用パスワード認証 → overlay.htmlを別タブ起動）
+        DOM.btnOpenOverlay.addEventListener('click', () => {
+          Sound.tap();
+          closeTeacherDrawer();
+
+          if (!State.gasUrl) {
+            showToast('先に「GAS設定」でURLを設定してください');
+            openGasModal();
+            return;
+          }
+
+          try {
+            const raw = sessionStorage.getItem(SESSION_OVERLAY_AUTH_KEY);
+            if (raw) {
+              const auth = JSON.parse(raw);
+              if (auth && auth.passcode && auth.gasUrl === State.gasUrl) {
+                const w = window.open('overlay.html', '_blank');
+                if (w) {
+                  showToast('教材プリント翻訳を開きました');
+                  return;
+                }
+              }
+            }
+          } catch (e) {}
+
+          openOverlayAuthModal();
+        });
+
+        DOM.btnOverlayAuthClose.addEventListener('click', closeOverlayAuthModal);
+        DOM.modalOverlayAuth.addEventListener('click', (e) => {
+          if (e.target === DOM.modalOverlayAuth) closeOverlayAuthModal();
+        });
+        DOM.linkOverlayFallback.addEventListener('click', () => {
+          Sound.tap();
+          closeOverlayAuthModal();
+        });
+
+        const tryOpenOverlayStudio = async () => {
+          const pass = DOM.inputOverlayPass.value.trim();
+          if (!pass) {
+            DOM.overlayAuthStatus.className = 'status-box is-visible is-err';
+            DOM.overlayAuthStatus.textContent = 'パスワードを入力してください';
+            return;
+          }
+          if (!State.gasUrl) {
+            DOM.overlayAuthStatus.className = 'status-box is-visible is-err';
+            DOM.overlayAuthStatus.textContent = 'GAS URLが未設定です。先に「GAS設定」を行ってください。';
+            return;
+          }
+
+          DOM.btnOverlayAuthStart.disabled = true;
+          DOM.linkOverlayFallback.style.display = 'none';
+          DOM.overlayAuthStatus.className = 'status-box is-visible';
+          DOM.overlayAuthStatus.textContent = 'パスワードを照合しています…';
+
+          try {
+            await callGas({ action: 'verifyPasscode', passcode: pass });
+            sessionStorage.setItem(SESSION_OVERLAY_AUTH_KEY, JSON.stringify({
+              passcode: pass,
+              gasUrl: State.gasUrl,
+              token: State.token,
+              verifiedAt: Date.now()
+            }));
+            Sound.send();
+            const w = window.open('overlay.html', '_blank');
+            if (w) {
+              closeOverlayAuthModal();
+              showToast('教材プリント翻訳を開きました');
+            } else {
+              DOM.overlayAuthStatus.className = 'status-box is-visible is-ok';
+              DOM.overlayAuthStatus.textContent = '認証できました！下のボタンを押して別タブで開いてください。';
+              DOM.linkOverlayFallback.style.display = '';
+            }
+          } catch (err) {
+            DOM.overlayAuthStatus.className = 'status-box is-visible is-err';
+            DOM.overlayAuthStatus.textContent = err.message || 'パスワードが違います';
+            DOM.inputOverlayPass.select();
+          } finally {
+            DOM.btnOverlayAuthStart.disabled = false;
+          }
+        };
+
+        DOM.btnOverlayAuthStart.addEventListener('click', tryOpenOverlayStudio);
+        DOM.inputOverlayPass.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            tryOpenOverlayStudio();
+          }
+        });
 
         // タブ1：カード操作
         DOM.catBar.addEventListener('click', (e) => {
@@ -6488,6 +6631,7 @@
             closeExpand();
             closeGasModal();
             closeTestModal();
+            closeOverlayAuthModal();
             closeCloudPrintsModal();
             closeTeacherDrawer();
           }
