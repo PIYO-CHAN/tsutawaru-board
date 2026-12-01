@@ -261,7 +261,7 @@
       text-align: center;
     }
 
-    /* テストモード（086）バナー */
+    /* テストモードバナー */
     .test-banner {
       flex-shrink: 0;
       display: none;
@@ -1135,6 +1135,21 @@
       line-height: 1.35;
       word-break: break-word;
     }
+    .draft-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      color: #92400e;
+      font-size: 0.68rem;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    .mic-touch-btn {
+      touch-action: none;
+    }
     .dialog-history-panel {
       flex: 1;
       min-height: 0;
@@ -1907,7 +1922,7 @@
         <span>GAS<ruby>設定<rt>せってい</rt></ruby></span>
       </button>
 
-      <button type="button" id="btn-test-mode" class="btn util-btn" title="検証テストモード（パスコード086）">
+      <button type="button" id="btn-test-mode" class="btn util-btn" title="検証テストモード">
         <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <span id="test-btn-label">テスト</span>
       </button>
@@ -1920,7 +1935,7 @@
     <span>なまえ・じゅうしょなどの <ruby>個人情報<rt>こじんじょうほう</rt></ruby>は いれない・はなさない ／ <span class="vi">Không nhập tên hoặc thông tin cá nhân</span></span>
   </div>
 
-  <!-- テストモード（086）バナー -->
+  <!-- テストモードバナー -->
   <div id="test-banner" class="test-banner" role="status">
     <span>テストモード中（英語 ⇔ にほんご）：翻訳・マイク・逆ルート送信を英語で検証できます（※スプレッドシートへは記録されません）</span>
     <button type="button" id="btn-test-exit" class="btn btn-test-exit">テスト終了（ベトナム語にもどす）</button>
@@ -2054,7 +2069,7 @@
       <!-- 先生用ビュー -->
       <div id="teacher-view" class="live-view is-active">
         <div class="teacher-left">
-          <button type="button" id="btn-teacher-mic" class="btn btn-live-mic">
+          <button type="button" id="btn-teacher-mic" class="btn btn-live-mic mic-touch-btn" title="タップで連続配信 ／ 長押ししてはなすと即送信">
             <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
             <span id="teacher-mic-label"><ruby>連続<rt>れんぞく</rt></ruby>マイク<ruby>配信<rt>はいしん</rt></ruby>を<ruby>開始<rt>かいし</rt></ruby></span>
           </button>
@@ -2147,7 +2162,7 @@
           </div>
 
           <div class="input-row">
-            <button type="button" id="btn-student-mic" class="btn" style="padding:10px 14px;background:var(--primary-soft);border-color:var(--primary);color:var(--primary-dark);">
+            <button type="button" id="btn-student-mic" class="btn mic-touch-btn" title="タップで録音 ／ 長押ししてはなすと即送信" style="padding:10px 14px;background:var(--primary-soft);border-color:var(--primary);color:var(--primary-dark);">
               <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/></svg>
               <span id="student-mic-label">はなす</span>
             </button>
@@ -2165,14 +2180,14 @@
     <section id="panel-dialog" class="tab-panel" aria-label="たいわ翻訳">
       <div class="dialog-layout">
         <div class="dialog-left">
-          <div class="box-caption">おして はなす ／ Nhấn để nói</div>
+          <div class="box-caption">タップで<ruby>自動<rt>じどう</rt></ruby> ／ <ruby>長押<rt>ながお</rt></ruby>ししてはなすと<ruby>即翻訳<rt>そくほんやく</rt></ruby></div>
           <div class="dialog-mic-grid">
-            <button type="button" id="btn-dialog-mic-ja" class="btn dialog-mic-btn m-ja">
+            <button type="button" id="btn-dialog-mic-ja" class="btn dialog-mic-btn m-ja mic-touch-btn" title="タップで自動停止 ／ 長押ししてはなすと即翻訳">
               <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/></svg>
               <span>にほんごで はなす</span>
               <span class="util-sub">先生・ともだち</span>
             </button>
-            <button type="button" id="btn-dialog-mic-vi" class="btn dialog-mic-btn m-vi">
+            <button type="button" id="btn-dialog-mic-vi" class="btn dialog-mic-btn m-vi mic-touch-btn" title="タップで自動停止 ／ 長押ししてはなすと即翻訳">
               <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/></svg>
               <span id="dialog-mic-vi-label" class="vi">Nói tiếng Việt</span>
               <span id="dialog-mic-vi-sub" class="util-sub">ベトナム語ではなす</span>
@@ -2430,7 +2445,7 @@
   </div>
 
   <!-- ======================================================================
-       モーダル3: テストモード（パスコード 086）
+       モーダル3: テストモード
        ====================================================================== -->
   <div id="modal-test" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="test-modal-title">
     <div class="dialog-modal" style="max-width:400px;">
@@ -2444,7 +2459,7 @@
         </p>
         <div class="field-group">
           <label for="input-test-code" class="field-label">パスコード（3桁）</label>
-          <input type="password" id="input-test-code" class="text-input vi" inputmode="numeric" maxlength="6" placeholder="086">
+          <input type="password" id="input-test-code" class="text-input vi" inputmode="numeric" maxlength="6" placeholder="パスコードを入力">
         </div>
         <div id="test-err-box" class="status-box is-err"></div>
         <div style="display:flex;gap:8px;">
@@ -3246,6 +3261,57 @@
       const STORE_URL = 'tsutawaru_v2_gas_url';
       const STORE_TOKEN = 'tsutawaru_v2_token';
       const STORE_CUSTOM_CARDS = 'tsutawaru_v2_custom_cards';
+      const STORE_TR_CACHE = 'tsutawaru_v2_tr_cache';
+
+      const TranslationCache = {
+        mem: {},
+        init() {
+          try {
+            const raw = localStorage.getItem(STORE_TR_CACHE);
+            if (raw) {
+              const obj = JSON.parse(raw);
+              if (obj && typeof obj === 'object') this.mem = obj;
+            }
+          } catch (e) {}
+          // 固定カード32語のペアも初期キャッシュとして登録（0ms即答用）
+          Object.keys(FIXED_CARDS).forEach((cat) => {
+            (FIXED_CARDS[cat] || []).forEach((c) => {
+              if (c.jpPlain && c.vi) {
+                this.set(c.jpPlain, 'ja', 'vi', c.vi, true);
+                this.set(c.vi, 'vi', 'ja', c.jpPlain, true);
+              }
+              if (c.jpPlain && c.en) {
+                this.set(c.jpPlain, 'ja', 'en', c.en, true);
+                this.set(c.en, 'en', 'ja', c.jpPlain, true);
+              }
+            });
+          });
+        },
+        makeKey(text, src, tgt) {
+          return src + '>' + tgt + ':' + String(text || '').trim().toLowerCase();
+        },
+        get(text, src, tgt) {
+          const clean = String(text || '').trim();
+          if (!clean) return '';
+          return this.mem[this.makeKey(clean, src, tgt)] || '';
+        },
+        set(text, src, tgt, translated, skipPersist) {
+          const clean = String(text || '').trim();
+          const tr = String(translated || '').trim();
+          if (!clean || !tr) return;
+          const k = this.makeKey(clean, src, tgt);
+          this.mem[k] = tr;
+          if (!skipPersist) {
+            try {
+              const keys = Object.keys(this.mem);
+              if (keys.length > 180) {
+                delete this.mem[keys[0]];
+              }
+              localStorage.setItem(STORE_TR_CACHE, JSON.stringify(this.mem));
+            } catch (e) {}
+          }
+        }
+      };
 
       const State = {
         tab: 'cards',            // 'cards' | 'live' | 'dialog'
@@ -3901,6 +3967,26 @@
         });
       }
 
+      let teacherSendSeq = 0;
+      let dialogReqSeq = 0;
+
+      function triggerAsyncContextLog(text, src, tgt, modeLabel, dialogContext) {
+        if (!State.gasUrl || State.testMode) return;
+        const payload = {
+          action: 'analyzeLog',
+          text: text,
+          sourceLang: src,
+          targetLang: tgt,
+          isTest: false,
+          mode: modeLabel,
+          room: State.connected ? State.room : ''
+        };
+        if (modeLabel === 'たいわ翻訳' && Array.isArray(dialogContext) && dialogContext.length > 0) {
+          payload.context = dialogContext;
+        }
+        callGas(payload).catch(function () {});
+      }
+
       async function sendTeacherMessage(text) {
         const clean = (text || '').trim();
         if (!clean) return;
@@ -3908,24 +3994,103 @@
           showToast('先に「接続」ボタンを押してください');
           return;
         }
-        DOM.teacherLastSent.textContent = '翻訳して送信中…';
+        const mySendSeq = ++teacherSendSeq;
+        const tgtLang = getTargetLangCode();
+        const entryId = State.room + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const cached = TranslationCache.get(clean, 'ja', tgtLang);
+
+        if (cached) {
+          DOM.teacherLastSent.textContent = '即送信済み：' + cached;
+          try {
+            const res = await callGas({
+              action: 'send',
+              room: State.room,
+              role: 'teacher',
+              original: clean,
+              translated: cached,
+              sourceLang: 'ja',
+              targetLang: tgtLang,
+              isTest: State.testMode,
+              fastOnly: true,
+              entryId: entryId
+            });
+            Sound.send();
+            if (res.state) applyRoomState(res.state);
+            triggerAsyncContextLog(clean, 'ja', tgtLang, '授業連携(先生指示)');
+          } catch (err) {
+            if (mySendSeq === teacherSendSeq) {
+              DOM.teacherLastSent.textContent = '送信エラー：' + err.message;
+            }
+            showToast('送信エラー：' + err.message);
+          }
+          return;
+        }
+
+        DOM.teacherLastSent.textContent = '高速送信中…';
         try {
-          const res = await callGas({
+          // 第1段階：GAS内蔵翻訳で即座に子どもの画面へ届ける（約0.2〜0.4秒）
+          const fastPromise = callGas({
             action: 'send',
             room: State.room,
             role: 'teacher',
             original: clean,
             sourceLang: 'ja',
-            targetLang: getTargetLangCode(),
-            isTest: State.testMode
+            targetLang: tgtLang,
+            isTest: State.testMode,
+            fastMode: true,
+            entryId: entryId
           });
+
+          // 第2段階：裏でGemini高精度翻訳（思考最小化）を並列実行
+          const geminiPromise = callGas({
+            action: 'translate',
+            text: clean,
+            sourceLang: 'ja',
+            targetLang: tgtLang,
+            isTest: State.testMode,
+            fastOnly: true
+          }).catch(function () { return null; });
+
+          const fastRes = await fastPromise;
           Sound.send();
-          if (res.entry) {
-            DOM.teacherLastSent.textContent = '送信済み：' + res.entry.translated;
+          const draftText = fastRes && fastRes.entry ? fastRes.entry.translated : '';
+          if (draftText && mySendSeq === teacherSendSeq) {
+            DOM.teacherLastSent.textContent = '送信済み（AI高精度化中…）：' + draftText;
           }
-          if (res.state) applyRoomState(res.state);
+          if (fastRes && fastRes.state) applyRoomState(fastRes.state);
+
+          // Gemini結果が届き次第、updateOnly: true で同一エントリのみ安全に上書き
+          const gemRes = await geminiPromise;
+          if (gemRes && gemRes.translated) {
+            const refined = gemRes.translated.trim();
+            TranslationCache.set(clean, 'ja', tgtLang, refined, false);
+            if (refined && refined !== draftText) {
+              const upRes = await callGas({
+                action: 'send',
+                room: State.room,
+                role: 'teacher',
+                original: clean,
+                translated: refined,
+                sourceLang: 'ja',
+                targetLang: tgtLang,
+                isTest: State.testMode,
+                fastOnly: true,
+                updateOnly: true,
+                entryId: entryId
+              });
+              if (mySendSeq === teacherSendSeq && upRes && !upRes.skipped) {
+                DOM.teacherLastSent.textContent = '送信済み（AI補正完了）：' + refined;
+              }
+              if (upRes && upRes.state) applyRoomState(upRes.state);
+            } else if (mySendSeq === teacherSendSeq) {
+              DOM.teacherLastSent.textContent = '送信済み：' + refined;
+            }
+          }
+          triggerAsyncContextLog(clean, 'ja', tgtLang, '授業連携(先生指示)');
         } catch (err) {
-          DOM.teacherLastSent.textContent = '送信エラー：' + err.message;
+          if (mySendSeq === teacherSendSeq) {
+            DOM.teacherLastSent.textContent = '送信エラー：' + err.message;
+          }
           showToast('送信エラー：' + err.message);
         }
       }
@@ -3937,26 +4102,88 @@
           showToast('先に「接続」ボタンを押してください');
           return;
         }
+        const srcLang = getTargetLangCode();
+        const entryId = State.room + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const cachedJa = pretranslatedJa || TranslationCache.get(clean, srcLang, 'ja');
+
         try {
-          const payload = {
+          if (cachedJa) {
+            const payload = {
+              action: 'send',
+              room: State.room,
+              role: 'student',
+              original: clean,
+              translated: cachedJa,
+              sourceLang: srcLang,
+              targetLang: 'ja',
+              isTest: State.testMode,
+              isQuick: Boolean(isQuick),
+              recordLog: Boolean(isQuick) && !State.testMode,
+              category: quickCat || '指示理解・見通し',
+              entryId: entryId
+            };
+            const res = await callGas(payload);
+            Sound.send();
+            if (res.state) applyRoomState(res.state);
+            showToast('先生へおくりました！');
+            if (!isQuick) {
+              triggerAsyncContextLog(clean, srcLang, 'ja', '授業連携(子ども返信)');
+            }
+            return;
+          }
+
+          // 第1段階：GAS内蔵翻訳で即座に先生画面へ着信
+          const fastPromise = callGas({
             action: 'send',
             room: State.room,
             role: 'student',
             original: clean,
-            sourceLang: getTargetLangCode(),
+            sourceLang: srcLang,
             targetLang: 'ja',
             isTest: State.testMode,
-            isQuick: Boolean(isQuick)
-          };
-          if (pretranslatedJa) {
-            payload.translated = pretranslatedJa;
-            payload.recordLog = !State.testMode;
-            payload.category = quickCat || '指示理解・見通し';
-          }
-          const res = await callGas(payload);
+            isQuick: false,
+            fastMode: true,
+            entryId: entryId
+          });
+
+          // 第2段階：並列でGemini高精度翻訳
+          const geminiPromise = callGas({
+            action: 'translate',
+            text: clean,
+            sourceLang: srcLang,
+            targetLang: 'ja',
+            isTest: State.testMode,
+            fastOnly: true
+          }).catch(function () { return null; });
+
+          const fastRes = await fastPromise;
           Sound.send();
-          if (res.state) applyRoomState(res.state);
+          const draftJa = fastRes && fastRes.entry ? fastRes.entry.translated : '';
+          if (fastRes && fastRes.state) applyRoomState(fastRes.state);
           showToast('先生へおくりました！');
+
+          const gemRes = await geminiPromise;
+          if (gemRes && gemRes.translated) {
+            const refinedJa = gemRes.translated.trim();
+            TranslationCache.set(clean, srcLang, 'ja', refinedJa, false);
+            if (refinedJa && refinedJa !== draftJa) {
+              const upRes = await callGas({
+                action: 'send',
+                room: State.room,
+                role: 'student',
+                original: clean,
+                translated: refinedJa,
+                sourceLang: srcLang,
+                targetLang: 'ja',
+                isTest: State.testMode,
+                fastOnly: true,
+                updateOnly: true,
+                entryId: entryId
+              });
+              if (upRes && upRes.state) applyRoomState(upRes.state);
+            }
+          }
+          triggerAsyncContextLog(clean, srcLang, 'ja', '授業連携(子ども返信)');
         } catch (err) {
           showToast('送信エラー：' + err.message);
         }
@@ -3965,6 +4192,14 @@
       /* ====================================================================
          10. タブ3：たいわ翻訳（直近4ターンの文脈を自動送信）
          ==================================================================== */
+      function setDialogDir(dir) {
+        if (dir !== 'ja-target' && dir !== 'target-ja') return;
+        State.dialogDir = dir;
+        DOM.dialogDirRow.querySelectorAll('.dialog-dir-btn').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-dir') === dir);
+        });
+      }
+
       function buildDialogContextArray() {
         return State.dialogHistory.slice(0, 4).reverse().map((h) => ({
           speaker: h.dir === 'ja-target' ? '先生' : '児童',
@@ -3975,6 +4210,13 @@
       function renderDialogLatest() {
         DOM.dlgLatestJp.textContent = State.dialogLatest.jp;
         DOM.dlgLatestVi.textContent = State.dialogLatest.target;
+        if (State.dialogLatest.isDraft) {
+          const tag = document.createElement('span');
+          tag.className = 'draft-tag';
+          tag.textContent = 'AI高精度化中…';
+          if (State.dialogDir === 'ja-target') DOM.dlgLatestVi.appendChild(tag);
+          else DOM.dlgLatestJp.appendChild(tag);
+        }
         DOM.dlgPaneVi.classList.toggle('is-focus', State.dialogDir === 'ja-target');
         DOM.dlgPaneJp.classList.toggle('is-focus', State.dialogDir === 'target-ja');
       }
@@ -4035,45 +4277,104 @@
         const clean = (text || '').trim();
         if (!clean) return;
         const dir = dirOverride || State.dialogDir;
+        setDialogDir(dir);
+
         const src = dir === 'ja-target' ? 'ja' : getTargetLangCode();
         const tgt = dir === 'ja-target' ? getTargetLangCode() : 'ja';
 
+        // 履歴追加前の直近文脈をスナップショット保持
+        const prevContext = buildDialogContextArray();
+        const myReqSeq = ++dialogReqSeq;
+        interimSeq += 1;
+
+        const now = new Date();
+        const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        const histId = 'dlg_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+
+        const cached = TranslationCache.get(clean, src, tgt);
+        if (cached) {
+          const jpText = src === 'ja' ? clean : cached;
+          const targetText = src === 'ja' ? cached : clean;
+          State.dialogLatest = { jp: jpText, target: targetText, isDraft: false };
+          State.dialogHistory.unshift({ id: histId, dir: dir, jp: jpText, target: targetText, time: hhmm });
+          if (State.dialogHistory.length > 15) State.dialogHistory = State.dialogHistory.slice(0, 15);
+          renderDialogLatest();
+          renderDialogHistory();
+          Sound.send();
+          triggerAsyncContextLog(clean, src, tgt, 'たいわ翻訳', prevContext);
+          return;
+        }
+
         DOM.btnDialogGo.disabled = true;
         try {
-          const res = await callGas({
+          // 第1段階：GAS内蔵翻訳（0.2〜0.4秒）と第2段階：Gemini高精度翻訳を同時スタート
+          const fastPromise = callGas({
+            action: 'fastTranslate',
+            text: clean,
+            sourceLang: src,
+            targetLang: tgt
+          }).catch(function () { return null; });
+
+          const geminiPromise = callGas({
             action: 'translate',
             text: clean,
             sourceLang: src,
             targetLang: tgt,
             isTest: State.testMode,
-            mode: 'たいわ翻訳',
-            room: State.connected ? State.room : '',
-            context: buildDialogContextArray()
+            fastOnly: true
           });
 
-          const jpText = src === 'ja' ? clean : res.translated;
-          const targetText = src === 'ja' ? res.translated : clean;
-          const now = new Date();
-          const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-
-          State.dialogLatest = { jp: jpText, target: targetText };
-          State.dialogHistory.unshift({
-            dir: dir,
-            jp: jpText,
-            target: targetText,
-            time: hhmm,
-            logged: Boolean(res.logged)
-          });
-          if (State.dialogHistory.length > 15) {
-            State.dialogHistory = State.dialogHistory.slice(0, 15);
+          const fastRes = await fastPromise;
+          if (fastRes && fastRes.translated) {
+            const jpDraft = src === 'ja' ? clean : fastRes.translated;
+            const tgtDraft = src === 'ja' ? fastRes.translated : clean;
+            State.dialogHistory.unshift({ id: histId, dir: dir, jp: jpDraft, target: tgtDraft, time: hhmm });
+            if (State.dialogHistory.length > 15) State.dialogHistory = State.dialogHistory.slice(0, 15);
+            if (myReqSeq === dialogReqSeq) {
+              State.dialogLatest = { jp: jpDraft, target: tgtDraft, isDraft: true };
+              renderDialogLatest();
+            }
+            renderDialogHistory();
+            Sound.send();
           }
-          renderDialogLatest();
-          renderDialogHistory();
-          Sound.send();
+
+          const gemRes = await geminiPromise;
+          const finalTranslated = (gemRes && gemRes.translated) ? gemRes.translated.trim() : '';
+          if (finalTranslated) {
+            TranslationCache.set(clean, src, tgt, finalTranslated, false);
+            const jpFinal = src === 'ja' ? clean : finalTranslated;
+            const tgtFinal = src === 'ja' ? finalTranslated : clean;
+
+            const idxFound = State.dialogHistory.findIndex((h) => h.id === histId);
+            if (idxFound !== -1) {
+              State.dialogHistory[idxFound].jp = jpFinal;
+              State.dialogHistory[idxFound].target = tgtFinal;
+            } else {
+              State.dialogHistory.unshift({ id: histId, dir: dir, jp: jpFinal, target: tgtFinal, time: hhmm });
+              if (State.dialogHistory.length > 15) State.dialogHistory = State.dialogHistory.slice(0, 15);
+            }
+            if (myReqSeq === dialogReqSeq) {
+              State.dialogLatest = { jp: jpFinal, target: tgtFinal, isDraft: false };
+              renderDialogLatest();
+            }
+            renderDialogHistory();
+            if (!fastRes || !fastRes.translated) Sound.send();
+          } else if (myReqSeq === dialogReqSeq) {
+            State.dialogLatest.isDraft = false;
+            renderDialogLatest();
+          }
+
+          triggerAsyncContextLog(clean, src, tgt, 'たいわ翻訳', prevContext);
         } catch (err) {
+          if (myReqSeq === dialogReqSeq) {
+            State.dialogLatest.isDraft = false;
+            renderDialogLatest();
+          }
           showToast('翻訳エラー：' + err.message);
         } finally {
-          DOM.btnDialogGo.disabled = false;
+          if (myReqSeq === dialogReqSeq) {
+            DOM.btnDialogGo.disabled = false;
+          }
         }
       }
 
@@ -4417,12 +4718,80 @@
       }
 
       /* ====================================================================
-         11. 音声認識エンジン（授業連携の連続配信＋子ども返信＋たいわ翻訳共用）
+         11. 音声認識エンジン（途中経過の先行仮訳 ＋ 長押しPTT即確定対応）
          ==================================================================== */
       const SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
       let activeRec = null;
       let activeMicOwner = ''; // '' | 'teacher' | 'student' | 'dialog-ja' | 'dialog-vi'
       let manualMicStop = false;
+      let isPttHoldSession = false;
+      let latestInterimBuffer = '';
+      let interimDebounceTimer = null;
+      let interimSeq = 0;
+
+      function detachAndStopRec(rec) {
+        if (!rec) return;
+        rec.onstart = null;
+        rec.onresult = null;
+        rec.onerror = null;
+        rec.onend = null;
+        try { rec.stop(); } catch (e) {}
+      }
+
+      function scheduleInterimPreview(owner, interimText) {
+        const clean = String(interimText || '').trim();
+        if (!clean || clean.length < 2 || !State.gasUrl) return;
+        clearTimeout(interimDebounceTimer);
+        interimDebounceTimer = setTimeout(async () => {
+          if (activeMicOwner !== owner) return;
+          const mySeq = ++interimSeq;
+          const isJa = (owner === 'teacher' || owner === 'dialog-ja');
+          const src = isJa ? 'ja' : getTargetLangCode();
+          const tgt = isJa ? getTargetLangCode() : 'ja';
+
+          if (owner === 'dialog-ja' || owner === 'dialog-vi') {
+            setDialogDir(owner === 'dialog-ja' ? 'ja-target' : 'target-ja');
+          }
+
+          const cached = TranslationCache.get(clean, src, tgt);
+          if (cached) {
+            if (owner === 'teacher') {
+              DOM.teacherLastSent.textContent = '先読み仮訳：' + cached;
+            } else if (owner === 'dialog-ja' || owner === 'dialog-vi') {
+              State.dialogLatest = {
+                jp: src === 'ja' ? clean : cached,
+                target: src === 'ja' ? cached : clean,
+                isDraft: true
+              };
+              renderDialogLatest();
+            }
+            return;
+          }
+
+          try {
+            const res = await callGas({
+              action: 'fastTranslate',
+              text: clean,
+              sourceLang: src,
+              targetLang: tgt
+            });
+            if (mySeq !== interimSeq || activeMicOwner !== owner) return;
+            if (res && res.translated) {
+              if (owner === 'teacher') {
+                DOM.teacherLastSent.textContent = '先読み仮訳：' + res.translated;
+              } else if (owner === 'dialog-ja' || owner === 'dialog-vi') {
+                setDialogDir(owner === 'dialog-ja' ? 'ja-target' : 'target-ja');
+                State.dialogLatest = {
+                  jp: src === 'ja' ? clean : res.translated,
+                  target: src === 'ja' ? res.translated : clean,
+                  isDraft: true
+                };
+                renderDialogLatest();
+              }
+            }
+          } catch (e) {}
+        }, 360);
+      }
 
       function resetMicButtonStates() {
         DOM.btnTeacherMic.classList.remove('is-recording');
@@ -4439,26 +4808,60 @@
 
       function stopActiveMic() {
         manualMicStop = true;
+        isPttHoldSession = false;
+        latestInterimBuffer = '';
+        clearTimeout(interimDebounceTimer);
+        interimSeq += 1;
         activeMicOwner = '';
-        if (activeRec) {
-          try { activeRec.stop(); } catch (e) {}
-          activeRec = null;
-        }
+        const recToStop = activeRec;
+        activeRec = null;
+        detachAndStopRec(recToStop);
         resetMicButtonStates();
       }
 
-      function startMic(owner, langCode, continuousMode) {
+      // 長押し（PTT）の指を離した瞬間に無音待ちゼロで即確定させる（二重送信防止済み）
+      function commitAndStopPttMic() {
+        const owner = activeMicOwner;
+        const buffered = latestInterimBuffer.trim();
+        manualMicStop = true;
+        isPttHoldSession = false;
+        clearTimeout(interimDebounceTimer);
+        interimSeq += 1;
+        activeMicOwner = '';
+        latestInterimBuffer = '';
+        const recToStop = activeRec;
+        activeRec = null;
+        detachAndStopRec(recToStop);
+        resetMicButtonStates();
+
+        if (!owner || !buffered) return;
+        if (owner === 'teacher') {
+          DOM.teacherTranscriptText.textContent = buffered;
+          sendTeacherMessage(buffered);
+        } else if (owner === 'student') {
+          DOM.studentTextInput.value = '';
+          sendStudentMessage(buffered, '', false);
+        } else if (owner === 'dialog-ja' || owner === 'dialog-vi') {
+          DOM.dialogInterimText.textContent = buffered;
+          const dir = owner === 'dialog-ja' ? 'ja-target' : 'target-ja';
+          runDialogTranslate(buffered, dir);
+        }
+      }
+
+      function startMic(owner, langCode, continuousMode, pttHold) {
         if (!SpeechRecCtor) {
           showToast('このブラウザでは音声入力が使えません。キーボード入力をお使いください。');
           return;
         }
-        if (activeMicOwner === owner) {
+        if (activeMicOwner === owner && !pttHold) {
           stopActiveMic();
           return;
         }
         stopActiveMic();
 
         manualMicStop = false;
+        isPttHoldSession = Boolean(pttHold);
+        latestInterimBuffer = '';
         activeMicOwner = owner;
 
         try {
@@ -4469,27 +4872,36 @@
           activeRec = rec;
 
           rec.onstart = () => {
+            if (activeRec !== rec) return;
             Sound.tap();
             if (owner === 'teacher') {
               DOM.btnTeacherMic.classList.add('is-recording');
               DOM.teacherTranscriptBox.classList.add('is-recording');
-              DOM.teacherMicLabel.textContent = '連続マイク配信中（おすと停止）';
+              DOM.teacherMicLabel.textContent = isPttHoldSession
+                ? '押している間録音中…（はなすと即送信）'
+                : '連続マイク配信中（おすと停止）';
               DOM.teacherTranscriptText.textContent = 'ききとっています… 日本語で話しかけてください';
             } else if (owner === 'student') {
               DOM.btnStudentMic.style.background = 'var(--red)';
               DOM.btnStudentMic.style.color = '#ffffff';
-              DOM.studentMicLabel.textContent = 'きいています…';
+              DOM.studentMicLabel.textContent = isPttHoldSession ? 'はなすと送信' : 'きいています…';
             } else if (owner === 'dialog-ja') {
+              setDialogDir('ja-target');
               DOM.btnDialogMicJa.classList.add('is-recording');
-              DOM.dialogInterimText.textContent = 'にほんごで 話してください…';
+              DOM.dialogInterimText.textContent = isPttHoldSession
+                ? '話終わったら指をはなしてください（即翻訳）…'
+                : 'にほんごで 話してください…';
             } else if (owner === 'dialog-vi') {
+              setDialogDir('target-ja');
               DOM.btnDialogMicVi.classList.add('is-recording');
-              DOM.dialogInterimText.textContent = getTargetLangLabelJp() + 'で 話してください…';
+              DOM.dialogInterimText.textContent = isPttHoldSession
+                ? '話終わったら指をはなしてください（即翻訳）…'
+                : (getTargetLangLabelJp() + 'で 話してください…');
             }
           };
 
           rec.onresult = (event) => {
-            if (Speech.isMicBlocked()) return;
+            if (activeRec !== rec || Speech.isMicBlocked()) return;
             let interim = '';
             let finalText = '';
             for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -4498,15 +4910,29 @@
               else interim += t;
             }
 
+            if (interim) {
+              latestInterimBuffer = interim.trim();
+              scheduleInterimPreview(owner, latestInterimBuffer);
+            }
+
             if (owner === 'teacher') {
               if (interim) DOM.teacherTranscriptText.textContent = interim;
               if (finalText.trim()) {
+                latestInterimBuffer = '';
+                clearTimeout(interimDebounceTimer);
+                interimSeq += 1;
                 DOM.teacherTranscriptText.textContent = finalText.trim();
                 sendTeacherMessage(finalText.trim());
+                if (isPttHoldSession) {
+                  stopActiveMic();
+                }
               }
             } else if (owner === 'student') {
               if (interim) DOM.studentTextInput.value = interim;
               if (finalText.trim()) {
+                latestInterimBuffer = '';
+                clearTimeout(interimDebounceTimer);
+                interimSeq += 1;
                 DOM.studentTextInput.value = finalText.trim();
                 stopActiveMic();
                 sendStudentMessage(finalText.trim(), '', false);
@@ -4515,6 +4941,9 @@
             } else if (owner === 'dialog-ja' || owner === 'dialog-vi') {
               if (interim) DOM.dialogInterimText.textContent = interim;
               if (finalText.trim()) {
+                latestInterimBuffer = '';
+                clearTimeout(interimDebounceTimer);
+                interimSeq += 1;
                 DOM.dialogInterimText.textContent = finalText.trim();
                 const dir = owner === 'dialog-ja' ? 'ja-target' : 'target-ja';
                 stopActiveMic();
@@ -4524,7 +4953,8 @@
           };
 
           rec.onerror = (event) => {
-            if (event.error === 'no-speech' && continuousMode && !manualMicStop) {
+            if (activeRec !== rec) return;
+            if (event.error === 'no-speech' && (continuousMode || isPttHoldSession) && !manualMicStop) {
               return;
             }
             if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
@@ -4534,12 +4964,13 @@
           };
 
           rec.onend = () => {
-            if (continuousMode && !manualMicStop && activeMicOwner === owner) {
+            if (activeRec !== rec) return;
+            if ((continuousMode || isPttHoldSession) && !manualMicStop && activeMicOwner === owner) {
               setTimeout(() => {
                 if (!manualMicStop && activeMicOwner === owner && activeRec === rec) {
                   try { rec.start(); } catch (e) { stopActiveMic(); }
                 }
-              }, 260);
+              }, 220);
             } else {
               if (activeMicOwner === owner) {
                 activeMicOwner = '';
@@ -4554,6 +4985,74 @@
           stopActiveMic();
           showToast('マイクを開始できませんでした');
         }
+      }
+
+      // 単一ポインターイベントで「短押しタップ切替」と「長押しPTT即確定」を統合処理
+      function bindHybridMicButton(btn, owner, getLangFn, continuousMode, requireConnected) {
+        let pressTimer = null;
+        let downAt = 0;
+        let startedOnThisDown = false;
+        let activePointerId = null;
+
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          e.preventDefault();
+          if (requireConnected && !State.connected) {
+            showToast('先に「接続」ボタンを押してください');
+            return;
+          }
+          try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+          activePointerId = e.pointerId;
+          downAt = Date.now();
+
+          if (activeMicOwner === owner) {
+            // すでに録音中なら「離したときに停止」する
+            startedOnThisDown = false;
+            return;
+          }
+
+          startedOnThisDown = true;
+          startMic(owner, getLangFn(), continuousMode, false);
+
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(() => {
+            if (activePointerId === e.pointerId && activeMicOwner === owner) {
+              isPttHoldSession = true;
+              if (owner === 'teacher') {
+                DOM.teacherMicLabel.textContent = '押している間録音中…（はなすと即送信）';
+              } else if (owner === 'student') {
+                DOM.studentMicLabel.textContent = 'はなすと送信';
+              } else {
+                DOM.dialogInterimText.textContent = '話終わったら指をはなしてください（即翻訳）…';
+              }
+            }
+          }, 360);
+        });
+
+        const handleRelease = (e) => {
+          if (activePointerId !== e.pointerId) return;
+          activePointerId = null;
+          clearTimeout(pressTimer);
+          try { btn.releasePointerCapture(e.pointerId); } catch (err) {}
+
+          if (!startedOnThisDown) {
+            // 録音中のボタンをタップしたので停止
+            if (activeMicOwner === owner) stopActiveMic();
+            return;
+          }
+
+          const heldMs = Date.now() - downAt;
+          if (heldMs >= 360 || isPttHoldSession) {
+            // 長押しPTT：指を離した瞬間に無音待ちなしで即確定！
+            commitAndStopPttMic();
+          }
+          // 360ms未満の短押しタップの場合はそのまま録音を継続
+        };
+
+        btn.addEventListener('pointerup', handleRelease);
+        btn.addEventListener('pointercancel', handleRelease);
       }
 
       /* ====================================================================
@@ -4771,13 +5270,7 @@
           else connectRoom();
         });
 
-        DOM.btnTeacherMic.addEventListener('click', () => {
-          if (!State.connected) {
-            showToast('先に「接続」ボタンを押してください');
-            return;
-          }
-          startMic('teacher', 'ja-JP', true);
-        });
+        bindHybridMicButton(DOM.btnTeacherMic, 'teacher', () => 'ja-JP', true, true);
         DOM.btnTeacherSend.addEventListener('click', () => {
           const val = DOM.teacherTextInput.value.trim();
           if (!val) return;
@@ -4853,13 +5346,7 @@
           sendStudentMessage(orig, ja, true, cat);
         });
 
-        DOM.btnStudentMic.addEventListener('click', () => {
-          if (!State.connected) {
-            showToast('先に「接続」ボタンを押してください');
-            return;
-          }
-          startMic('student', getTargetSpeechLang(), false);
-        });
+        bindHybridMicButton(DOM.btnStudentMic, 'student', getTargetSpeechLang, false, true);
         DOM.btnStudentSend.addEventListener('click', () => {
           const val = DOM.studentTextInput.value.trim();
           if (!val) return;
@@ -4876,18 +5363,15 @@
           sendStudentMessage('Excuse me, which page of the textbook should I open?', '', false);
         });
 
-        // タブ3：たいわ翻訳
-        DOM.btnDialogMicJa.addEventListener('click', () => startMic('dialog-ja', 'ja-JP', false));
-        DOM.btnDialogMicVi.addEventListener('click', () => startMic('dialog-vi', getTargetSpeechLang(), false));
+        // タブ3：たいわ翻訳（短押しタップ自動停止 ＋ 長押しPTT離して即翻訳）
+        bindHybridMicButton(DOM.btnDialogMicJa, 'dialog-ja', () => 'ja-JP', false, false);
+        bindHybridMicButton(DOM.btnDialogMicVi, 'dialog-vi', getTargetSpeechLang, false, false);
 
         DOM.dialogDirRow.addEventListener('click', (e) => {
           const btn = e.target.closest('.dialog-dir-btn');
           if (!btn) return;
           Sound.tap();
-          State.dialogDir = btn.getAttribute('data-dir');
-          DOM.dialogDirRow.querySelectorAll('.dialog-dir-btn').forEach((b) => {
-            b.classList.toggle('is-active', b === btn);
-          });
+          setDialogDir(btn.getAttribute('data-dir'));
           renderDialogLatest();
         });
 
@@ -5084,6 +5568,7 @@
          ==================================================================== */
       function init() {
         Speech.init();
+        TranslationCache.init();
 
         // 保存済み設定・キャッシュ済みよくつかうカードを復元
         try {
@@ -5141,7 +5626,5 @@
       document.addEventListener('DOMContentLoaded', init);
     })();
   </script>
-  <script> window.ALLOW_SELECT=true; </script>
-  <script>document.addEventListener('DOMContentLoaded',function(){if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.run.logClientEnvironment({userAgent:navigator.userAgent,viewportSize:window.innerWidth+'x'+window.innerHeight});}});</script><script src="https://script.google.com/macros/s/AKfycbxxnV1Wz1pTZm92Thr_1XpayOHjRo3AFjP8H9acQPeH5h-ZNPGM-81zwT4js_ubGzc/exec"></script>
 </body>
 </html>
