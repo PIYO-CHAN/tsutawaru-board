@@ -3240,23 +3240,52 @@
         voices: [],
         speedMode: 'normal', // 'slow' | 'normal' | 'fast'
         slow: false,
-        getRate() {
+        getRate(langCode) {
+          const pref = String(langCode || 'ja-JP').toLowerCase().slice(0, 2);
+          if (pref === 'vi') {
+            if (this.speedMode === 'slow') return 0.68;
+            if (this.speedMode === 'fast') return 1.05;
+            return 0.85;
+          }
           if (this.speedMode === 'slow') return 0.72;
           if (this.speedMode === 'fast') return 1.25;
           return 1.0;
         },
-        getFallbackRate() {
+        getFallbackRate(langCode) {
+          const pref = String(langCode || 'vi-VN').toLowerCase().slice(0, 2);
+          if (pref === 'vi') {
+            if (this.speedMode === 'slow') return 0.72;
+            if (this.speedMode === 'fast') return 1.08;
+            return 0.88;
+          }
           if (this.speedMode === 'slow') return 0.78;
           if (this.speedMode === 'fast') return 1.18;
           return 1.0;
         },
+        normalizeTextForSpeech(text, langCode) {
+          const pref = String(langCode || 'ja-JP').toLowerCase().slice(0, 2);
+          let s = String(text || '').replace(/\r\n?/g, '\n').trim();
+          if (!s) return '';
+          if (pref === 'ja') {
+            s = s.replace(/\s*[\/／]\s*/g, '、');
+            s = s.replace(/、{2,}/g, '、');
+          } else {
+            // ベトナム語・英語中のスラッシュ等を自然な間（カンマ）へ変換して不自然な途切れを防止
+            s = s.replace(/\s*[\/／]\s*/g, ', ');
+            s = s.replace(/,\s*,+/g, ', ');
+          }
+          s = s.replace(/[ \t]+/g, ' ').trim();
+          return s;
+        },
         speaking: false,
         micBlockedUntil: 0,
         safetyTimer: null,
+        keepAliveTimer: null,
         speakTimer: null,
         voiceWaitTimer: null,
         currentUtterance: null,
         currentAudio: null,
+        nextAudio: null,
         playSeq: 0,
         blockMicFor(ms) {
           const until = Date.now() + (ms || 500);
@@ -3266,6 +3295,18 @@
         },
         isMicBlocked() {
           return this.speaking || Date.now() < this.micBlockedUntil;
+        },
+        disposeAudio(audio) {
+          if (!audio) return;
+          try {
+            audio.onended = null;
+            audio.onerror = null;
+            audio.onloadedmetadata = null;
+            audio.onplaying = null;
+            audio.pause();
+            audio.removeAttribute('src');
+            audio.load();
+          } catch (e) {}
         },
         refreshVoices() {
           if (!('speechSynthesis' in window)) return [];
@@ -3323,18 +3364,14 @@
           this.playSeq += 1;
           clearTimeout(this.speakTimer);
           clearTimeout(this.safetyTimer);
+          clearInterval(this.keepAliveTimer);
+          this.keepAliveTimer = null;
           clearTimeout(this.voiceWaitTimer);
           this.currentUtterance = null;
-          if (this.currentAudio) {
-            try {
-              this.currentAudio.onended = null;
-              this.currentAudio.onerror = null;
-              this.currentAudio.pause();
-              this.currentAudio.removeAttribute('src');
-              this.currentAudio.load();
-            } catch (e) {}
-            this.currentAudio = null;
-          }
+          this.disposeAudio(this.currentAudio);
+          this.currentAudio = null;
+          this.disposeAudio(this.nextAudio);
+          this.nextAudio = null;
           if ('speechSynthesis' in window) {
             try { window.speechSynthesis.cancel(); } catch (e) {}
           }
@@ -3383,9 +3420,10 @@
         speakWithSynth(text, langCode, voice, seq) {
           if (seq !== this.playSeq || !('speechSynthesis' in window)) return;
           try {
+            const rate = this.getRate(langCode);
             const u = new SpeechSynthesisUtterance(text);
             u.lang = (voice && voice.lang) ? voice.lang : langCode;
-            u.rate = this.getRate();
+            u.rate = rate;
             if (voice) u.voice = voice;
             this.currentUtterance = u;
             this.speaking = true;
@@ -3396,13 +3434,31 @@
               this.currentUtterance = null;
               this.blockMicFor(800);
               clearTimeout(this.safetyTimer);
+              clearInterval(this.keepAliveTimer);
+              this.keepAliveTimer = null;
             };
             u.onend = release;
             u.onerror = release;
 
-            const estMs = Math.min(30000, Math.max(4500, text.length * 280));
+            const estMs = Math.min(45000, Math.max(5500, Math.round((text.length * 320) / Math.max(0.6, rate))));
             clearTimeout(this.safetyTimer);
             this.safetyTimer = setTimeout(release, estMs);
+
+            // Chrome系ブラウザで長文読み上げが約15秒で無音停止する問題へのキープアライブ対策
+            clearInterval(this.keepAliveTimer);
+            this.keepAliveTimer = setInterval(() => {
+              if (seq !== this.playSeq || !this.speaking) {
+                clearInterval(this.keepAliveTimer);
+                this.keepAliveTimer = null;
+                return;
+              }
+              try {
+                if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                  window.speechSynthesis.pause();
+                  window.speechSynthesis.resume();
+                }
+              } catch (e) {}
+            }, 10000);
 
             if (window.speechSynthesis.paused) {
               try { window.speechSynthesis.resume(); } catch (e) {}
@@ -3412,6 +3468,8 @@
             if (seq === this.playSeq) {
               this.speaking = false;
               this.currentUtterance = null;
+              clearInterval(this.keepAliveTimer);
+              this.keepAliveTimer = null;
             }
           }
         },
@@ -3423,15 +3481,37 @@
             return;
           }
           const tl = String(langCode || 'vi-VN').toLowerCase().slice(0, 2);
+          const rate = this.getFallbackRate(langCode);
           let idx = 0;
+
+          const createPreloadedAudio = (chunkText) => {
+            const url = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' +
+              encodeURIComponent(tl) + '&q=' + encodeURIComponent(chunkText);
+            const audio = new Audio();
+            audio.preload = 'auto';
+            audio.defaultPlaybackRate = rate;
+            audio.playbackRate = rate;
+            audio.onloadedmetadata = () => {
+              try { audio.playbackRate = rate; } catch (e) {}
+            };
+            audio.src = url;
+            try { audio.load(); } catch (e) {}
+            return audio;
+          };
 
           const finish = () => {
             if (seq !== this.playSeq) return;
             this.speaking = false;
+            this.disposeAudio(this.currentAudio);
             this.currentAudio = null;
+            this.disposeAudio(this.nextAudio);
+            this.nextAudio = null;
             this.blockMicFor(800);
             clearTimeout(this.safetyTimer);
           };
+
+          // 先頭チャンクを即座にプリロード開始（効果音との干渉を避けつつ通信待ち時間を短縮）
+          this.nextAudio = createPreloadedAudio(chunks[0]);
 
           const playNext = () => {
             if (seq !== this.playSeq) return;
@@ -3439,20 +3519,30 @@
               finish();
               return;
             }
-            const chunk = chunks[idx++];
-            const url = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' +
-              encodeURIComponent(tl) + '&q=' + encodeURIComponent(chunk);
 
-            const audio = new Audio();
-            audio.preload = 'auto';
-            audio.playbackRate = this.getFallbackRate();
-            audio.src = url;
+            const audio = this.nextAudio || createPreloadedAudio(chunks[idx]);
+            this.nextAudio = null;
+            idx += 1;
+
+            // 次のチャンクがあれば再生と並行して裏で先読みプリロード
+            if (idx < chunks.length) {
+              this.nextAudio = createPreloadedAudio(chunks[idx]);
+            }
+
+            this.disposeAudio(this.currentAudio);
             this.currentAudio = audio;
             this.speaking = true;
             this.blockMicFor(1200);
 
+            audio.defaultPlaybackRate = rate;
+            audio.playbackRate = rate;
+            audio.onplaying = () => {
+              if (seq !== this.playSeq) return;
+              try { audio.playbackRate = rate; } catch (e) {}
+            };
+
             clearTimeout(this.safetyTimer);
-            this.safetyTimer = setTimeout(finish, 20000);
+            this.safetyTimer = setTimeout(finish, 25000);
 
             audio.onended = () => {
               if (seq !== this.playSeq) return;
@@ -3483,10 +3573,13 @@
             }
           };
 
-          playNext();
+          // タップ効果音（約80ms）と重なって語頭が欠けるのを防ぐ短い待機後に再生開始
+          this.speakTimer = setTimeout(() => {
+            playNext();
+          }, 100);
         },
         speak(text, langCode) {
-          const clean = String(text || '').trim();
+          const clean = this.normalizeTextForSpeech(text, langCode);
           if (!clean) return;
 
           this.stop();
@@ -3526,7 +3619,8 @@
 
           const list = this.refreshVoices();
           if (list.length > 0) {
-            dispatch(60);
+            // cancel()直後の干渉とタップ効果音による語頭欠けを防ぐため120ms待機
+            dispatch(120);
           } else {
             // リロード直後等で getVoices() が空の場合は短時間待機して再取得
             let handled = false;
@@ -3538,7 +3632,7 @@
                 if (typeof window.speechSynthesis.removeEventListener === 'function') {
                   window.speechSynthesis.removeEventListener('voiceschanged', onReady);
                 }
-                dispatch(50);
+                dispatch(100);
               }
             };
             if (typeof window.speechSynthesis.addEventListener === 'function') {
@@ -3550,12 +3644,11 @@
               if (typeof window.speechSynthesis.removeEventListener === 'function') {
                 window.speechSynthesis.removeEventListener('voiceschanged', onReady);
               }
-              dispatch(50);
+              dispatch(100);
             }, 240);
           }
         }
       };
-
       /* ====================================================================
          4. アプリ状態管理
          ==================================================================== */
