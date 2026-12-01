@@ -452,8 +452,8 @@
     .cat-bar {
       flex-shrink: 0;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
     }
     .cat-btn {
       padding: 7px 8px;
@@ -2023,6 +2023,278 @@
       .cam-left { min-height: 320px; flex-shrink: 0; }
       .cam-right { min-width: 0; flex-shrink: 0; }
     }
+  
+    /* === 共通：がっこう図鑑 (152語) ＆ 先生短文指示 (16語) === */
+    .cat-btn[data-cat="dict152"].is-active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+      box-shadow: 0 3px 0 var(--primary-dark);
+    }
+    .phrase-card[data-cat="dict152"] { border-left-color: var(--primary); }
+    .phrase-card[data-cat="dict152"].is-selected { background: var(--primary-tint); }
+
+    .cards-dict-toolbar {
+      display: none;
+      flex: 0 0 auto;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cards-dict-toolbar.is-visible { display: flex; }
+
+    .dict-group-bar {
+      flex: 0 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .dict-grp-btn {
+      min-height: 36px;
+      padding: 3px 6px;
+      flex-direction: column;
+      gap: 1px;
+      font-size: 0.74rem;
+      border-radius: 9px;
+      background: #e2e8f0;
+      border-color: var(--line);
+      color: var(--ink-sub);
+    }
+    .dict-grp-sub {
+      font-family: var(--font-vi);
+      font-size: 0.58rem;
+      font-weight: 700;
+      opacity: 0.88;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dict-grp-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    .dict-cat-dyn {
+      flex: 0 0 auto;
+      width: 100%;
+      display: grid;
+      gap: 4px;
+    }
+    .dict-cat-dyn.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .dict-cat-dyn.cols-6 { grid-template-columns: repeat(6, 1fr); }
+    .dict-cat-dyn.cols-8 { grid-template-columns: repeat(8, 1fr); }
+
+    .dict-cat-btn {
+      min-height: 38px;
+      padding: 3px 4px;
+      flex-direction: column;
+      gap: 1px;
+      font-size: 0.73rem;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .dict-cat-sub {
+      font-family: var(--font-vi);
+      font-size: 0.58rem;
+      font-weight: 700;
+      opacity: 0.85;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dict-cat-btn.is-active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* 先生画面：左カラム 3タブ（マイク・入力 / 短文指示16 / 学校図鑑152） */
+    .teacher-subtabs {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 3px;
+      background: #e2e8f0;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+    }
+    .teacher-subtab-btn {
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+      border: 2px solid transparent;
+      background: transparent;
+      box-shadow: none;
+      color: var(--ink-sub);
+    }
+    .teacher-subtab-btn:hover { background: rgba(255,255,255,0.75); color: var(--ink); }
+    .teacher-subtab-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+      box-shadow: 0 2px 0 var(--primary-dark);
+    }
+
+    .teacher-pane {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .teacher-pane.is-active { display: flex; }
+
+    .tpreset-toolbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tpreset-hint {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .btn-mini-toggle {
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      border-radius: 999px;
+    }
+    .btn-mini-toggle.is-on {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: #78350f;
+    }
+
+    .tdict-search-row {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tdict-search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 10px;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      font-family: var(--font-jp);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface-soft);
+    }
+    .tdict-search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .tpreset-grid-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 2px 2px 4px;
+    }
+    .tquick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .tquick-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 6px;
+      min-height: 94px;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-left-width: 5px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+      white-space: normal;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .tquick-card:hover { filter: brightness(0.97); }
+    .tquick-card:active { transform: translateY(2px); box-shadow: none; }
+    .tquick-card[data-qcat="move"] { border-left-color: var(--primary); }
+    .tquick-card[data-qcat="study"] { border-left-color: var(--blue); }
+    .tquick-card[data-qcat="praise"] { border-left-color: var(--green); }
+    .tquick-card[data-qcat="care"] { border-left-color: var(--amber); }
+    .tquick-card[data-qcat="rule"] { border-left-color: var(--red); }
+    .tquick-card[data-qcat="dict"] { border-left-color: var(--primary); }
+    .tquick-card.is-just-sent {
+      outline: 3px solid #f59e0b;
+      background: var(--primary-tint);
+    }
+
+    .tquick-svg { width: 38px; height: 38px; flex-shrink: 0; }
+    .tquick-svg svg { width: 100%; height: 100%; display: block; }
+    .tquick-jp {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.22;
+      word-break: break-word;
+    }
+    .tquick-vi {
+      font-family: var(--font-vi);
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      line-height: 1.18;
+      word-break: break-word;
+    }
+
+    /* 児童画面：一致した学校図鑑・短文のSVGイラスト自動表示 */
+    .student-msg-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+    .student-msg-illus {
+      display: none;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      border-radius: 18px;
+      border: 2.5px solid var(--primary);
+      background: var(--primary-tint);
+      padding: 6px;
+    }
+    .student-msg-illus.is-visible { display: block; }
+    .student-msg-illus svg { width: 100%; height: 100%; display: block; }
+    .student-msg-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (max-width: 1120px) {
+      .dict-cat-dyn.cols-8 { grid-template-columns: repeat(4, 1fr); }
+      .tquick-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .cat-bar { grid-template-columns: repeat(3, 1fr); }
+      .dict-group-bar { grid-template-columns: 1fr; }
+      .dict-cat-dyn.cols-5, .dict-cat-dyn.cols-6, .dict-cat-dyn.cols-8 { grid-template-columns: repeat(2, 1fr); }
+      .tquick-grid { grid-template-columns: repeat(2, 1fr); }
+      .student-msg-row { flex-direction: column; align-items: flex-start; }
+      .student-msg-illus { width: 72px; height: 72px; }
+    }
+
   </style>
 </head>
 <body>
@@ -2218,6 +2490,17 @@
           <span>よくつかう<span id="frequent-count-badge" class="cat-badge">0</span></span>
           <span class="cat-btn-sub">Thường dùng</span>
         </button>
+
+        <button type="button" class="btn cat-btn" data-cat="dict152" role="tab" aria-selected="false">
+          <span>がっこう<ruby>図鑑<rt>ずかん</rt></ruby> (152)</span>
+          <span class="cat-btn-sub">Từ điển trường</span>
+        </button>
+      </div>
+
+      <!-- 「がっこう図鑑 (152)」タブ専用：3グループ×19カテゴリ切替バー -->
+      <div id="cards-dict-toolbar" class="cards-dict-toolbar">
+        <div id="cards-dict-group-bar" class="dict-group-bar" role="tablist"></div>
+        <div id="cards-dict-cat-bar" class="dict-cat-dyn cols-6" role="tablist"></div>
       </div>
 
       <!-- 「よくつかう」タブ専用：スプレッドシート同期バー -->
@@ -2271,27 +2554,74 @@
       <!-- 先生用ビュー -->
       <div id="teacher-view" class="live-view is-active">
         <div class="teacher-left">
-          <div class="teacher-mic-row">
-            <button type="button" id="btn-teacher-mic" class="btn btn-live-mic mic-touch-btn" title="タップで連続配信 ／ 長押ししてはなすと即送信">
-              <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-              <span id="teacher-mic-label"><ruby>連続<rt>れんぞく</rt></ruby>マイク<ruby>配信<rt>はいしん</rt></ruby>を<ruby>開始<rt>かいし</rt></ruby></span>
+          <div id="teacher-subtabs" class="teacher-subtabs" role="tablist" aria-label="先生の送信パネル切替">
+            <button type="button" class="btn teacher-subtab-btn is-active" data-tmode="mic" role="tab" aria-selected="true">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/></svg>
+              <span>マイク・<ruby>入力<rt>にゅうりょく</rt></ruby></span>
             </button>
-            <button type="button" id="btn-teacher-pip" class="btn btn-pip-launch" title="別画面を見ながら使える極小マイク小窓を開く">
-              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="12" y="9" width="8" height="6" rx="1.2" fill="currentColor" opacity="0.22"/><rect x="12" y="9" width="8" height="6" rx="1.2"/></svg>
-              <span><ruby>小窓<rt>こまど</rt></ruby></span>
+            <button type="button" class="btn teacher-subtab-btn" data-tmode="quick" role="tab" aria-selected="false">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span><ruby>短文指示<rt>たんぶんしじ</rt></ruby> (16)</span>
+            </button>
+            <button type="button" class="btn teacher-subtab-btn" data-tmode="dict" role="tab" aria-selected="false">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span><ruby>学校図鑑<rt>がっこうずかん</rt></ruby> (152)</span>
             </button>
           </div>
 
-          <div id="teacher-transcript-box" class="live-transcript-box" aria-live="polite">
-            <div class="box-caption">ききとっている ことば（はなし終わると 自動で子どもの画面へ）</div>
-            <div id="teacher-transcript-text" class="live-transcript-text">ROOMをえらんで「接続」をおしてから、マイクを開始してください。</div>
-            <div id="teacher-student-draft" class="live-draft-banner vi"></div>
-            <div id="teacher-last-sent" class="live-last-sent"></div>
+          <!-- 先生パネル①：既存のマイク＆キーボード入力（独立コンテナ） -->
+          <div id="teacher-pane-mic" class="teacher-pane is-active">
+            <div class="teacher-mic-row">
+              <button type="button" id="btn-teacher-mic" class="btn btn-live-mic mic-touch-btn" title="タップで連続配信 ／ 長押ししてはなすと即送信">
+                <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                <span id="teacher-mic-label"><ruby>連続<rt>れんぞく</rt></ruby>マイク<ruby>配信<rt>はいしん</rt></ruby>を<ruby>開始<rt>かいし</rt></ruby></span>
+              </button>
+              <button type="button" id="btn-teacher-pip" class="btn btn-pip-launch" title="別画面を見ながら使える極小マイク小窓を開く">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="12" y="9" width="8" height="6" rx="1.2" fill="currentColor" opacity="0.22"/><rect x="12" y="9" width="8" height="6" rx="1.2"/></svg>
+                <span><ruby>小窓<rt>こまど</rt></ruby></span>
+              </button>
+            </div>
+
+            <div id="teacher-transcript-box" class="live-transcript-box" aria-live="polite">
+              <div class="box-caption">ききとっている ことば（はなし終わると 自動で子どもの画面へ）</div>
+              <div id="teacher-transcript-text" class="live-transcript-text">ROOMをえらんで「接続」をおしてから、マイクを開始してください。</div>
+              <div id="teacher-student-draft" class="live-draft-banner vi"></div>
+              <div id="teacher-last-sent" class="live-last-sent"></div>
+            </div>
+
+            <div class="input-row">
+              <input type="text" id="teacher-text-input" class="text-input" placeholder="キーボードで打っておくる（例：教科書32ページをあけて）">
+              <button type="button" id="btn-teacher-send" class="btn btn-send-blue"><ruby>送信<rt>そうしん</rt></ruby></button>
+            </div>
           </div>
 
-          <div class="input-row">
-            <input type="text" id="teacher-text-input" class="text-input" placeholder="キーボードで打っておくる（例：教科書32ページをあけて）">
-            <button type="button" id="btn-teacher-send" class="btn btn-send-blue"><ruby>送信<rt>そうしん</rt></ruby></button>
+          <!-- 先生パネル②：先生の短文指示 16語（API不要・ワンタップ即送信） -->
+          <div id="teacher-pane-quick" class="teacher-pane">
+            <div class="tpreset-toolbar">
+              <span class="tpreset-hint">タップで即送信（API不要）／ 未接続時は拡大表示</span>
+              <button type="button" id="btn-tquick-speak-toggle" class="btn btn-mini-toggle" aria-pressed="false">
+                <span id="tquick-speak-label">先生端末の音声：OFF</span>
+              </button>
+            </div>
+            <div class="tpreset-grid-wrap">
+              <div id="teacher-quick-grid" class="tquick-grid"></div>
+            </div>
+          </div>
+
+          <!-- 先生パネル③：学校図鑑 152語（API不要・検索付き・ワンタップ即送信） -->
+          <div id="teacher-pane-dict" class="teacher-pane">
+            <div class="tdict-search-row">
+              <input type="search" id="tdict-search" class="tdict-search-input" placeholder="152語から検索（例：ぶんどき、ぞうきん、たいいくかん、めあて）">
+              <button type="button" id="btn-tdict-clear" class="btn" style="padding:5px 10px;font-size:0.76rem;display:none;">クリア</button>
+              <button type="button" id="btn-tdict-speak-toggle" class="btn btn-mini-toggle" aria-pressed="false">
+                <span id="tdict-speak-label">音声：OFF</span>
+              </button>
+            </div>
+            <div id="tdict-group-bar" class="dict-group-bar" role="tablist"></div>
+            <div id="tdict-cat-bar" class="dict-cat-dyn cols-6" role="tablist"></div>
+            <div class="tpreset-grid-wrap">
+              <div id="teacher-dict-grid" class="tquick-grid"></div>
+            </div>
           </div>
         </div>
 
@@ -2343,8 +2673,13 @@
           </div>
 
           <div class="student-main-msg">
-            <div id="student-msg-target" class="student-msg-target vi">Đang chờ thầy cô nói...</div>
-            <div id="student-msg-jp" class="student-msg-jp">先生のことばを まっています…</div>
+            <div class="student-msg-row">
+              <div id="student-msg-illus" class="student-msg-illus" aria-hidden="true"></div>
+              <div class="student-msg-col">
+                <div id="student-msg-target" class="student-msg-target vi">Đang chờ thầy cô nói...</div>
+                <div id="student-msg-jp" class="student-msg-jp">先生のことばを まっています…</div>
+              </div>
+            </div>
             <div id="student-live-draft" class="live-draft-banner vi"></div>
           </div>
 
@@ -2765,6 +3100,7 @@
   <!-- ======================================================================
        メインJavaScript
        ====================================================================== -->
+  <script src="dict-data.js"></script>
   <script>
     (function () {
       'use strict';
@@ -3652,6 +3988,62 @@
       /* ====================================================================
          4. アプリ状態管理
          ==================================================================== */
+      /* ====================================================================
+         1.5 共通データ（dict-data.js）：学校図鑑152語 ＆ 先生短文指示16語
+         ==================================================================== */
+      const SHARED_DICT = window.TSUTAWARU_DICT || {
+        groups: [], words: {}, allWords: [], svgs: {}, teacherQuick16: [], teacherSvgs: {}
+      };
+      const DICT_GROUPS = SHARED_DICT.groups || [];
+      const DICT_WORDS = SHARED_DICT.words || {};
+      const ALL_DICT_WORDS = SHARED_DICT.allWords || [];
+      const DICT_SVGS = SHARED_DICT.svgs || {};
+      const TEACHER_QUICK_16 = SHARED_DICT.teacherQuick16 || [];
+      const TEACHER_SVGS = SHARED_DICT.teacherSvgs || {};
+
+      function stripRubyTags(html) {
+        return String(html || '')
+          .replace(/<rt>[\s\S]*?<\/rt>/gi, '')
+          .replace(/<[^>]+>/g, '')
+          .replace(/\s+/g, '')
+          .trim();
+      }
+
+      // 児童画面のイラスト自動表示用ルックアップ（GAS無改造でイラスト連携）
+      const DICT_SVG_LOOKUP = {};
+      function registerSvgKey(key, svg) {
+        const k = String(key || '').replace(/\s+/g, '').trim().toLowerCase();
+        if (k && svg && !DICT_SVG_LOOKUP[k]) DICT_SVG_LOOKUP[k] = svg;
+      }
+      ALL_DICT_WORDS.forEach((w) => {
+        const svg = DICT_SVGS[w.svg] || '';
+        if (!svg) return;
+        registerSvgKey(stripRubyTags(w.jpHtml), svg);
+        registerSvgKey(w.jpPlain, svg);
+        registerSvgKey(w.vi, svg);
+      });
+      TEACHER_QUICK_16.forEach((q) => {
+        const svg = TEACHER_SVGS[q.icon] || ILLUS[q.icon] || '';
+        if (!svg) return;
+        registerSvgKey(stripRubyTags(q.jpHtml), svg);
+        registerSvgKey(q.jpPlain, svg);
+        registerSvgKey(q.vi, svg);
+      });
+
+      function findDictSvgByTexts(jpText, viText) {
+        const k1 = String(jpText || '').replace(/\s+/g, '').trim().toLowerCase();
+        if (k1 && DICT_SVG_LOOKUP[k1]) return DICT_SVG_LOOKUP[k1];
+        const k2 = String(viText || '').replace(/\s+/g, '').trim().toLowerCase();
+        if (k2 && DICT_SVG_LOOKUP[k2]) return DICT_SVG_LOOKUP[k2];
+        return '';
+      }
+
+      function getCardSvg(card) {
+        if (!card) return ILLUS.cat_star;
+        if (card.svgRaw) return card.svgRaw;
+        return ILLUS[card.icon] || DICT_SVGS[card.icon] || ILLUS.cat_star;
+      }
+
       const STORE_URL = 'tsutawaru_v2_gas_url';
       const STORE_TOKEN = 'tsutawaru_v2_token';
       const STORE_CUSTOM_CARDS = 'tsutawaru_v2_custom_cards';
@@ -3714,7 +4106,15 @@
         token: '',
 
         // タブ1
-        activeCat: 'sos',        // 'sos' | 'class' | 'life' | 'friends' | 'frequent'
+        activeCat: 'sos',
+        cardsDictGroup: (DICT_GROUPS[0] && DICT_GROUPS[0].id) || 'g1',
+        cardsDictCat: (DICT_GROUPS[0] && DICT_GROUPS[0].cats[0] && DICT_GROUPS[0].cats[0].id) || 'life_flow',
+        teacherSubMode: 'mic',
+        teacherPresetSpeak: false,
+        tDictGroup: (DICT_GROUPS[0] && DICT_GROUPS[0].id) || 'g1',
+        tDictCat: (DICT_GROUPS[0] && DICT_GROUPS[0].cats[0] && DICT_GROUPS[0].cats[0].id) || 'life_flow',
+        tDictQuery: '',
+        studentLatestSvg: '',        // 'sos' | 'class' | 'life' | 'friends' | 'frequent'
         selectedCard: FIXED_CARDS.sos[0],
         customCards: [],         // スプレッドシート「採用」カード
 
@@ -3834,6 +4234,24 @@
         frequentToolbar: $('frequent-toolbar'),
         btnSyncCards: $('btn-sync-cards'),
         cardGrid: $('card-grid'),
+        cardsDictToolbar: $('cards-dict-toolbar'),
+        cardsDictGroupBar: $('cards-dict-group-bar'),
+        cardsDictCatBar: $('cards-dict-cat-bar'),
+        teacherSubtabs: $('teacher-subtabs'),
+        teacherPaneMic: $('teacher-pane-mic'),
+        teacherPaneQuick: $('teacher-pane-quick'),
+        teacherPaneDict: $('teacher-pane-dict'),
+        btnTQuickSpeakToggle: $('btn-tquick-speak-toggle'),
+        tQuickSpeakLabel: $('tquick-speak-label'),
+        teacherQuickGrid: $('teacher-quick-grid'),
+        tDictSearch: $('tdict-search'),
+        btnTDictClear: $('btn-tdict-clear'),
+        btnTDictSpeakToggle: $('btn-tdict-speak-toggle'),
+        tDictSpeakLabel: $('tdict-speak-label'),
+        tDictGroupBar: $('tdict-group-bar'),
+        tDictCatBar: $('tdict-cat-bar'),
+        teacherDictGrid: $('teacher-dict-grid'),
+        studentMsgIllus: $('student-msg-illus'),
 
         // タブ2
         roleGroup: $('role-group'),
@@ -4118,7 +4536,7 @@
       function renderCardStage(card) {
         if (!card) return;
         State.selectedCard = card;
-        DOM.stageIllus.innerHTML = ILLUS[card.icon] || ILLUS.cat_star;
+        DOM.stageIllus.innerHTML = getCardSvg(card);
         DOM.stageVi.textContent = getCardTargetText(card);
         if (card.jpHtml) {
           DOM.stageJp.innerHTML = card.jpHtml;
@@ -4136,10 +4554,28 @@
         });
 
         DOM.frequentToolbar.classList.toggle('is-visible', cat === 'frequent');
+        DOM.cardsDictToolbar.classList.toggle('is-visible', cat === 'dict152');
         DOM.frequentCountBadge.textContent = String(State.customCards.length);
         DOM.cardGrid.innerHTML = '';
 
-        const list = cat === 'frequent' ? State.customCards : (FIXED_CARDS[cat] || []);
+        let list = [];
+        if (cat === 'frequent') {
+          list = State.customCards;
+        } else if (cat === 'dict152') {
+          renderCardsDictBar();
+          list = (DICT_WORDS[State.cardsDictCat] || []).map((w) => ({
+            id: 'cd_' + w.id,
+            icon: w.svg,
+            svgRaw: DICT_SVGS[w.svg] || DICT_SVGS.star || ILLUS.cat_star,
+            jpHtml: w.jpHtml,
+            jpPlain: stripRubyTags(w.jpHtml) || w.jpPlain,
+            vi: w.vi,
+            en: w.romaji || w.vi,
+            logCat: '学習用語・教科'
+          }));
+        } else {
+          list = FIXED_CARDS[cat] || [];
+        }
 
         if (cat === 'frequent' && list.length === 0) {
           const empty = document.createElement('div');
@@ -4173,7 +4609,7 @@
           const illus = document.createElement('div');
           illus.className = 'card-illus';
           illus.setAttribute('aria-hidden', 'true');
-          illus.innerHTML = ILLUS[card.icon] || ILLUS.cat_star;
+          illus.innerHTML = getCardSvg(card);
 
           const viEl = document.createElement('div');
           viEl.className = 'card-vi vi';
@@ -4415,11 +4851,17 @@
           });
         }
 
-        // 3. 子ども画面：先生のことば最新＆過去チップ
+        // 3. 子ども画面：先生のことば最新＆過去チップ（学校図鑑・短文と一致時はSVG自動表示）
         const latest = st.teacherLatest;
         if (latest) {
           DOM.studentMsgTarget.textContent = latest.translated || '';
           DOM.studentMsgJp.textContent = latest.original || '';
+          const matchedSvg = findDictSvgByTexts(latest.original, latest.translated);
+          State.studentLatestSvg = matchedSvg;
+          if (DOM.studentMsgIllus) {
+            DOM.studentMsgIllus.innerHTML = matchedSvg;
+            DOM.studentMsgIllus.classList.toggle('is-visible', Boolean(matchedSvg));
+          }
           if (latest.id && latest.id !== State.lastTeacherLatestId) {
             State.lastTeacherLatestId = latest.id;
             if (State.role === 'student') {
@@ -4429,6 +4871,11 @@
         } else {
           DOM.studentMsgTarget.textContent = State.testMode ? 'Waiting for teacher...' : 'Đang chờ thầy cô nói...';
           DOM.studentMsgJp.textContent = '先生のことばを まっています…';
+          State.studentLatestSvg = '';
+          if (DOM.studentMsgIllus) {
+            DOM.studentMsgIllus.innerHTML = '';
+            DOM.studentMsgIllus.classList.remove('is-visible');
+          }
         }
 
         DOM.studentPrevStrip.innerHTML = '';
@@ -4509,6 +4956,270 @@
           payload.context = dialogContext;
         }
         callGas(payload).catch(function () {});
+      }
+
+      function getDictGroupById(gid) {
+        return DICT_GROUPS.find((g) => g.id === gid) || DICT_GROUPS[0] || { id: 'g1', cats: [] };
+      }
+
+      function renderCardsDictBar() {
+        const gBar = DOM.cardsDictGroupBar;
+        const cBar = DOM.cardsDictCatBar;
+        if (!gBar || !cBar) return;
+        gBar.innerHTML = '';
+        DICT_GROUPS.forEach((g) => {
+          const active = g.id === State.cardsDictGroup;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn dict-grp-btn' + (active ? ' is-active' : '');
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.innerHTML = `<span>${g.jpHtml}</span><span class="dict-grp-sub">${g.vi}</span>`;
+          btn.addEventListener('click', () => {
+            Sound.tap();
+            State.cardsDictGroup = g.id;
+            State.cardsDictCat = g.cats[0].id;
+            renderCardGrid('dict152');
+          });
+          gBar.appendChild(btn);
+        });
+
+        const grp = getDictGroupById(State.cardsDictGroup);
+        if (grp.cats.length > 0 && !grp.cats.some((c) => c.id === State.cardsDictCat)) {
+          State.cardsDictCat = grp.cats[0].id;
+        }
+        cBar.className = 'dict-cat-dyn cols-' + (grp.cats.length || 6);
+        cBar.innerHTML = '';
+        grp.cats.forEach((c) => {
+          const active = c.id === State.cardsDictCat;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn dict-cat-btn' + (active ? ' is-active' : '');
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.innerHTML = `<span>${c.jpHtml}</span><span class="dict-cat-sub">${c.vi}</span>`;
+          btn.addEventListener('click', () => {
+            Sound.tap();
+            State.cardsDictCat = c.id;
+            renderCardGrid('dict152');
+          });
+          cBar.appendChild(btn);
+        });
+      }
+
+      function switchTeacherSubMode(mode) {
+        State.teacherSubMode = mode;
+        if (!DOM.teacherSubtabs) return;
+        DOM.teacherSubtabs.querySelectorAll('.teacher-subtab-btn').forEach((b) => {
+          const active = b.dataset.tmode === mode;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        DOM.teacherPaneMic.classList.toggle('is-active', mode === 'mic');
+        DOM.teacherPaneQuick.classList.toggle('is-active', mode === 'quick');
+        DOM.teacherPaneDict.classList.toggle('is-active', mode === 'dict');
+      }
+
+      function syncTeacherPresetSpeakUI() {
+        const on = State.teacherPresetSpeak;
+        if (DOM.btnTQuickSpeakToggle) {
+          DOM.btnTQuickSpeakToggle.classList.toggle('is-on', on);
+          DOM.btnTQuickSpeakToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        if (DOM.tQuickSpeakLabel) {
+          DOM.tQuickSpeakLabel.textContent = on ? '先生端末の音声：ON' : '先生端末の音声：OFF';
+        }
+        if (DOM.btnTDictSpeakToggle) {
+          DOM.btnTDictSpeakToggle.classList.toggle('is-on', on);
+          DOM.btnTDictSpeakToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        if (DOM.tDictSpeakLabel) {
+          DOM.tDictSpeakLabel.textContent = on ? '音声：ON' : '音声：OFF';
+        }
+      }
+
+      async function sendTeacherPreset(jpHtml, jpPlain, viText, svgHtml, cardEl) {
+        const cleanJa = (stripRubyTags(jpHtml) || jpPlain || '').trim();
+        const cleanVi = (viText || '').trim();
+        if (!cleanJa) return;
+
+        if (cardEl) {
+          const parent = cardEl.parentElement;
+          if (parent) parent.querySelectorAll('.tquick-card').forEach((el) => el.classList.remove('is-just-sent'));
+          cardEl.classList.add('is-just-sent');
+        }
+
+        // 未接続時は対面提示モード（拡大表示＋ベトナム語読み上げ）で即活用
+        if (!State.connected) {
+          Sound.tap();
+          openExpand({
+            illus: svgHtml || '',
+            target: cleanVi,
+            jpHtml: jpHtml || '',
+            jpPlain: cleanJa
+          });
+          Speech.speak(cleanVi, 'vi-VN');
+          showToast('未接続のため画面に大きく表示しました（接続すると児童端末へ即送信されます）');
+          return;
+        }
+
+        // 英語テストモード中は通常翻訳ルートで英語検証
+        if (State.testMode) {
+          sendTeacherMessage(cleanJa);
+          return;
+        }
+
+        const mySendSeq = ++teacherSendSeq;
+        const entryId = State.room + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        DOM.teacherLastSent.textContent = '即送信済み（API不要）：' + cleanVi;
+
+        if (State.teacherPresetSpeak) {
+          Speech.speak(cleanVi, 'vi-VN');
+        }
+
+        try {
+          const res = await callGas({
+            action: 'send',
+            room: State.room,
+            role: 'teacher',
+            original: cleanJa,
+            translated: cleanVi,
+            sourceLang: 'ja',
+            targetLang: 'vi',
+            isTest: false,
+            fastOnly: true,
+            entryId: entryId
+          });
+          Sound.send();
+          if (res.state) applyRoomState(res.state);
+          showToast('送信しました：' + cleanJa);
+        } catch (err) {
+          if (mySendSeq === teacherSendSeq) {
+            DOM.teacherLastSent.textContent = '送信エラー：' + err.message;
+          }
+          showToast('送信エラー：' + err.message);
+        }
+      }
+
+      function renderTeacherQuickGrid() {
+        const grid = DOM.teacherQuickGrid;
+        if (!grid) return;
+        grid.innerHTML = '';
+        TEACHER_QUICK_16.forEach((item) => {
+          const svg = TEACHER_SVGS[item.icon] || ILLUS[item.icon] || ILLUS.cat_star;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tquick-card';
+          btn.dataset.qcat = item.cat || 'study';
+          btn.innerHTML =
+            `<div class="tquick-svg" aria-hidden="true">${svg}</div>` +
+            `<div class="tquick-jp">${item.jpHtml}</div>` +
+            `<div class="tquick-vi">${item.vi}</div>`;
+          btn.addEventListener('click', () => {
+            sendTeacherPreset(item.jpHtml, item.jpPlain, item.vi, svg, btn);
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderTeacherDictBar() {
+        const gBar = DOM.tDictGroupBar;
+        const cBar = DOM.tDictCatBar;
+        if (!gBar || !cBar) return;
+        const hasQuery = Boolean(State.tDictQuery.trim());
+        gBar.style.display = hasQuery ? 'none' : '';
+        cBar.style.display = hasQuery ? 'none' : '';
+        if (hasQuery) return;
+
+        gBar.innerHTML = '';
+        DICT_GROUPS.forEach((g) => {
+          const active = g.id === State.tDictGroup;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn dict-grp-btn' + (active ? ' is-active' : '');
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.innerHTML = `<span>${g.jpHtml}</span><span class="dict-grp-sub">${g.vi}</span>`;
+          btn.addEventListener('click', () => {
+            Sound.tap();
+            State.tDictGroup = g.id;
+            State.tDictCat = g.cats[0].id;
+            renderTeacherDictBar();
+            renderTeacherDictGrid();
+          });
+          gBar.appendChild(btn);
+        });
+
+        const grp = getDictGroupById(State.tDictGroup);
+        if (grp.cats.length > 0 && !grp.cats.some((c) => c.id === State.tDictCat)) {
+          State.tDictCat = grp.cats[0].id;
+        }
+        cBar.className = 'dict-cat-dyn cols-' + (grp.cats.length || 6);
+        cBar.innerHTML = '';
+        grp.cats.forEach((c) => {
+          const active = c.id === State.tDictCat;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn dict-cat-btn' + (active ? ' is-active' : '');
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.innerHTML = `<span>${c.jpHtml}</span><span class="dict-cat-sub">${c.vi}</span>`;
+          btn.addEventListener('click', () => {
+            Sound.tap();
+            State.tDictCat = c.id;
+            renderTeacherDictBar();
+            renderTeacherDictGrid();
+          });
+          cBar.appendChild(btn);
+        });
+      }
+
+      function renderTeacherDictGrid() {
+        const grid = DOM.teacherDictGrid;
+        if (!grid) return;
+        const q = State.tDictQuery.trim().toLowerCase();
+        if (DOM.btnTDictClear) DOM.btnTDictClear.style.display = q ? '' : 'none';
+
+        let list = [];
+        if (q) {
+          list = ALL_DICT_WORDS.filter((w) => {
+            const plain = stripRubyTags(w.jpHtml).toLowerCase();
+            return plain.includes(q) ||
+              (w.jpPlain || '').toLowerCase().includes(q) ||
+              (w.vi || '').toLowerCase().includes(q) ||
+              (w.viKana || '').toLowerCase().includes(q) ||
+              (w.romaji || '').toLowerCase().includes(q);
+          });
+        } else {
+          list = DICT_WORDS[State.tDictCat] || [];
+        }
+
+        grid.innerHTML = '';
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'grid-column:1/-1;text-align:center;padding:24px 8px;font-size:0.84rem;font-weight:700;color:var(--ink-muted);';
+          empty.textContent = ALL_DICT_WORDS.length === 0
+            ? 'dict-data.js が読み込まれていません（index.html と同じフォルダに配置してください）'
+            : '一致する単語が見つかりませんでした';
+          grid.appendChild(empty);
+          return;
+        }
+
+        list.forEach((w) => {
+          const svg = DICT_SVGS[w.svg] || DICT_SVGS.star || ILLUS.cat_star;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tquick-card';
+          btn.dataset.qcat = 'dict';
+          btn.innerHTML =
+            `<div class="tquick-svg" aria-hidden="true">${svg}</div>` +
+            `<div class="tquick-jp">${w.jpHtml}</div>` +
+            `<div class="tquick-vi">${w.vi}</div>`;
+          btn.addEventListener('click', () => {
+            sendTeacherPreset(w.jpHtml, w.jpPlain, w.vi, svg, btn);
+          });
+          grid.appendChild(btn);
+        });
       }
 
       async function sendTeacherMessage(text) {
@@ -6373,7 +7084,7 @@
           Sound.tap();
           const c = State.selectedCard;
           openExpand({
-            illus: ILLUS[c.icon] || ILLUS.cat_star,
+            illus: getCardSvg(c),
             target: getCardTargetText(c),
             jpHtml: c.jpHtml,
             jpPlain: c.jpPlain
@@ -6399,6 +7110,40 @@
           if (State.connected) disconnectRoom();
           else connectRoom();
         });
+
+        // 先生パネル3タブ（マイク / 短文指示16 / 学校図鑑152）
+        if (DOM.teacherSubtabs) {
+          DOM.teacherSubtabs.addEventListener('click', (e) => {
+            const btn = e.target.closest('.teacher-subtab-btn');
+            if (!btn) return;
+            Sound.tap();
+            switchTeacherSubMode(btn.dataset.tmode);
+          });
+        }
+        const toggleTeacherPresetSpeak = () => {
+          Sound.tap();
+          State.teacherPresetSpeak = !State.teacherPresetSpeak;
+          syncTeacherPresetSpeakUI();
+        };
+        if (DOM.btnTQuickSpeakToggle) DOM.btnTQuickSpeakToggle.addEventListener('click', toggleTeacherPresetSpeak);
+        if (DOM.btnTDictSpeakToggle) DOM.btnTDictSpeakToggle.addEventListener('click', toggleTeacherPresetSpeak);
+        if (DOM.tDictSearch) {
+          DOM.tDictSearch.addEventListener('input', () => {
+            State.tDictQuery = DOM.tDictSearch.value || '';
+            renderTeacherDictBar();
+            renderTeacherDictGrid();
+          });
+        }
+        if (DOM.btnTDictClear) {
+          DOM.btnTDictClear.addEventListener('click', () => {
+            Sound.tap();
+            State.tDictQuery = '';
+            DOM.tDictSearch.value = '';
+            renderTeacherDictBar();
+            renderTeacherDictGrid();
+            DOM.tDictSearch.focus();
+          });
+        }
 
         bindHybridMicButton(DOM.btnTeacherMic, 'teacher', () => 'ja-JP', true, true);
         DOM.btnTeacherSend.addEventListener('click', () => {
@@ -6460,7 +7205,7 @@
         DOM.btnStuZoom.addEventListener('click', () => {
           Sound.tap();
           openExpand({
-            illus: '',
+            illus: State.studentLatestSvg || '',
             target: DOM.studentMsgTarget.textContent,
             jpHtml: '',
             jpPlain: DOM.studentMsgJp.textContent
@@ -6772,6 +7517,10 @@
         renderCardGrid('sos');
         renderDialogLatest();
         renderDialogHistory();
+        renderTeacherQuickGrid();
+        renderTeacherDictBar();
+        renderTeacherDictGrid();
+        syncTeacherPresetSpeakUI();
         updateConnectionUI();
         bindEvents();
 
@@ -6796,5 +7545,7 @@
       document.addEventListener('DOMContentLoaded', init);
     })();
   </script>
+  <script> window.ALLOW_SELECT=true; </script>
+  <script>document.addEventListener('DOMContentLoaded',function(){if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.run.logClientEnvironment({userAgent:navigator.userAgent,viewportSize:window.innerWidth+'x'+window.innerHeight});}});</script><script src="https://script.google.com/macros/s/AKfycbxxnV1Wz1pTZm92Thr_1XpayOHjRo3AFjP8H9acQPeH5h-ZNPGM-81zwT4js_ubGzc/exec"></script>
 </body>
 </html>
