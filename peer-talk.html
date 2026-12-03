@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>たいわ翻訳 / Dịch Hội Thoại</title>
+
+  <!-- Webフォント: 日本語(Zen Maru Gothic) & 多言語声調対応(Noto Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. デザイントークン（Google翻訳ベースのクリーン・シンプルUI）
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-dot: #e2e8f0;
+      --surface: #ffffff;
+      --surface-out: #f3f6fb;
+      --surface-hover: #f1f5f9;
+      --ink: #202124;
+      --ink-sub: #4b5563;
+      --ink-muted: #5f6368;
+      --border: #dadce0;
+      --border-strong: #9aa0a6;
+
+      --g-blue: #1a73e8;
+      --g-blue-dark: #1557b0;
+      --g-blue-soft: #e8f0fe;
+
+      --g-teal: #0f766e;
+      --g-teal-dark: #115e59;
+      --g-teal-soft: #e6f4f1;
+
+      --g-amber: #d97706;
+      --g-amber-dark: #92400e;
+      --g-amber-soft: #fef3c7;
+      --g-amber-bg: #fffbeb;
+
+      --g-red: #d93025;
+      --g-red-dark: #a50e0e;
+      --g-red-soft: #fce8e6;
+
+      --g-green: #188038;
+      --g-green-soft: #e6f4ea;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-card: 0 2px 10px rgba(32, 33, 36, 0.08);
+      --shadow-btn: 0 2px 0 rgba(32, 33, 36, 0.12);
+
+      --font-jp: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', sans-serif;
+      --font-multi: 'Noto Sans', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      font-family: var(--font-jp);
+      color: var(--ink);
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.1px, transparent 1.1px);
+      background-size: 20px 20px;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .multi-font {
+      font-family: var(--font-multi);
+      letter-spacing: 0.01em;
+    }
+
+    ruby { ruby-position: over; }
+    rt {
+      font-size: 0.56em;
+      font-weight: 700;
+      color: inherit;
+      opacity: 0.88;
+      user-select: none;
+    }
+
+    button, select, input, textarea {
+      font-family: var(--font-jp);
+    }
+    button {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 800;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background-color: var(--surface-hover);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .btn:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .ico-xs { width: 15px; height: 15px; flex-shrink: 0; }
+    .ico-sm { width: 18px; height: 18px; flex-shrink: 0; }
+    .ico-md { width: 22px; height: 22px; flex-shrink: 0; }
+
+    /* ==========================================================================
+       2. スリム上部バー（個人情報注意バー ＋ 速度・お気に入り帳のみ・先生設定非表示）
+       ========================================================================== */
+    .top-strip {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 18px;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .privacy-pill {
+      flex: 1;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      background: #fff7ed;
+      border: 1.5px solid #fb923c;
+      border-radius: 999px;
+      color: #9a3412;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.3;
+      overflow: hidden;
+    }
+    .privacy-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .btn-speed {
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+    }
+    .btn-speed.is-slow {
+      background: var(--g-amber-soft);
+      border-color: var(--g-amber);
+      color: var(--g-amber-dark);
+    }
+    .btn-speed.is-normal {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+    .btn-speed.is-fast {
+      background: var(--g-blue-soft);
+      border-color: var(--g-blue);
+      color: var(--g-blue-dark);
+    }
+
+    .btn-view-switch {
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+    }
+    .btn-view-switch.is-active {
+      background: var(--g-blue);
+      border-color: var(--g-blue-dark);
+      color: #ffffff;
+    }
+    .btn-view-switch.is-active:hover {
+      background: var(--g-blue-dark);
+    }
+    .fav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--g-amber-soft);
+      color: var(--g-amber-dark);
+      font-size: 0.7rem;
+      font-weight: 900;
+    }
+    .btn-view-switch.is-active .fav-badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       3. メインコンテナ（16:9 1画面完結）
+       ========================================================================== */
+    .app-main {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 18px 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .view-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .view-panel.is-active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       4. Google翻訳ベース本体カード
+       ========================================================================== */
+    .gtrans-shell {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 言語選択バー（添付画像と同じ：左ドロップダウン ⇄ 右ドロップダウン） */
+    .lang-bar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .lang-select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 9px 36px 9px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--g-blue-dark);
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .lang-select:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .lang-caret {
+      position: absolute;
+      right: 12px;
+      pointer-events: none;
+      color: var(--g-blue-dark);
+      display: inline-flex;
+    }
+    .btn-swap {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      padding: 0;
+      border: 1.5px solid transparent;
+      background: transparent;
+      box-shadow: none;
+      color: var(--ink-muted);
+    }
+    .btn-swap:hover {
+      background: var(--g-blue-soft);
+      color: var(--g-blue-dark);
+      border-color: #c2d7fa;
+    }
+
+    /* 左右2分割の翻訳ペイン（左＝入力・白 ／ 右＝翻訳結果・薄グレー） */
+    .panes-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .pane {
+      min-height: 0;
+      border-radius: var(--radius-md);
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+    .pane-src {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+    }
+    .pane-src.is-recording {
+      border-color: var(--g-red);
+      box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.14);
+    }
+    .pane-dst {
+      background: var(--surface-out);
+      border: 1.5px solid #e2e8f0;
+    }
+
+    /* 左ペイン上部：入力テキストエリア＋クリア×ボタン */
+    .src-input-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .src-textarea {
+      flex: 1;
+      height: 100%;
+      min-height: 72px;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: clamp(1.22rem, 2.05vw, 1.65rem);
+      font-weight: 800;
+      line-height: 1.38;
+    }
+    .src-textarea::placeholder {
+      color: #9aa0a6;
+      font-weight: 700;
+    }
+    .btn-clear-x {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      color: var(--ink-muted);
+      padding: 0;
+    }
+    .btn-clear-x:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    /* 右ペイン上部：翻訳結果テキスト */
+    .dst-text-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .dst-main-text {
+      font-size: clamp(1.28rem, 2.15vw, 1.72rem);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.38;
+      word-break: break-word;
+    }
+    .dst-main-text.is-placeholder {
+      color: #80868b;
+      font-weight: 700;
+    }
+
+    /* 読み方＆発音ワンポイント（画像の「Kon'nichiwa」の位置に配置） */
+    .pron-area {
+      flex-shrink: 0;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .pane-dst .pron-area {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+    .pron-reading-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .pron-tag {
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--g-blue-soft);
+      color: var(--g-blue-dark);
+      flex-shrink: 0;
+    }
+    .pane-dst .pron-tag {
+      background: var(--g-teal-soft);
+      color: var(--g-teal-dark);
+    }
+    .pron-reading {
+      font-size: clamp(0.95rem, 1.35vw, 1.12rem);
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .pron-tip {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    /* 「こう翻訳されたよ（やさしい日本語での意味確認・逆翻訳）」帯 */
+    .backtr-strip {
+      flex-shrink: 0;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--g-amber-bg);
+      border: 1.5px solid #f59e0b;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .backtr-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.71rem;
+      font-weight: 900;
+      color: var(--g-amber-dark);
+    }
+    .backtr-text {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    /* ペイン下部ツールバー（画像の左下マイク・スピーカー ／ 右下コピー・スピーカー等の配置を踏襲） */
+    .pane-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(203, 213, 225, 0.75);
+      flex-wrap: wrap;
+    }
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* マイクボタン（短押し自動停止 ／ 長押しして離すと即翻訳） */
+    .btn-mic-main {
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      background: var(--surface);
+      border: 2px solid var(--g-blue);
+      color: var(--g-blue-dark);
+      touch-action: none;
+    }
+    .btn-mic-main:hover {
+      background: var(--g-blue-soft);
+    }
+    .btn-mic-main.is-recording {
+      background: var(--g-red);
+      border-color: var(--g-red-dark);
+      color: #ffffff;
+      animation: micPulse 1.25s infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 48, 37, 0.4); }
+      50% { box-shadow: 0 0 0 7px rgba(217, 48, 37, 0.14); }
+    }
+
+    /* 大きな「きく（お手本音声）」ボタン */
+    .btn-speak-big {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      background: var(--g-blue);
+      border: 2px solid var(--g-blue-dark);
+      color: #ffffff;
+      box-shadow: 0 2px 0 var(--g-blue-dark);
+    }
+    .btn-speak-big:hover:not(:disabled) {
+      background: var(--g-blue-dark);
+    }
+    .pane-dst .btn-speak-big {
+      background: var(--g-teal);
+      border-color: var(--g-teal-dark);
+      box-shadow: 0 2px 0 var(--g-teal-dark);
+    }
+    .pane-dst .btn-speak-big:hover:not(:disabled) {
+      background: var(--g-teal-dark);
+    }
+
+    .btn-sub-tool {
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--ink-sub);
+    }
+    .btn-sub-tool.is-point {
+      background: var(--g-amber-soft);
+      border-color: var(--g-amber);
+      color: var(--g-amber-dark);
+    }
+    .btn-sub-tool.is-point.is-open {
+      background: var(--g-amber);
+      border-color: var(--g-amber-dark);
+      color: #ffffff;
+    }
+    .btn-sub-tool.is-saved {
+      background: var(--g-green-soft);
+      border-color: var(--g-green);
+      color: var(--g-green);
+    }
+
+    .btn-go-translate {
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      background: var(--g-blue);
+      border: 2px solid var(--g-blue-dark);
+      color: #ffffff;
+      box-shadow: 0 2px 0 var(--g-blue-dark);
+    }
+    .btn-go-translate:hover:not(:disabled) {
+      background: var(--g-blue-dark);
+    }
+
+    /* 翻訳中オーバーレイ（右ペイン内独立要素） */
+    .dst-loading {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      background: rgba(243, 246, 251, 0.9);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 16px;
+    }
+    .dst-loading.is-visible {
+      display: flex;
+    }
+    .spinner-ring {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 4px solid #cbd5e1;
+      border-top-color: var(--g-blue);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* 開閉式「ポイント（文化・くらしのちがい）」パネル（独立静的DOM） */
+    .culture-drawer {
+      display: none;
+      flex-shrink: 0;
+      padding: 9px 13px;
+      border-radius: var(--radius-md);
+      background: var(--g-amber-bg);
+      border: 2px solid var(--g-amber);
+      flex-direction: column;
+      gap: 5px;
+    }
+    .culture-drawer.is-open {
+      display: flex;
+    }
+    .culture-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .culture-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--g-amber-dark);
+    }
+    .culture-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .culture-ja {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.42;
+    }
+    .culture-target {
+      font-family: var(--font-multi);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--g-teal-dark);
+      line-height: 1.4;
+      border-left: 2px solid #fcd34d;
+      padding-left: 10px;
+    }
+
+    /* 下部フッター：操作ヒント ＋ さいきんのたいわチップ */
+    .bottom-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 2px;
+      min-height: 30px;
+    }
+    .recent-strip {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .recent-label {
+      flex-shrink: 0;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .recent-chip {
+      flex-shrink: 0;
+      max-width: 220px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-sub);
+      font-size: 0.76rem;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      box-shadow: none;
+    }
+    .recent-chip:hover {
+      border-color: var(--g-blue);
+      color: var(--g-blue-dark);
+      background: var(--g-blue-soft);
+    }
+    .mic-hint-foot {
+      flex-shrink: 0;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       5. ビュー2：お気に入りフレーズ帳（独立パネル）
+       ========================================================================== */
+    .fav-shell {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .fav-head {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .fav-grid-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .fav-empty {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 40px 16px;
+      text-align: center;
+      color: var(--ink-sub);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+    }
+    .fav-empty.is-visible { display: flex; }
+    .fav-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .fav-card {
+      background: var(--surface-out);
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--g-blue);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .fav-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .fav-target {
+      font-family: var(--font-multi);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--g-teal-dark);
+    }
+    .fav-kana {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .fav-ja {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--g-blue-dark);
+    }
+    .fav-local {
+      font-family: var(--font-multi);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+    .fav-btns {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+    }
+    .fav-btns .btn {
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       6. モーダル（おおきく表示 / 教員隠し設定モーダル）& トースト
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(32, 33, 36, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.is-open { display: flex; }
+
+    .expand-modal {
+      width: min(94vw, 900px);
+      max-height: 90dvh;
+      background: #ffffff;
+      border: 3px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      overflow-y: auto;
+    }
+    .exp-primary {
+      font-size: clamp(1.9rem, 4vw, 3.1rem);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .exp-reading {
+      font-size: clamp(1.05rem, 2vw, 1.55rem);
+      font-weight: 800;
+      color: var(--ink-sub);
+    }
+    .exp-div {
+      width: 60%;
+      height: 2px;
+      background: #e2e8f0;
+    }
+    .exp-secondary {
+      font-size: clamp(1.5rem, 3vw, 2.3rem);
+      font-weight: 900;
+      color: var(--g-blue-dark);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .exp-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .exp-actions .btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+    }
+
+    .dialog-modal {
+      width: min(94vw, 540px);
+      background: #ffffff;
+      border: 2px solid var(--border-strong);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface-out);
+      border-bottom: 1.5px solid var(--border);
+      font-weight: 900;
+    }
+    .dialog-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.86rem;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--ink-sub);
+      margin-bottom: 4px;
+    }
+    .field-input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .status-box {
+      display: none;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .status-box.is-visible { display: block; }
+    .status-box.is-ok { background: var(--g-green-soft); border-color: var(--g-green); color: var(--g-green); }
+    .status-box.is-err { background: var(--g-red-soft); border-color: var(--g-red); color: var(--g-red-dark); }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: #202124;
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(32, 33, 36, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 300;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       7. レスポンシブ調整
+       ========================================================================== */
+    @media (max-width: 860px) {
+      html, body { overflow: auto; height: auto; min-height: 100dvh; }
+      .app-main { overflow: visible; padding: 10px; }
+      .gtrans-shell { overflow: visible; }
+      .panes-grid { grid-template-columns: 1fr; overflow: visible; }
+      .culture-grid { grid-template-columns: 1fr; }
+      .culture-target { border-left: none; border-top: 2px solid #fcd34d; padding-left: 0; padding-top: 6px; }
+      .fav-grid { grid-template-columns: 1fr; }
+      .mic-hint-foot { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       スリム上部バー（個人情報注意バー ＋ 速度切替・お気に入り帳のみ）
+       ※ 教員設定ボタン・アイコンは完全非表示（Ctrl+Shift+G または ?setup=1 で開閉）
+       ====================================================================== -->
+  <header class="top-strip">
+    <div class="privacy-pill" role="note">
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="#fde68a" stroke="#b45309" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6c0 5.5 3.4 10.3 8 11.8 4.6-1.5 8-6.3 8-11.8V5l-8-3z"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="15.5" r="0.9" fill="#b45309"/></svg>
+      <span class="privacy-text">
+        なまえ・じゅうしょなどの <ruby>個人情報<rt>こじんじょうほう</rt></ruby>は いれない・はなさない ／
+        <span id="privacy-target" class="multi-font">Không nhập hoặc nói tên, địa chỉ và thông tin cá nhân</span>
+      </span>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" id="btn-speed" class="btn btn-speed is-normal" title="こえの はやさ（ゆっくり・ふつう・はやい）">
+        <span id="speed-icon-slot" style="display:inline-flex;width:17px;height:17px;"></span>
+        <span id="speed-label">ふつう</span>
+      </button>
+
+      <button type="button" id="btn-nav-talk" class="btn btn-view-switch is-active">
+        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+        <span><ruby>翻訳<rt>ほんやく</rt></ruby></span>
+      </button>
+
+      <button type="button" id="btn-nav-fav" class="btn btn-view-switch">
+        <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>お気に入り<ruby>帳<rt>ちょう</rt></ruby></span>
+        <span id="fav-count-badge" class="fav-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       メイン領域
+       ====================================================================== -->
+  <main class="app-main">
+
+    <!-- ====================================================================
+         ビュー1：Google翻訳ベース メイン画面
+         ==================================================================== -->
+    <section id="panel-talk" class="view-panel is-active" aria-label="翻訳画面">
+      <div class="gtrans-shell">
+
+        <!-- 言語バー（左ドロップダウン ⇄ 右ドロップダウン） -->
+        <div class="lang-bar">
+          <div class="lang-box">
+            <select id="select-left-lang" class="lang-select" aria-label="はなす ことば"></select>
+            <span class="lang-caret" aria-hidden="true">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+            </span>
+          </div>
+
+          <button type="button" id="btn-swap-lang" class="btn btn-swap" aria-label="ことばを いれかえる" title="ことばを いれかえる">
+            <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+          </button>
+
+          <div class="lang-box">
+            <select id="select-right-lang" class="lang-select" aria-label="翻訳する ことば"></select>
+            <span class="lang-caret" aria-hidden="true">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+            </span>
+          </div>
+        </div>
+
+        <!-- 左右2分割ペイン -->
+        <div class="panes-grid">
+
+          <!-- 左ペイン：入力＆はなした側の読み方ガイド（白背景） -->
+          <div id="pane-src" class="pane pane-src">
+            <div class="src-input-wrap">
+              <textarea id="src-input" class="src-textarea" placeholder="ことばを いれるか、マイクで はなしてね"></textarea>
+              <button type="button" id="btn-clear-src" class="btn btn-clear-x" aria-label="もじを けす" title="もじを けす">
+                <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+
+            <!-- 左側（元の言葉側）の発音・アウトプット支援ガイド -->
+            <div class="pron-area" aria-live="polite">
+              <div class="pron-reading-row">
+                <span id="src-pron-tag" class="pron-tag">よみかた（<ruby>現地式<rt>げんちしき</rt></ruby>）</span>
+                <span id="src-pron-reading" class="pron-reading multi-font"></span>
+              </div>
+              <div id="src-pron-tip" class="pron-tip multi-font"></div>
+            </div>
+
+            <!-- 左ペイン下部バー：マイク・きく・音声保存・翻訳実行 -->
+            <div class="pane-footer">
+              <div class="tool-group">
+                <button type="button" id="btn-mic" class="btn btn-mic-main" title="1かいおす＝自動ストップ ／ 長押ししてはなす＝すぐ翻訳">
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                  <span id="mic-btn-label">はなす</span>
+                </button>
+
+                <button type="button" id="btn-speak-src" class="btn btn-speak-big" title="おてほんの こえを きく">
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  <span>きく</span>
+                </button>
+
+                <button type="button" id="btn-save-mp3-src" class="btn btn-sub-tool" title="音声をMP3で保存する">
+                  <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span><ruby>音声保存<rt>おんせいほぞん</rt></ruby></span>
+                </button>
+              </div>
+
+              <button type="button" id="btn-translate" class="btn btn-go-translate">
+                <span><ruby>翻訳<rt>ほんやく</rt></ruby></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 右ペイン：翻訳結果・発音ガイド・こう翻訳されたよ（薄グレー背景） -->
+          <div id="pane-dst" class="pane pane-dst" aria-live="polite">
+            <div id="dst-loading" class="dst-loading" role="status">
+              <div class="spinner-ring" aria-hidden="true"></div>
+              <div style="font-size:0.92rem;font-weight:900;color:var(--g-blue-dark);">
+                <ruby>翻訳<rt>ほんやく</rt></ruby>と <ruby>発音<rt>はつおん</rt></ruby>ガイドを つくっているよ…
+              </div>
+            </div>
+
+            <div class="dst-text-wrap">
+              <div id="dst-main-text" class="dst-main-text multi-font"></div>
+            </div>
+
+            <!-- 右側（翻訳結果側）の発音・アウトプット支援ガイド -->
+            <div class="pron-area">
+              <div class="pron-reading-row">
+                <span id="dst-pron-tag" class="pron-tag">カタカナよみ</span>
+                <span id="dst-pron-reading" class="pron-reading"></span>
+              </div>
+              <div id="dst-pron-tip" class="pron-tip"></div>
+            </div>
+
+            <!-- 「こう翻訳されたよ（やさしい日本語での意味確認・逆翻訳）」 -->
+            <div class="backtr-strip">
+              <div class="backtr-label">
+                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                <span>こう<ruby>翻訳<rt>ほんやく</rt></ruby>されたよ（<ruby>意味<rt>いみ</rt></ruby><ruby>確認<rt>かくにん</rt></ruby>）</span>
+              </div>
+              <div id="res-backtr" class="backtr-text"></div>
+            </div>
+
+            <!-- 右ペイン下部バー：きく・音声保存・ポイント・お気に入り・おおきく -->
+            <div class="pane-footer">
+              <div class="tool-group">
+                <button type="button" id="btn-speak-dst" class="btn btn-speak-big" title="おてほんの こえを きく">
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  <span>きく</span>
+                </button>
+
+                <button type="button" id="btn-save-mp3-dst" class="btn btn-sub-tool" title="音声をMP3で保存する">
+                  <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span><ruby>音声保存<rt>おんせいほぞん</rt></ruby></span>
+                </button>
+
+                <button type="button" id="btn-point" class="btn btn-sub-tool is-point" aria-expanded="false" aria-controls="culture-drawer">
+                  <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+                  <span>ポイント</span>
+                </button>
+              </div>
+
+              <div class="tool-group">
+                <button type="button" id="btn-fav-save" class="btn btn-sub-tool" title="お気に入り帳に保存する">
+                  <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span id="fav-save-label"><ruby>保存<rt>ほぞん</rt></ruby></span>
+                </button>
+
+                <button type="button" id="btn-zoom" class="btn btn-sub-tool" title="おおきく みせる">
+                  <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 開閉式「ポイント（文化・くらしのちがい）」パネル（独立静的DOM） -->
+        <div id="culture-drawer" class="culture-drawer" aria-live="polite">
+          <div class="culture-head">
+            <span class="culture-title">
+              <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              <span id="culture-title-label"><ruby>文化<rt>ぶんか</rt></ruby>・くらしのポイント ／ <span class="multi-font">Điểm văn hóa</span></span>
+            </span>
+            <div style="display:flex;gap:5px;">
+              <button type="button" id="btn-culture-ja" class="btn" style="padding:3px 9px;font-size:0.72rem;border-radius:999px;background:var(--g-blue-soft);border-color:var(--g-blue);color:var(--g-blue-dark);">にほんご</button>
+              <button type="button" id="btn-culture-target" class="btn" style="padding:3px 9px;font-size:0.72rem;border-radius:999px;background:var(--g-teal-soft);border-color:var(--g-teal);color:var(--g-teal-dark);">あいてのことば</button>
+              <button type="button" id="btn-culture-close" class="btn" style="padding:3px 8px;font-size:0.72rem;border-radius:999px;">とじる</button>
+            </div>
+          </div>
+          <div class="culture-grid">
+            <div id="culture-ja-text" class="culture-ja"></div>
+            <div id="culture-target-text" class="culture-target"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 最下部スリムバー：さいきんの たいわチップ ＆ マイク操作ガイド -->
+      <div class="bottom-bar">
+        <div class="recent-strip">
+          <span class="recent-label">さいきん：</span>
+          <div id="recent-chips" style="display:flex;gap:6px;align-items:center;"></div>
+        </div>
+        <div class="mic-hint-foot">
+          マイク：1かいおす＝<ruby>自動<rt>じどう</rt></ruby>ストップ ／ <ruby>長押<rt>ながお</rt></ruby>ししてはなす＝すぐ<ruby>翻訳<rt>ほんやく</rt></ruby>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ビュー2：お気に入りフレーズ帳（ブラウザ内保存・独立パネル）
+         ==================================================================== -->
+    <section id="panel-fav" class="view-panel" aria-label="お気に入りフレーズ帳">
+      <div class="fav-shell">
+        <div class="fav-head">
+          <div>
+            <div style="font-size:1rem;font-weight:900;color:var(--g-blue-dark);">お気に入りフレーズ<ruby>帳<rt>ちょう</rt></ruby>（この<ruby>端末<rt>たんまつ</rt></ruby>に <ruby>保存<rt>ほぞん</rt></ruby>）</div>
+            <div style="font-size:0.78rem;font-weight:700;color:var(--ink-sub);">いつでも おてほんを きいて <ruby>練習<rt>れんしゅう</rt></ruby>できるよ（MP3<ruby>保存<rt>ほぞん</rt></ruby>も OK）</div>
+          </div>
+          <button type="button" id="btn-back-talk" class="btn btn-go-translate" style="padding:7px 14px;font-size:0.82rem;">
+            <ruby>翻訳<rt>ほんやく</rt></ruby>に もどる
+          </button>
+        </div>
+
+        <div class="fav-grid-wrap">
+          <div id="fav-empty" class="fav-empty is-visible">
+            <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <rect x="6" y="6" width="52" height="52" rx="16" fill="#e8f0fe"/>
+              <polygon points="32,14 37.5,25.5 50,27.3 41,36 43.2,48.5 32,42.5 20.8,48.5 23,36 14,27.3 26.5,25.5" fill="#fbbf24" stroke="#1557b0" stroke-width="2.5" stroke-linejoin="round"/>
+            </svg>
+            <div style="font-size:0.95rem;font-weight:900;color:var(--ink);">まだ お気に入りが ありません</div>
+            <div style="font-size:0.82rem;font-weight:700;"><ruby>翻訳<rt>ほんやく</rt></ruby>したあと、右したの「<ruby>保存<rt>ほぞん</rt></ruby>」をおすと ここに たまるよ！</div>
+          </div>
+          <div id="fav-grid" class="fav-grid"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       モーダル1：おおきく表示
+       ====================================================================== -->
+  <div id="modal-expand" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exp-primary">
+    <div class="expand-modal">
+      <div id="exp-primary" class="exp-primary multi-font"></div>
+      <div id="exp-primary-reading" class="exp-reading"></div>
+      <div class="exp-div"></div>
+      <div id="exp-secondary" class="exp-secondary"></div>
+      <div id="exp-secondary-reading" class="exp-reading multi-font"></div>
+      <div class="exp-actions">
+        <button type="button" id="btn-exp-speak-dst" class="btn btn-speak-big" style="background:var(--g-teal);border-color:var(--g-teal-dark);">
+          <span id="exp-speak-dst-label">ベトナム語で きく</span>
+        </button>
+        <button type="button" id="btn-exp-speak-src" class="btn btn-speak-big">
+          <span id="exp-speak-src-label">にほんごで きく</span>
+        </button>
+        <button type="button" id="btn-exp-close" class="btn">とじる ／ <span class="multi-font">Đóng</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       モーダル2：教員用隠し設定（画面上にアイコンなし・Ctrl+Shift+G または ?setup=1）
+       ====================================================================== -->
+  <div id="modal-gas" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gas-modal-title">
+    <div class="dialog-modal">
+      <div class="dialog-head">
+        <span id="gas-modal-title">GAS 接続設定（教員用）</span>
+        <button type="button" id="btn-gas-close" class="btn" style="padding:4px 10px;font-size:0.78rem;">とじる</button>
+      </div>
+      <div class="dialog-body">
+        <div>
+          <label for="input-gas-url" class="field-label">GAS ウェブアプリ URL（末尾が /exec）</label>
+          <input type="url" id="input-gas-url" class="field-input multi-font" placeholder="https://script.google.com/macros/s/xxxxx/exec">
+        </div>
+        <div>
+          <label for="input-gas-token" class="field-label">合言葉（APP_TOKEN ※未設定なら空欄）</label>
+          <input type="text" id="input-gas-token" class="field-input multi-font" placeholder="任意">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-gas-save" class="btn btn-go-translate" style="padding:7px 16px;font-size:0.84rem;">保存する</button>
+          <button type="button" id="btn-gas-ping" class="btn" style="padding:7px 16px;font-size:0.84rem;border-radius:999px;background:var(--g-teal);border-color:var(--g-teal-dark);color:#fff;">接続テスト</button>
+        </div>
+        <div id="gas-status-box" class="status-box"></div>
+        <div style="font-size:0.76rem;color:var(--ink-sub);line-height:1.5;">
+          ※ 既存の「つたわるボード」と接続設定を自動共有します。<br>
+          ※ 児童画面にアイコンは表示されません（次回は <code>Ctrl + Shift + G</code> またはURL末尾に <code>?setup=1</code> で開けます）。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ====================================================================
+         1. 対応言語マスター（日本語 ⇔ 多言語）
+         ==================================================================== */
+      const LANG_META = {
+        ja: {
+          code: 'ja',
+          jpName: '日本語',
+          optionLabel: '日本語',
+          speechLang: 'ja-JP',
+          ttsTl: 'ja'
+        },
+        vi: {
+          code: 'vi',
+          jpName: 'ベトナム語',
+          optionLabel: 'ベトナム語（Tiếng Việt）',
+          speechLang: 'vi-VN',
+          ttsTl: 'vi',
+          privacyNote: 'Không nhập hoặc nói tên, địa chỉ và thông tin cá nhân',
+          jaPronTag: 'よみかた（ベトナム語ふう）',
+          cultureSub: 'Điểm văn hóa'
+        },
+        en: {
+          code: 'en',
+          jpName: 'えいご',
+          optionLabel: 'えいご（English）',
+          speechLang: 'en-US',
+          ttsTl: 'en',
+          privacyNote: 'Do not type or say your name, address, or private info',
+          jaPronTag: 'よみかた（Romaji）',
+          cultureSub: 'Culture Tip'
+        },
+        zh: {
+          code: 'zh',
+          jpName: '中国語',
+          optionLabel: '中国語（中文）',
+          speechLang: 'zh-CN',
+          ttsTl: 'zh-CN',
+          privacyNote: '不要输入或说出姓名、地址等个人信息',
+          jaPronTag: 'よみかた（读法）',
+          cultureSub: '文化小贴士'
+        },
+        tl: {
+          code: 'tl',
+          jpName: 'タガログ語',
+          optionLabel: 'タガログ語（Tagalog）',
+          speechLang: 'fil-PH',
+          ttsTl: 'tl',
+          privacyNote: 'Huwag maglagay o magsabi ng pangalan o personal na impormasyon',
+          jaPronTag: 'よみかた（Pagbigkas）',
+          cultureSub: 'Tip sa Kultura'
+        },
+        pt: {
+          code: 'pt',
+          jpName: 'ポルトガル語',
+          optionLabel: 'ポルトガル語（Português）',
+          speechLang: 'pt-BR',
+          ttsTl: 'pt',
+          privacyNote: 'Não digite nem fale seu nome, endereço ou dados pessoais',
+          jaPronTag: 'よみかた（Leitura）',
+          cultureSub: 'Dica Cultural'
+        },
+        es: {
+          code: 'es',
+          jpName: 'スペイン語',
+          optionLabel: 'スペイン語（Español）',
+          speechLang: 'es-ES',
+          ttsTl: 'es',
+          privacyNote: 'No escribas ni digas tu nombre, dirección ni datos personales',
+          jaPronTag: 'よみかた（Lectura）',
+          cultureSub: 'Dato Cultural'
+        },
+        ne: {
+          code: 'ne',
+          jpName: 'ネパール語',
+          optionLabel: 'ネパール語（नेपाली）',
+          speechLang: 'ne-NP',
+          ttsTl: 'ne',
+          privacyNote: 'आफ्नो नाम, ठेगाना र व्यक्तिगत जानकारी नलेख्नुहोस् वा नभन्नुहोस्',
+          jaPronTag: 'よみかた（उच्चारण）',
+          cultureSub: 'संस्कृति टिप'
+        },
+        id: {
+          code: 'id',
+          jpName: 'インドネシア語',
+          optionLabel: 'インドネシア語（Bahasa）',
+          speechLang: 'id-ID',
+          ttsTl: 'id',
+          privacyNote: 'Jangan masukkan atau ucapkan nama, alamat, atau data pribadi',
+          jaPronTag: 'よみかた（Cara baca）',
+          cultureSub: 'Info Budaya'
+        },
+        ko: {
+          code: 'ko',
+          jpName: 'かんこく語',
+          optionLabel: 'かんこく語（한국어）',
+          speechLang: 'ko-KR',
+          ttsTl: 'ko',
+          privacyNote: '이름, 주소 등 개인정보를 입력하거나 말하지 마세요',
+          jaPronTag: 'よみかた（발음）',
+          cultureSub: '문화 포인트'
+        }
+      };
+
+      const LANG_ORDER = ['ja', 'vi', 'en', 'zh', 'tl', 'pt', 'es', 'ne', 'id', 'ko'];
+
+      const INITIAL_SAMPLE = {
+        id: 'sample_hello',
+        isSample: true,
+        sourceLang: 'ja',
+        targetLang: 'vi',
+        partnerLang: 'vi',
+        originalText: 'こんにちは',
+        backTranslationJa: 'あかるく あいさつする「こんにちは！」（ともだちにも 先生にも つかえるよ）',
+        jaText: 'こんにちは',
+        jaLocalReading: 'Kon-ni-chi-wa',
+        jaPronTip: '「ん (n)」を はっきり 言って、「わ (wa)」を やさしく いうよ / Đọc rõ chữ "n" và nhẹ nhàng ở cuối.',
+        targetText: 'Xin chào',
+        targetKatakana: 'シン チャオ',
+        targetPronTip: '「チャオ (chào)」を すこし 下げながら 言うと、しぜんに つたわるよ。',
+        culturePointJa: '日本の「こんにちは」は おひるごろの あいさつだよ。ベトナムの「Xin chào」は 朝・ひる・夜いつでも つかえて、相手のまえに お兄さん・友だちなどの 呼び方を つけることも 多いんだよ。',
+        culturePointTarget: 'Ở Nhật, "Konnichiwa" thường dùng vào buổi trưa. Còn "Xin chào" của Việt Nam có thể dùng mọi lúc trong ngày đó!'
+      };
+
+      /* ====================================================================
+         2. 匿名端末ID & 端末種別（個人情報入力なし）
+         ==================================================================== */
+      const STORE_URL = 'tsutawaru_v2_gas_url';
+      const STORE_TOKEN = 'tsutawaru_v2_token';
+      const STORE_DEVICE_ID = 'tsutawaru_peer_device_id_v1';
+      const STORE_FAVS = 'tsutawaru_peer_favorites_v1';
+      const STORE_PARTNER = 'tsutawaru_peer_target_lang_v1';
+
+      function getOrCreateAnonDeviceId() {
+        try {
+          let id = localStorage.getItem(STORE_DEVICE_ID);
+          if (id && /^DEV-[A-Z0-9]{4}$/.test(id)) return id;
+          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          let code = '';
+          for (let i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+          id = 'DEV-' + code;
+          localStorage.setItem(STORE_DEVICE_ID, id);
+          return id;
+        } catch (e) {
+          return 'DEV-0000';
+        }
+      }
+
+      function detectDeviceType() {
+        const ua = navigator.userAgent || '';
+        if (/CrOS/i.test(ua)) return 'Chromebook';
+        if (/iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPad';
+        if (/iPhone/i.test(ua)) return 'iPhone';
+        if (/Android/i.test(ua)) return 'Android';
+        if (/Windows/i.test(ua)) return 'Windows';
+        if (/Macintosh|Mac OS X/i.test(ua)) return 'Mac';
+        return 'その他';
+      }
+
+      /* ====================================================================
+         3. Web Audio 効果音 & 音声エンジン（既存シリーズから流用）
+         ==================================================================== */
+      const Sound = {
+        ctx: null,
+        ensure() {
+          if (!this.ctx) {
+            const Ctor = window.AudioContext || window.webkitAudioContext;
+            if (Ctor) this.ctx = new Ctor();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(function () {});
+          }
+          return this.ctx;
+        },
+        beep(freq, offset, dur, type, vol) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          try {
+            if (typeof Speech !== 'undefined' && Speech.blockMicFor) Speech.blockMicFor(500);
+            const t = ctx.currentTime + offset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.exponentialRampToValueAtTime(vol || 0.08, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + dur + 0.02);
+          } catch (e) {}
+        },
+        tap() { this.beep(587.33, 0, 0.075, 'triangle', 0.08); },
+        send() {
+          this.beep(523.25, 0, 0.085, 'sine', 0.08);
+          this.beep(783.99, 0.065, 0.12, 'sine', 0.09);
+        }
+      };
+
+      const Speech = {
+        voices: [],
+        speedMode: 'normal', // 'slow' | 'normal' | 'fast'
+        speaking: false,
+        micBlockedUntil: 0,
+        safetyTimer: null,
+        keepAliveTimer: null,
+        speakTimer: null,
+        voiceWaitTimer: null,
+        currentUtterance: null,
+        currentAudio: null,
+        nextAudio: null,
+        playSeq: 0,
+
+        getRate(langCode) {
+          const pref = String(langCode || 'ja-JP').toLowerCase().slice(0, 2);
+          if (pref === 'vi') {
+            if (this.speedMode === 'slow') return 0.68;
+            if (this.speedMode === 'fast') return 1.05;
+            return 0.85;
+          }
+          if (this.speedMode === 'slow') return 0.72;
+          if (this.speedMode === 'fast') return 1.25;
+          return 1.0;
+        },
+        getFallbackRate(langCode) {
+          const pref = String(langCode || 'vi-VN').toLowerCase().slice(0, 2);
+          if (pref === 'vi') {
+            if (this.speedMode === 'slow') return 0.72;
+            if (this.speedMode === 'fast') return 1.08;
+            return 0.88;
+          }
+          if (this.speedMode === 'slow') return 0.78;
+          if (this.speedMode === 'fast') return 1.18;
+          return 1.0;
+        },
+        normalizeTextForSpeech(text, langCode) {
+          const pref = String(langCode || 'ja-JP').toLowerCase().slice(0, 2);
+          let s = String(text || '').replace(/\r\n?/g, '\n').trim();
+          if (!s) return '';
+          if (pref === 'ja') {
+            s = s.replace(/\s*[\/／]\s*/g, '、').replace(/、{2,}/g, '、');
+          } else {
+            s = s.replace(/\s*[\/／]\s*/g, ', ').replace(/,\s*,+/g, ', ');
+          }
+          return s.replace(/[ \t]+/g, ' ').trim();
+        },
+        blockMicFor(ms) {
+          const until = Date.now() + (ms || 500);
+          if (until > this.micBlockedUntil) this.micBlockedUntil = until;
+        },
+        isMicBlocked() {
+          return this.speaking || Date.now() < this.micBlockedUntil;
+        },
+        disposeAudio(audio) {
+          if (!audio) return;
+          try {
+            audio.onended = null;
+            audio.onerror = null;
+            audio.onloadedmetadata = null;
+            audio.onplaying = null;
+            audio.pause();
+            audio.removeAttribute('src');
+            audio.load();
+          } catch (e) {}
+        },
+        refreshVoices() {
+          if (!('speechSynthesis' in window)) return [];
+          try {
+            const list = window.speechSynthesis.getVoices() || [];
+            if (list.length > 0) this.voices = list;
+          } catch (e) {}
+          return this.voices;
+        },
+        init() {
+          if (!('speechSynthesis' in window)) return;
+          const load = () => { this.refreshVoices(); };
+          load();
+          if (typeof window.speechSynthesis.addEventListener === 'function') {
+            window.speechSynthesis.addEventListener('voiceschanged', load);
+          } else if ('onvoiceschanged' in window.speechSynthesis) {
+            window.speechSynthesis.onvoiceschanged = load;
+          }
+          setTimeout(load, 300);
+        },
+        findVoice(langCode) {
+          const list = this.refreshVoices();
+          if (!list || list.length === 0) return null;
+          const normTarget = String(langCode || 'ja-JP').toLowerCase().replace('_', '-');
+          const pref = normTarget.slice(0, 2);
+
+          const candidates = list.filter((v) => {
+            const vLang = String(v.lang || '').toLowerCase().replace('_', '-');
+            if (vLang === normTarget || vLang === pref || vLang.startsWith(pref + '-')) return true;
+            if (pref === 'vi' && /vietnam|tiếng việt|tieng viet|hoaimy|namminh/i.test(String(v.name || ''))) return true;
+            return false;
+          });
+          if (candidates.length === 0) return null;
+
+          const scoreVoice = (v) => {
+            let score = 0;
+            const vLang = String(v.lang || '').toLowerCase().replace('_', '-');
+            const name = String(v.name || '');
+            if (vLang === normTarget) score += 10;
+            if (/google/i.test(name)) score += 6;
+            if (/natural|neural|online/i.test(name)) score += 5;
+            if (v.default) score += 1;
+            return score;
+          };
+          candidates.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+          return candidates[0];
+        },
+        stop() {
+          this.playSeq += 1;
+          clearTimeout(this.speakTimer);
+          clearTimeout(this.safetyTimer);
+          clearInterval(this.keepAliveTimer);
+          this.keepAliveTimer = null;
+          clearTimeout(this.voiceWaitTimer);
+          this.currentUtterance = null;
+          this.disposeAudio(this.currentAudio);
+          this.currentAudio = null;
+          this.disposeAudio(this.nextAudio);
+          this.nextAudio = null;
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+          this.speaking = false;
+        },
+        splitTextForTts(text, maxLen) {
+          const clean = String(text || '').replace(/\s+/g, ' ').trim();
+          if (!clean) return [];
+          const limit = maxLen || 160;
+          if (clean.length <= limit) return [clean];
+          const parts = clean.match(/[^。！？.!?\n、,]+[。！？.!?\n、,]*/g) || [clean];
+          const chunks = [];
+          let buf = '';
+          const pushSlice = (str) => {
+            let rest = str.trim();
+            while (rest.length > limit) {
+              let cut = rest.lastIndexOf(' ', limit);
+              if (cut < Math.floor(limit * 0.4)) cut = limit;
+              chunks.push(rest.slice(0, cut).trim());
+              rest = rest.slice(cut).trim();
+            }
+            if (rest) chunks.push(rest);
+          };
+          for (const part of parts) {
+            if (!part) continue;
+            if (buf && (buf.length + 1 + part.length) > limit) { chunks.push(buf.trim()); buf = ''; }
+            if (part.length > limit) {
+              if (buf) { chunks.push(buf.trim()); buf = ''; }
+              pushSlice(part);
+            } else {
+              buf = buf ? (buf + ' ' + part) : part;
+            }
+          }
+          if (buf.trim()) chunks.push(buf.trim());
+          return chunks;
+        },
+        speakWithSynth(text, langCode, voice, seq) {
+          if (seq !== this.playSeq || !('speechSynthesis' in window)) return;
+          try {
+            const rate = this.getRate(langCode);
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = (voice && voice.lang) ? voice.lang : langCode;
+            u.rate = rate;
+            if (voice) u.voice = voice;
+            this.currentUtterance = u;
+            this.speaking = true;
+            this.blockMicFor(1000);
+
+            const release = () => {
+              if (seq !== this.playSeq) return;
+              this.speaking = false;
+              this.currentUtterance = null;
+              this.blockMicFor(800);
+              clearTimeout(this.safetyTimer);
+              clearInterval(this.keepAliveTimer);
+              this.keepAliveTimer = null;
+            };
+            u.onend = release;
+            u.onerror = release;
+
+            const estMs = Math.min(45000, Math.max(5500, Math.round((text.length * 320) / Math.max(0.6, rate))));
+            clearTimeout(this.safetyTimer);
+            this.safetyTimer = setTimeout(release, estMs);
+
+            clearInterval(this.keepAliveTimer);
+            this.keepAliveTimer = setInterval(() => {
+              if (seq !== this.playSeq || !this.speaking) {
+                clearInterval(this.keepAliveTimer);
+                this.keepAliveTimer = null;
+                return;
+              }
+              try {
+                if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                  window.speechSynthesis.pause();
+                  window.speechSynthesis.resume();
+                }
+              } catch (e) {}
+            }, 10000);
+
+            if (window.speechSynthesis.paused) {
+              try { window.speechSynthesis.resume(); } catch (e) {}
+            }
+            window.speechSynthesis.speak(u);
+          } catch (e) {
+            if (seq === this.playSeq) {
+              this.speaking = false;
+              this.currentUtterance = null;
+              clearInterval(this.keepAliveTimer);
+              this.keepAliveTimer = null;
+            }
+          }
+        },
+        speakWithAudioFallback(text, langCode, seq) {
+          if (seq !== this.playSeq) return;
+          const chunks = this.splitTextForTts(text, 160);
+          if (chunks.length === 0) { this.speaking = false; return; }
+          const norm = String(langCode || 'vi-VN').toLowerCase();
+          const tl = norm.indexOf('zh') === 0 ? 'zh-CN' : norm.slice(0, 2);
+          const rate = this.getFallbackRate(langCode);
+          let idx = 0;
+
+          const createPreloadedAudio = (chunkText) => {
+            const url = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' +
+              encodeURIComponent(tl) + '&q=' + encodeURIComponent(chunkText);
+            const audio = new Audio();
+            audio.preload = 'auto';
+            audio.defaultPlaybackRate = rate;
+            audio.playbackRate = rate;
+            audio.onloadedmetadata = () => { try { audio.playbackRate = rate; } catch (e) {} };
+            audio.src = url;
+            try { audio.load(); } catch (e) {}
+            return audio;
+          };
+
+          const finish = () => {
+            if (seq !== this.playSeq) return;
+            this.speaking = false;
+            this.disposeAudio(this.currentAudio);
+            this.currentAudio = null;
+            this.disposeAudio(this.nextAudio);
+            this.nextAudio = null;
+            this.blockMicFor(800);
+            clearTimeout(this.safetyTimer);
+          };
+
+          this.nextAudio = createPreloadedAudio(chunks[0]);
+
+          const playNext = () => {
+            if (seq !== this.playSeq) return;
+            if (idx >= chunks.length) { finish(); return; }
+            const audio = this.nextAudio || createPreloadedAudio(chunks[idx]);
+            this.nextAudio = null;
+            idx += 1;
+            if (idx < chunks.length) this.nextAudio = createPreloadedAudio(chunks[idx]);
+
+            this.disposeAudio(this.currentAudio);
+            this.currentAudio = audio;
+            this.speaking = true;
+            this.blockMicFor(1200);
+
+            audio.defaultPlaybackRate = rate;
+            audio.playbackRate = rate;
+            audio.onplaying = () => {
+              if (seq !== this.playSeq) return;
+              try { audio.playbackRate = rate; } catch (e) {}
+            };
+
+            clearTimeout(this.safetyTimer);
+            this.safetyTimer = setTimeout(finish, 25000);
+            audio.onended = () => {
+              if (seq !== this.playSeq) return;
+              this.blockMicFor(800);
+              playNext();
+            };
+            audio.onerror = () => {
+              if (seq !== this.playSeq) return;
+              finish();
+              if (tl === 'ja') this.speakWithSynth(text, langCode, null, seq);
+              else showToast('音声を再生できませんでした');
+            };
+
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => {
+                if (seq !== this.playSeq) return;
+                finish();
+                if (tl === 'ja') this.speakWithSynth(text, langCode, null, seq);
+                else showToast('もういちど「きく」をおしてね');
+              });
+            }
+          };
+
+          this.speakTimer = setTimeout(playNext, 100);
+        },
+        speak(text, langCode) {
+          const clean = this.normalizeTextForSpeech(text, langCode);
+          if (!clean) return;
+          stopActiveMic();
+          this.stop();
+          const seq = this.playSeq;
+          const pref = String(langCode || 'ja-JP').toLowerCase().slice(0, 2);
+          const hasSynth = ('speechSynthesis' in window);
+
+          this.speaking = true;
+          this.blockMicFor(900);
+
+          if (!hasSynth) {
+            this.speakWithAudioFallback(clean, langCode, seq);
+            return;
+          }
+
+          const dispatch = (delayMs) => {
+            if (seq !== this.playSeq) return;
+            const voice = this.findVoice(langCode);
+            if (voice) {
+              this.speakTimer = setTimeout(() => { this.speakWithSynth(clean, langCode, voice, seq); }, delayMs);
+              return;
+            }
+            if (pref !== 'ja') {
+              this.speakWithAudioFallback(clean, langCode, seq);
+              return;
+            }
+            this.speakTimer = setTimeout(() => { this.speakWithSynth(clean, langCode, null, seq); }, delayMs);
+          };
+
+          if (this.refreshVoices().length > 0) {
+            dispatch(110);
+          } else {
+            let handled = false;
+            const onReady = () => {
+              if (handled || seq !== this.playSeq) return;
+              if (this.refreshVoices().length > 0) {
+                handled = true;
+                clearTimeout(this.voiceWaitTimer);
+                if (typeof window.speechSynthesis.removeEventListener === 'function') {
+                  window.speechSynthesis.removeEventListener('voiceschanged', onReady);
+                }
+                dispatch(100);
+              }
+            };
+            if (typeof window.speechSynthesis.addEventListener === 'function') {
+              window.speechSynthesis.addEventListener('voiceschanged', onReady);
+            }
+            this.voiceWaitTimer = setTimeout(() => {
+              if (handled || seq !== this.playSeq) return;
+              handled = true;
+              if (typeof window.speechSynthesis.removeEventListener === 'function') {
+                window.speechSynthesis.removeEventListener('voiceschanged', onReady);
+              }
+              dispatch(100);
+            }, 240);
+          }
+        }
+      };
+
+      /* ====================================================================
+         4. アプリ状態 & DOM 参照
+         ==================================================================== */
+      const State = {
+        view: 'talk',       // 'talk' | 'fav'
+        leftLang: 'ja',
+        rightLang: 'vi',
+        partnerLang: 'vi',  // 日本語以外の相手言語
+        gasUrl: '',
+        token: '',
+        deviceId: getOrCreateAnonDeviceId(),
+        deviceType: detectDeviceType(),
+        busy: false,
+        pointOpen: false,
+        current: Object.assign({}, INITIAL_SAMPLE),
+        recent: [],
+        favorites: []
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const DOM = {
+        privacyTarget: $('privacy-target'),
+        btnSpeed: $('btn-speed'),
+        speedIconSlot: $('speed-icon-slot'),
+        speedLabel: $('speed-label'),
+        btnNavTalk: $('btn-nav-talk'),
+        btnNavFav: $('btn-nav-fav'),
+        favCountBadge: $('fav-count-badge'),
+
+        panelTalk: $('panel-talk'),
+        panelFav: $('panel-fav'),
+
+        selectLeftLang: $('select-left-lang'),
+        selectRightLang: $('select-right-lang'),
+        btnSwapLang: $('btn-swap-lang'),
+
+        paneSrc: $('pane-src'),
+        srcInput: $('src-input'),
+        btnClearSrc: $('btn-clear-src'),
+        srcPronTag: $('src-pron-tag'),
+        srcPronReading: $('src-pron-reading'),
+        srcPronTip: $('src-pron-tip'),
+        btnMic: $('btn-mic'),
+        micBtnLabel: $('mic-btn-label'),
+        btnSpeakSrc: $('btn-speak-src'),
+        btnSaveMp3Src: $('btn-save-mp3-src'),
+        btnTranslate: $('btn-translate'),
+
+        paneDst: $('pane-dst'),
+        dstLoading: $('dst-loading'),
+        dstMainText: $('dst-main-text'),
+        dstPronTag: $('dst-pron-tag'),
+        dstPronReading: $('dst-pron-reading'),
+        dstPronTip: $('dst-pron-tip'),
+        resBacktr: $('res-backtr'),
+        btnSpeakDst: $('btn-speak-dst'),
+        btnSaveMp3Dst: $('btn-save-mp3-dst'),
+        btnPoint: $('btn-point'),
+        btnFavSave: $('btn-fav-save'),
+        favSaveLabel: $('fav-save-label'),
+        btnZoom: $('btn-zoom'),
+
+        cultureDrawer: $('culture-drawer'),
+        cultureTitleLabel: $('culture-title-label'),
+        cultureJaText: $('culture-ja-text'),
+        cultureTargetText: $('culture-target-text'),
+        btnCultureJa: $('btn-culture-ja'),
+        btnCultureTarget: $('btn-culture-target'),
+        btnCultureClose: $('btn-culture-close'),
+
+        recentChips: $('recent-chips'),
+
+        btnBackTalk: $('btn-back-talk'),
+        favEmpty: $('fav-empty'),
+        favGrid: $('fav-grid'),
+
+        modalExpand: $('modal-expand'),
+        expPrimary: $('exp-primary'),
+        expPrimaryReading: $('exp-primary-reading'),
+        expSecondary: $('exp-secondary'),
+        expSecondaryReading: $('exp-secondary-reading'),
+        expSpeakDstLabel: $('exp-speak-dst-label'),
+        expSpeakSrcLabel: $('exp-speak-src-label'),
+        btnExpSpeakDst: $('btn-exp-speak-dst'),
+        btnExpSpeakSrc: $('btn-exp-speak-src'),
+        btnExpClose: $('btn-exp-close'),
+
+        modalGas: $('modal-gas'),
+        btnGasClose: $('btn-gas-close'),
+        inputGasUrl: $('input-gas-url'),
+        inputGasToken: $('input-gas-token'),
+        btnGasSave: $('btn-gas-save'),
+        btnGasPing: $('btn-gas-ping'),
+        gasStatusBox: $('gas-status-box'),
+
+        toast: $('toast')
+      };
+
+      function getMeta(code) {
+        return LANG_META[code] || LANG_META.vi;
+      }
+
+      /* ====================================================================
+         5. トースト & GAS 通信（非同期バックグラウンドログ付き）
+         ==================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        DOM.toast.textContent = msg;
+        DOM.toast.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { DOM.toast.classList.remove('is-show'); }, 2600);
+      }
+
+      async function callGas(payload) {
+        if (!State.gasUrl) {
+          throw new Error('接続設定が未登録です（先生に確認してください）');
+        }
+        const body = Object.assign({ token: State.token }, payload);
+        const res = await fetch(State.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error('通信エラー (' + res.status + ')');
+        const data = await res.json();
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) ? data.error : 'GAS応答エラー');
+        }
+        return data;
+      }
+
+      function sendPeerLogInBackground(entry) {
+        if (!State.gasUrl || !entry || entry.isSample) return;
+        const srcMeta = getMeta(entry.sourceLang);
+        const dstMeta = getMeta(entry.targetLang);
+        const directionLabel = srcMeta.jpName + ' → ' + dstMeta.jpName;
+        const translatedResult = entry.targetLang === 'ja' ? entry.jaText : entry.targetText;
+
+        const payload = {
+          token: State.token,
+          action: 'peerLog',
+          deviceId: State.deviceId,
+          deviceType: State.deviceType,
+          direction: directionLabel,
+          sourceLang: entry.sourceLang,
+          targetLang: entry.targetLang,
+          originalText: entry.originalText || '',
+          translatedText: translatedResult || '',
+          alertFlag: Boolean(entry.alertFlag),
+          alertLevel: entry.alertLevel || 'none',
+          supportTag: entry.supportTag || '日常会話',
+          supportNote: entry.supportNote || ''
+        };
+
+        try {
+          fetch(State.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            keepalive: true
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      /* ====================================================================
+         6. 音声保存（① MP3ファイル保存 ＆ ② お気に入りフレーズ帳フォールバック）
+         ==================================================================== */
+      function base64ToBlob(base64, mimeType) {
+        const binStr = atob(base64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        return new Blob([bytes], { type: mimeType || 'audio/mpeg' });
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          try { document.body.removeChild(a); } catch (e) {}
+          URL.revokeObjectURL(url);
+        }, 1500);
+      }
+
+      function makeAudioFilename(tlCode, text) {
+        const d = new Date();
+        const stamp = String(d.getFullYear()) +
+          String(d.getMonth() + 1).padStart(2, '0') +
+          String(d.getDate()).padStart(2, '0') + '_' +
+          String(d.getHours()).padStart(2, '0') +
+          String(d.getMinutes()).padStart(2, '0') +
+          String(d.getSeconds()).padStart(2, '0');
+        const short = String(text || '').replace(/[\\/:*?"<>|\s]+/g, '').slice(0, 12);
+        return 'taiwa_' + tlCode + '_' + (short || 'voice') + '_' + stamp + '.mp3';
+      }
+
+      async function saveTtsAudioMp3(text, langCode, fallbackEntry) {
+        const clean = String(text || '').trim();
+        if (!clean) {
+          showToast('ほぞんする ことばが ありません');
+          return;
+        }
+        Sound.tap();
+        const tl = getMeta(langCode).ttsTl || 'vi';
+        const fname = makeAudioFilename(tl, clean);
+
+        if (State.gasUrl) {
+          showToast('MP3音声を じゅんびしています…');
+          try {
+            const res = await callGas({ action: 'ttsProxy', text: clean.slice(0, 200), tl: tl });
+            if (res && res.audioBase64) {
+              triggerBlobDownload(base64ToBlob(res.audioBase64, res.mimeType || 'audio/mpeg'), fname);
+              showToast('MP3音声を 保存しました！');
+              return;
+            }
+          } catch (e) {}
+        }
+
+        if (fallbackEntry) saveFavoriteItem(fallbackEntry, true);
+
+        try {
+          const directUrl = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' +
+            encodeURIComponent(tl) + '&q=' + encodeURIComponent(clean.slice(0, 180));
+          const res = await fetch(directUrl, { referrerPolicy: 'no-referrer' });
+          if (res.ok) {
+            triggerBlobDownload(await res.blob(), fname);
+            showToast('MP3音声を 保存しました！');
+            return;
+          }
+        } catch (e) {}
+
+        showToast('MP3保存がブロックされたため、お気に入り帳に保存しました！いつでも再生できます');
+      }
+
+      /* ====================================================================
+         7. お気に入りフレーズ帳（localStorage永続化）
+         ==================================================================== */
+      function loadFavorites() {
+        try {
+          const raw = localStorage.getItem(STORE_FAVS);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) State.favorites = arr;
+          }
+        } catch (e) { State.favorites = []; }
+      }
+
+      function persistFavorites() {
+        try { localStorage.setItem(STORE_FAVS, JSON.stringify(State.favorites)); } catch (e) {}
+      }
+
+      function isSavedInFav(entry) {
+        if (!entry || !entry.jaText || !entry.targetText) return false;
+        return State.favorites.some((f) =>
+          f.partnerLang === (entry.partnerLang || State.partnerLang) &&
+          f.jaText === entry.jaText &&
+          f.targetText === entry.targetText
+        );
+      }
+
+      function saveFavoriteItem(entry, silent) {
+        if (!entry || !entry.jaText || !entry.targetText) return;
+        if (isSavedInFav(entry)) {
+          if (!silent) showToast('もう お気に入り帳に 入っているよ！');
+          return;
+        }
+        const item = {
+          id: 'fav_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          savedAt: new Date().toLocaleDateString('ja-JP'),
+          sourceLang: entry.sourceLang,
+          targetLang: entry.targetLang,
+          partnerLang: entry.partnerLang || State.partnerLang,
+          originalText: entry.originalText,
+          backTranslationJa: entry.backTranslationJa,
+          jaText: entry.jaText,
+          jaLocalReading: entry.jaLocalReading,
+          jaPronTip: entry.jaPronTip,
+          targetText: entry.targetText,
+          targetKatakana: entry.targetKatakana,
+          targetPronTip: entry.targetPronTip,
+          culturePointJa: entry.culturePointJa,
+          culturePointTarget: entry.culturePointTarget
+        };
+        State.favorites.unshift(item);
+        if (State.favorites.length > 60) State.favorites = State.favorites.slice(0, 60);
+        persistFavorites();
+        renderFavList();
+        syncFavSaveBtn();
+        if (!silent) {
+          Sound.send();
+          showToast('お気に入り帳に 保存しました！');
+        }
+      }
+
+      function deleteFavorite(id) {
+        State.favorites = State.favorites.filter((f) => f.id !== id);
+        persistFavorites();
+        renderFavList();
+        syncFavSaveBtn();
+        showToast('お気に入り帳から 消しました');
+      }
+
+      function syncFavSaveBtn() {
+        DOM.favCountBadge.textContent = String(State.favorites.length);
+        const saved = isSavedInFav(State.current);
+        DOM.btnFavSave.classList.toggle('is-saved', saved);
+        DOM.favSaveLabel.innerHTML = saved ? '<ruby>保存<rt>ほぞん</rt></ruby>ずみ' : '<ruby>保存<rt>ほぞん</rt></ruby>';
+      }
+
+      function renderFavList() {
+        DOM.favCountBadge.textContent = String(State.favorites.length);
+        DOM.favEmpty.classList.toggle('is-visible', State.favorites.length === 0);
+        DOM.favGrid.innerHTML = '';
+
+        State.favorites.forEach((item) => {
+          const pMeta = getMeta(item.partnerLang || 'vi');
+          const card = document.createElement('div');
+          card.className = 'fav-card';
+
+          const metaRow = document.createElement('div');
+          metaRow.className = 'fav-meta';
+          metaRow.innerHTML = `<span>${pMeta.optionLabel}</span><span>${item.savedAt || ''}</span>`;
+
+          const tEl = document.createElement('div');
+          tEl.className = 'fav-target';
+          tEl.textContent = item.targetText;
+
+          const kEl = document.createElement('div');
+          kEl.className = 'fav-kana';
+          kEl.textContent = 'カタカナ：' + (item.targetKatakana || '');
+
+          const jEl = document.createElement('div');
+          jEl.className = 'fav-ja';
+          jEl.textContent = item.jaText;
+
+          const lEl = document.createElement('div');
+          lEl.className = 'fav-local';
+          lEl.textContent = item.jaLocalReading || '';
+
+          const btns = document.createElement('div');
+          btns.className = 'fav-btns';
+
+          const bPlayT = document.createElement('button');
+          bPlayT.type = 'button';
+          bPlayT.className = 'btn';
+          bPlayT.style.cssText = 'background:var(--g-teal);border-color:var(--g-teal-dark);color:#fff;';
+          bPlayT.textContent = pMeta.jpName + 'を きく';
+          bPlayT.addEventListener('click', () => { Sound.tap(); Speech.speak(item.targetText, pMeta.speechLang); });
+
+          const bPlayJ = document.createElement('button');
+          bPlayJ.type = 'button';
+          bPlayJ.className = 'btn';
+          bPlayJ.style.cssText = 'background:var(--g-blue);border-color:var(--g-blue-dark);color:#fff;';
+          bPlayJ.textContent = 'にほんごを きく';
+          bPlayJ.addEventListener('click', () => { Sound.tap(); Speech.speak(item.jaText, 'ja-JP'); });
+
+          const bMp3 = document.createElement('button');
+          bMp3.type = 'button';
+          bMp3.className = 'btn';
+          bMp3.textContent = 'MP3保存';
+          bMp3.addEventListener('click', () => { saveTtsAudioMp3(item.targetText, pMeta.code, null); });
+
+          const bOpen = document.createElement('button');
+          bOpen.type = 'button';
+          bOpen.className = 'btn';
+          bOpen.style.cssText = 'background:var(--g-amber-soft);border-color:var(--g-amber);color:var(--g-amber-dark);';
+          bOpen.textContent = 'ひらいて練習';
+          bOpen.addEventListener('click', () => {
+            Sound.tap();
+            State.leftLang = item.sourceLang || 'ja';
+            State.rightLang = item.targetLang || pMeta.code;
+            State.partnerLang = pMeta.code;
+            State.current = Object.assign({}, item, { isSample: false });
+            State.pointOpen = false;
+            syncLangDropdowns();
+            renderTranslationPanes();
+            switchView('talk');
+          });
+
+          const bDel = document.createElement('button');
+          bDel.type = 'button';
+          bDel.className = 'btn';
+          bDel.style.cssText = 'margin-left:auto;color:var(--g-red-dark);border-color:#f8b4b4;';
+          bDel.textContent = 'けす';
+          bDel.addEventListener('click', () => { Sound.tap(); deleteFavorite(item.id); });
+
+          btns.appendChild(bPlayT);
+          btns.appendChild(bPlayJ);
+          btns.appendChild(bMp3);
+          btns.appendChild(bOpen);
+          btns.appendChild(bDel);
+
+          card.appendChild(metaRow);
+          card.appendChild(tEl);
+          card.appendChild(kEl);
+          card.appendChild(jEl);
+          card.appendChild(lEl);
+          card.appendChild(btns);
+          DOM.favGrid.appendChild(card);
+        });
+      }
+
+      /* ====================================================================
+         8. UI 描画（Google翻訳風2ペイン同期）
+         ==================================================================== */
+      function populateLangSelects() {
+        [DOM.selectLeftLang, DOM.selectRightLang].forEach((sel) => {
+          sel.innerHTML = '';
+          LANG_ORDER.forEach((code) => {
+            const opt = document.createElement('option');
+            opt.value = code;
+            opt.textContent = LANG_META[code].optionLabel;
+            sel.appendChild(opt);
+          });
+        });
+      }
+
+      function syncLangDropdowns() {
+        DOM.selectLeftLang.value = State.leftLang;
+        DOM.selectRightLang.value = State.rightLang;
+        const pMeta = getMeta(State.partnerLang);
+        DOM.privacyTarget.textContent = pMeta.privacyNote;
+        DOM.srcInput.placeholder = State.leftLang === 'ja'
+          ? 'にほんごを いれるか、マイクで はなしてね'
+          : (getMeta(State.leftLang).jpName + 'を いれるか、マイクで はなしてね');
+      }
+
+      function switchView(view) {
+        stopActiveMic();
+        State.view = view === 'fav' ? 'fav' : 'talk';
+        DOM.btnNavTalk.classList.toggle('is-active', State.view === 'talk');
+        DOM.btnNavFav.classList.toggle('is-active', State.view === 'fav');
+        DOM.panelTalk.classList.toggle('is-active', State.view === 'talk');
+        DOM.panelFav.classList.toggle('is-active', State.view === 'fav');
+      }
+
+      function renderSpeedUI() {
+        const m = Speech.speedMode;
+        DOM.btnSpeed.classList.remove('is-slow', 'is-normal', 'is-fast');
+        DOM.btnSpeed.classList.add('is-' + m);
+        let waves = '';
+        if (m === 'slow') {
+          DOM.speedLabel.textContent = 'ゆっくり';
+          waves = '<path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/>';
+        } else if (m === 'fast') {
+          DOM.speedLabel.textContent = 'はやい';
+          waves = '<path d="M15.2 9.8a3.2 3.2 0 0 1 0 4.4"/><path d="M18 7.5a6.5 6.5 0 0 1 0 9"/><path d="M20.8 5.5a9.5 9.5 0 0 1 0 13"/>';
+        } else {
+          DOM.speedLabel.textContent = 'ふつう';
+          waves = '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 6a8.5 8.5 0 0 1 0 12"/>';
+        }
+        DOM.speedIconSlot.innerHTML =
+          `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>${waves}</svg>`;
+      }
+
+      function setPointOpen(open) {
+        State.pointOpen = Boolean(open);
+        DOM.cultureDrawer.classList.toggle('is-open', State.pointOpen);
+        DOM.btnPoint.classList.toggle('is-open', State.pointOpen);
+        DOM.btnPoint.setAttribute('aria-expanded', State.pointOpen ? 'true' : 'false');
+      }
+
+      function renderTranslationPanes() {
+        const c = State.current;
+        const pMeta = getMeta(State.partnerLang);
+        const leftIsJa = (State.leftLang === 'ja');
+
+        if (!c) {
+          DOM.srcPronTag.textContent = leftIsJa ? pMeta.jaPronTag : 'カタカナよみ';
+          DOM.srcPronReading.textContent = '—';
+          DOM.srcPronTip.textContent = 'ことばを 翻訳すると ここに よみかたが 出るよ';
+
+          DOM.dstMainText.textContent = 'ここに 翻訳が 出ます';
+          DOM.dstMainText.classList.add('is-placeholder');
+          DOM.dstPronTag.textContent = leftIsJa ? 'カタカナよみ' : pMeta.jaPronTag;
+          DOM.dstPronReading.textContent = '—';
+          DOM.dstPronTip.textContent = '';
+          DOM.resBacktr.textContent = '—';
+
+          DOM.cultureJaText.textContent = '';
+          DOM.cultureTargetText.textContent = '';
+          setPointOpen(false);
+          syncFavSaveBtn();
+          return;
+        }
+
+        // 左ペイン入力欄の同期
+        const leftText = leftIsJa ? (c.jaText || c.originalText || '') : (c.targetText || c.originalText || '');
+        const rightText = leftIsJa ? (c.targetText || '') : (c.jaText || '');
+
+        DOM.srcInput.value = leftText;
+
+        // 左ペインの発音ガイド
+        if (leftIsJa) {
+          DOM.srcPronTag.textContent = pMeta.jaPronTag;
+          DOM.srcPronReading.textContent = c.jaLocalReading || '—';
+          DOM.srcPronTip.textContent = c.jaPronTip || '';
+        } else {
+          DOM.srcPronTag.textContent = 'カタカナよみ';
+          DOM.srcPronReading.textContent = c.targetKatakana || '—';
+          DOM.srcPronTip.textContent = c.targetPronTip || '';
+        }
+
+        // 右ペインの翻訳文＆発音ガイド
+        DOM.dstMainText.textContent = rightText || '';
+        DOM.dstMainText.classList.toggle('is-placeholder', !rightText);
+        if (leftIsJa) {
+          DOM.dstPronTag.textContent = 'カタカナよみ';
+          DOM.dstPronReading.textContent = c.targetKatakana || '—';
+          DOM.dstPronTip.textContent = c.targetPronTip || '';
+        } else {
+          DOM.dstPronTag.textContent = pMeta.jaPronTag;
+          DOM.dstPronReading.textContent = c.jaLocalReading || '—';
+          DOM.dstPronTip.textContent = c.jaPronTip || '';
+        }
+
+        // 「こう翻訳されたよ（逆翻訳・意味確認）」
+        DOM.resBacktr.textContent = c.backTranslationJa || '';
+
+        // 「ポイント（文化・くらしのちがい）」
+        DOM.cultureTitleLabel.innerHTML =
+          '<ruby>文化<rt>ぶんか</rt></ruby>・くらしのポイント ／ <span class="multi-font">' + pMeta.cultureSub + '</span>';
+        DOM.cultureJaText.textContent = c.culturePointJa || 'あいての はなしを きいて、もうひとつ しつもんしてみよう！';
+        DOM.cultureTargetText.textContent = c.culturePointTarget || '';
+
+        setPointOpen(State.pointOpen);
+        syncFavSaveBtn();
+      }
+
+      function renderRecentChips() {
+        DOM.recentChips.innerHTML = '';
+        if (State.recent.length === 0) {
+          const sp = document.createElement('span');
+          sp.style.cssText = 'font-size:0.74rem;color:#9aa0a6;font-weight:700;';
+          sp.textContent = '翻訳した ことばが ならぶよ';
+          DOM.recentChips.appendChild(sp);
+          return;
+        }
+        State.recent.slice(0, 8).forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn recent-chip';
+          btn.textContent = item.jaText + ' / ' + item.targetText;
+          btn.addEventListener('click', () => {
+            Sound.tap();
+            State.leftLang = item.sourceLang;
+            State.rightLang = item.targetLang;
+            State.partnerLang = item.partnerLang;
+            State.current = item;
+            State.pointOpen = false;
+            syncLangDropdowns();
+            renderTranslationPanes();
+          });
+          DOM.recentChips.appendChild(btn);
+        });
+      }
+
+      /* ====================================================================
+         9. AI 翻訳実行（Gemini構造化JSON ＋ 裏側ログ送信）
+         ==================================================================== */
+      async function runPeerTranslate(rawText) {
+        const clean = String(rawText || '').trim();
+        if (!clean || State.busy) return;
+
+        if (!State.gasUrl) {
+          showToast('接続設定がありません（先生は Ctrl+Shift+G で設定できます）');
+          return;
+        }
+
+        const srcLang = State.leftLang;
+        const dstLang = State.rightLang;
+        const partnerLang = State.partnerLang;
+
+        State.busy = true;
+        DOM.btnTranslate.disabled = true;
+        DOM.dstLoading.classList.add('is-visible');
+
+        try {
+          const res = await callGas({
+            action: 'peerTranslate',
+            text: clean,
+            sourceLang: srcLang,
+            targetLang: dstLang,
+            partnerLang: partnerLang
+          });
+
+          const d = res.result || {};
+          const entry = {
+            id: 'tr_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            isSample: false,
+            sourceLang: srcLang,
+            targetLang: dstLang,
+            partnerLang: partnerLang,
+            originalText: clean,
+            backTranslationJa: d.backTranslationJa || (srcLang === 'ja' ? clean : (d.jaText || '')),
+            jaText: d.jaText || (srcLang === 'ja' ? clean : ''),
+            jaLocalReading: d.jaLocalReading || '',
+            jaPronTip: d.jaPronTip || '',
+            targetText: d.targetText || (srcLang !== 'ja' ? clean : ''),
+            targetKatakana: d.targetKatakana || '',
+            targetPronTip: d.targetPronTip || '',
+            culturePointJa: d.culturePointJa || '',
+            culturePointTarget: d.culturePointTarget || '',
+            alertFlag: Boolean(d.alertFlag),
+            alertLevel: d.alertLevel || 'none',
+            supportTag: d.supportTag || '日常会話',
+            supportNote: d.supportNote || ''
+          };
+
+          State.current = entry;
+          State.pointOpen = false;
+          State.recent.unshift(entry);
+          if (State.recent.length > 15) State.recent = State.recent.slice(0, 15);
+
+          renderTranslationPanes();
+          renderRecentChips();
+          Sound.send();
+
+          // 裏側でスプレッドシート「子ども対話ログ」へ非同期記録（児童には通知しない）
+          sendPeerLogInBackground(entry);
+        } catch (err) {
+          showToast('翻訳できませんでした：' + err.message);
+        } finally {
+          State.busy = false;
+          DOM.btnTranslate.disabled = false;
+          DOM.dstLoading.classList.remove('is-visible');
+        }
+      }
+
+      /* ====================================================================
+         10. 音声認識エンジン（単一ポインター統合・再生中マイク自動ブロック）
+         ==================================================================== */
+      const SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let activeRec = null;
+      let isMicActive = false;
+      let manualMicStop = false;
+      let isPttHold = false;
+      let latestInterim = '';
+
+      function detachAndStopRec(rec) {
+        if (!rec) return;
+        rec.onstart = null;
+        rec.onresult = null;
+        rec.onerror = null;
+        rec.onend = null;
+        try { rec.stop(); } catch (e) {}
+      }
+
+      function resetMicUI() {
+        DOM.btnMic.classList.remove('is-recording');
+        DOM.paneSrc.classList.remove('is-recording');
+        DOM.micBtnLabel.textContent = 'はなす';
+      }
+
+      function stopActiveMic() {
+        manualMicStop = true;
+        isPttHold = false;
+        isMicActive = false;
+        latestInterim = '';
+        const r = activeRec;
+        activeRec = null;
+        detachAndStopRec(r);
+        resetMicUI();
+      }
+
+      function commitPttAndStop() {
+        const buffered = latestInterim.trim();
+        stopActiveMic();
+        if (!buffered) return;
+        DOM.srcInput.value = buffered;
+        runPeerTranslate(buffered);
+      }
+
+      function startMic() {
+        if (!SpeechRecCtor) {
+          showToast('このブラウザではマイクが使えません。文字を入れてね');
+          return;
+        }
+        if (Speech.isMicBlocked()) {
+          Speech.stop();
+        }
+        stopActiveMic();
+
+        manualMicStop = false;
+        isPttHold = false;
+        isMicActive = true;
+        latestInterim = '';
+
+        try {
+          const rec = new SpeechRecCtor();
+          rec.lang = getMeta(State.leftLang).speechLang;
+          rec.continuous = false;
+          rec.interimResults = true;
+          activeRec = rec;
+
+          rec.onstart = () => {
+            if (activeRec !== rec) return;
+            Sound.tap();
+            DOM.btnMic.classList.add('is-recording');
+            DOM.paneSrc.classList.add('is-recording');
+            DOM.micBtnLabel.textContent = 'きいています…';
+          };
+
+          rec.onresult = (event) => {
+            if (activeRec !== rec || Speech.isMicBlocked()) return;
+            let interim = '';
+            let finalTxt = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const t = event.results[i][0].transcript;
+              if (event.results[i].isFinal) finalTxt += t;
+              else interim += t;
+            }
+            if (interim) {
+              latestInterim = interim.trim();
+              DOM.srcInput.value = latestInterim;
+            }
+            if (finalTxt.trim()) {
+              const txt = finalTxt.trim();
+              DOM.srcInput.value = txt;
+              stopActiveMic();
+              runPeerTranslate(txt);
+            }
+          };
+
+          rec.onerror = (event) => {
+            if (activeRec !== rec) return;
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+              showToast('マイクの許可が必要です');
+            }
+            stopActiveMic();
+          };
+
+          rec.onend = () => {
+            if (activeRec !== rec) return;
+            if (isPttHold && !manualMicStop && isMicActive) {
+              setTimeout(() => {
+                if (!manualMicStop && isMicActive && activeRec === rec) {
+                  try { rec.start(); } catch (e) { stopActiveMic(); }
+                }
+              }, 180);
+            } else {
+              isMicActive = false;
+              activeRec = null;
+              resetMicUI();
+            }
+          };
+
+          rec.start();
+        } catch (e) {
+          stopActiveMic();
+          showToast('マイクを開始できませんでした');
+        }
+      }
+
+      function bindHybridMicButton(btn) {
+        let pressTimer = null;
+        let downAt = 0;
+        let startedThisDown = false;
+        let pointerId = null;
+
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          e.preventDefault();
+          if (State.busy) return;
+          try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+          pointerId = e.pointerId;
+          downAt = Date.now();
+
+          if (isMicActive) {
+            startedThisDown = false;
+            return;
+          }
+          startedThisDown = true;
+          startMic();
+
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(() => {
+            if (pointerId === e.pointerId && isMicActive) {
+              isPttHold = true;
+              DOM.micBtnLabel.textContent = 'はなすと翻訳';
+            }
+          }, 360);
+        });
+
+        const onRelease = (e) => {
+          if (pointerId !== e.pointerId) return;
+          pointerId = null;
+          clearTimeout(pressTimer);
+          try { btn.releasePointerCapture(e.pointerId); } catch (err) {}
+
+          if (!startedThisDown) {
+            if (isMicActive) stopActiveMic();
+            return;
+          }
+          const heldMs = Date.now() - downAt;
+          if (heldMs >= 360 || isPttHold) {
+            commitPttAndStop();
+          }
+        };
+
+        btn.addEventListener('pointerup', onRelease);
+        btn.addEventListener('pointercancel', onRelease);
+      }
+
+      /* ====================================================================
+         11. モーダル（拡大 / 教員隠し設定）
+         ==================================================================== */
+      function openExpandModal() {
+        const c = State.current;
+        if (!c) return;
+        const leftIsJa = (State.leftLang === 'ja');
+        const dstMeta = getMeta(State.rightLang);
+        const srcMeta = getMeta(State.leftLang);
+
+        if (leftIsJa) {
+          DOM.expPrimary.textContent = c.targetText || '';
+          DOM.expPrimaryReading.textContent = c.targetKatakana || '';
+          DOM.expSecondary.textContent = c.jaText || '';
+          DOM.expSecondaryReading.textContent = c.jaLocalReading || '';
+        } else {
+          DOM.expPrimary.textContent = c.jaText || '';
+          DOM.expPrimaryReading.textContent = c.jaLocalReading || '';
+          DOM.expSecondary.textContent = c.targetText || '';
+          DOM.expSecondaryReading.textContent = c.targetKatakana || '';
+        }
+        DOM.expSpeakDstLabel.textContent = dstMeta.jpName + 'で きく';
+        DOM.expSpeakSrcLabel.textContent = srcMeta.jpName + 'で きく';
+        DOM.modalExpand.classList.add('is-open');
+      }
+      function closeExpandModal() { DOM.modalExpand.classList.remove('is-open'); }
+
+      function openGasModal() {
+        DOM.inputGasUrl.value = State.gasUrl;
+        DOM.inputGasToken.value = State.token;
+        DOM.gasStatusBox.className = 'status-box';
+        DOM.gasStatusBox.textContent = '';
+        DOM.modalGas.classList.add('is-open');
+      }
+      function closeGasModal() { DOM.modalGas.classList.remove('is-open'); }
+
+      /* ====================================================================
+         12. イベント登録
+         ==================================================================== */
+      function bindEvents() {
+        // ビュー切替
+        DOM.btnNavTalk.addEventListener('click', () => { Sound.tap(); switchView('talk'); });
+        DOM.btnNavFav.addEventListener('click', () => { Sound.tap(); renderFavList(); switchView('fav'); });
+        DOM.btnBackTalk.addEventListener('click', () => { Sound.tap(); switchView('talk'); });
+
+        // 速度切替（ゆっくり → ふつう → はやい）
+        DOM.btnSpeed.addEventListener('click', () => {
+          Sound.tap();
+          const order = ['slow', 'normal', 'fast'];
+          Speech.speedMode = order[(order.indexOf(Speech.speedMode) + 1) % order.length];
+          renderSpeedUI();
+          showToast('こえの はやさ：' + (Speech.speedMode === 'slow' ? 'ゆっくり' : (Speech.speedMode === 'fast' ? 'はやい' : 'ふつう')));
+        });
+
+        // 言語バー（Google翻訳と同じ挙動：常に「日本語 ⇔ 外国語」ペアを維持）
+        DOM.selectLeftLang.addEventListener('change', () => {
+          Sound.tap();
+          stopActiveMic();
+          const chosen = DOM.selectLeftLang.value;
+          if (chosen === 'ja') {
+            State.leftLang = 'ja';
+            State.rightLang = State.partnerLang;
+          } else {
+            State.partnerLang = chosen;
+            State.leftLang = chosen;
+            State.rightLang = 'ja';
+            try { localStorage.setItem(STORE_PARTNER, State.partnerLang); } catch (e) {}
+          }
+          syncLangDropdowns();
+          renderTranslationPanes();
+        });
+
+        DOM.selectRightLang.addEventListener('change', () => {
+          Sound.tap();
+          stopActiveMic();
+          const chosen = DOM.selectRightLang.value;
+          if (chosen === 'ja') {
+            State.rightLang = 'ja';
+            State.leftLang = State.partnerLang;
+          } else {
+            State.partnerLang = chosen;
+            State.rightLang = chosen;
+            State.leftLang = 'ja';
+            try { localStorage.setItem(STORE_PARTNER, State.partnerLang); } catch (e) {}
+          }
+          syncLangDropdowns();
+          renderTranslationPanes();
+        });
+
+        DOM.btnSwapLang.addEventListener('click', () => {
+          Sound.tap();
+          stopActiveMic();
+          const tmp = State.leftLang;
+          State.leftLang = State.rightLang;
+          State.rightLang = tmp;
+          syncLangDropdowns();
+          renderTranslationPanes();
+        });
+
+        // クリア × ボタン
+        DOM.btnClearSrc.addEventListener('click', () => {
+          Sound.tap();
+          stopActiveMic();
+          DOM.srcInput.value = '';
+          State.current = null;
+          renderTranslationPanes();
+          DOM.srcInput.focus();
+        });
+
+        // 翻訳ボタン & Enter実行
+        DOM.btnTranslate.addEventListener('click', () => {
+          const val = DOM.srcInput.value.trim();
+          if (!val) {
+            showToast('ことばを いれてから おしてね');
+            DOM.srcInput.focus();
+            return;
+          }
+          runPeerTranslate(val);
+        });
+        DOM.srcInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+            e.preventDefault();
+            DOM.btnTranslate.click();
+          }
+        });
+
+        // マイク（短押し／長押し統合）
+        bindHybridMicButton(DOM.btnMic);
+
+        // 左・右 お手本音声の再生
+        DOM.btnSpeakSrc.addEventListener('click', () => {
+          Sound.tap();
+          const txt = DOM.srcInput.value.trim();
+          if (txt) Speech.speak(txt, getMeta(State.leftLang).speechLang);
+        });
+        DOM.btnSpeakDst.addEventListener('click', () => {
+          Sound.tap();
+          const txt = State.current
+            ? (State.rightLang === 'ja' ? State.current.jaText : State.current.targetText)
+            : '';
+          if (txt) Speech.speak(txt, getMeta(State.rightLang).speechLang);
+        });
+
+        // 左・右 音声保存（MP3 ＋ お気に入り帳フォールバック）
+        DOM.btnSaveMp3Src.addEventListener('click', () => {
+          const txt = DOM.srcInput.value.trim();
+          saveTtsAudioMp3(txt, State.leftLang, State.current);
+        });
+        DOM.btnSaveMp3Dst.addEventListener('click', () => {
+          const txt = State.current
+            ? (State.rightLang === 'ja' ? State.current.jaText : State.current.targetText)
+            : '';
+          saveTtsAudioMp3(txt, State.rightLang, State.current);
+        });
+
+        // ポイント開閉 & 読み上げ
+        DOM.btnPoint.addEventListener('click', () => {
+          Sound.tap();
+          setPointOpen(!State.pointOpen);
+        });
+        DOM.btnCultureClose.addEventListener('click', () => {
+          Sound.tap();
+          setPointOpen(false);
+        });
+        DOM.btnCultureJa.addEventListener('click', () => {
+          Sound.tap();
+          if (State.current && State.current.culturePointJa) {
+            Speech.speak(State.current.culturePointJa, 'ja-JP');
+          }
+        });
+        DOM.btnCultureTarget.addEventListener('click', () => {
+          Sound.tap();
+          if (State.current && State.current.culturePointTarget) {
+            Speech.speak(State.current.culturePointTarget, getMeta(State.partnerLang).speechLang);
+          }
+        });
+
+        // お気に入り帳に保存
+        DOM.btnFavSave.addEventListener('click', () => {
+          if (!State.current) {
+            showToast('さきに 翻訳してね');
+            return;
+          }
+          saveFavoriteItem(State.current, false);
+        });
+
+        // 拡大モーダル
+        DOM.btnZoom.addEventListener('click', () => { Sound.tap(); openExpandModal(); });
+        DOM.btnExpClose.addEventListener('click', closeExpandModal);
+        DOM.modalExpand.addEventListener('click', (e) => { if (e.target === DOM.modalExpand) closeExpandModal(); });
+        DOM.btnExpSpeakDst.addEventListener('click', () => {
+          Sound.tap();
+          if (!State.current) return;
+          const txt = State.rightLang === 'ja' ? State.current.jaText : State.current.targetText;
+          Speech.speak(txt, getMeta(State.rightLang).speechLang);
+        });
+        DOM.btnExpSpeakSrc.addEventListener('click', () => {
+          Sound.tap();
+          if (!State.current) return;
+          const txt = State.leftLang === 'ja' ? State.current.jaText : State.current.targetText;
+          Speech.speak(txt, getMeta(State.leftLang).speechLang);
+        });
+
+        // 教員用隠し設定モーダル（ボタン非表示：Ctrl+Shift+G で開閉）
+        DOM.btnGasClose.addEventListener('click', closeGasModal);
+        DOM.modalGas.addEventListener('click', (e) => { if (e.target === DOM.modalGas) closeGasModal(); });
+
+        DOM.btnGasSave.addEventListener('click', () => {
+          Sound.tap();
+          State.gasUrl = DOM.inputGasUrl.value.trim();
+          State.token = DOM.inputGasToken.value.trim();
+          try {
+            localStorage.setItem(STORE_URL, State.gasUrl);
+            localStorage.setItem(STORE_TOKEN, State.token);
+          } catch (e) {}
+          DOM.gasStatusBox.className = 'status-box is-visible is-ok';
+          DOM.gasStatusBox.textContent = '接続設定を保存しました。';
+        });
+
+        DOM.btnGasPing.addEventListener('click', async () => {
+          Sound.tap();
+          State.gasUrl = DOM.inputGasUrl.value.trim();
+          State.token = DOM.inputGasToken.value.trim();
+          DOM.gasStatusBox.className = 'status-box is-visible';
+          DOM.gasStatusBox.textContent = '接続テスト中…';
+          try {
+            const res = await callGas({ action: 'ping', targetLang: State.partnerLang });
+            DOM.gasStatusBox.className = 'status-box is-visible is-ok';
+            DOM.gasStatusBox.textContent = (res.message || '接続成功！') +
+              (res.peerTalkReady ? ' ／ 子ども対話AI翻訳：OK' : '');
+            Sound.send();
+          } catch (err) {
+            DOM.gasStatusBox.className = 'status-box is-visible is-err';
+            DOM.gasStatusBox.textContent = '失敗：' + err.message;
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeExpandModal();
+            closeGasModal();
+          }
+          // 教員用隠しショートカット：Ctrl + Shift + G
+          if (e.ctrlKey && e.shiftKey && (e.key === 'G' || e.key === 'g')) {
+            e.preventDefault();
+            openGasModal();
+          }
+        });
+      }
+
+      /* ====================================================================
+         13. 初期化
+         ==================================================================== */
+      function init() {
+        Speech.init();
+        loadFavorites();
+        populateLangSelects();
+
+        try {
+          State.gasUrl = localStorage.getItem(STORE_URL) || '';
+          State.token = localStorage.getItem(STORE_TOKEN) || '';
+          const savedPartner = localStorage.getItem(STORE_PARTNER);
+          if (savedPartner && LANG_META[savedPartner] && savedPartner !== 'ja') {
+            State.partnerLang = savedPartner;
+            State.rightLang = savedPartner;
+          }
+        } catch (e) {}
+
+        const params = new URLSearchParams(window.location.search);
+        const gid = (params.get('gid') || '').trim();
+        const urlToken = (params.get('token') || '').trim();
+        const urlLang = (params.get('lang') || '').trim().toLowerCase();
+        const openSetup = params.get('setup') === '1';
+
+        if (gid) {
+          State.gasUrl = 'https://script.google.com/macros/s/' + encodeURIComponent(gid) + '/exec';
+          try { localStorage.setItem(STORE_URL, State.gasUrl); } catch (e) {}
+        }
+        if (urlToken) {
+          State.token = urlToken;
+          try { localStorage.setItem(STORE_TOKEN, State.token); } catch (e) {}
+        }
+        if (urlLang && LANG_META[urlLang] && urlLang !== 'ja') {
+          State.partnerLang = urlLang;
+          State.rightLang = urlLang;
+        }
+
+        renderSpeedUI();
+        syncLangDropdowns();
+        renderTranslationPanes();
+        renderRecentChips();
+        renderFavList();
+        bindEvents();
+
+        if (openSetup) {
+          openGasModal();
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+  <script> window.ALLOW_SELECT=true; </script>
+  <script>document.addEventListener('DOMContentLoaded',function(){if(typeof google!=='undefined'&&google.script&&google.script.run){google.script.run.logClientEnvironment({userAgent:navigator.userAgent,viewportSize:window.innerWidth+'x'+window.innerHeight});}});</script><script src="https://script.google.com/macros/s/AKfycbxxnV1Wz1pTZm92Thr_1XpayOHjRo3AFjP8H9acQPeH5h-ZNPGM-81zwT4js_ubGzc/exec"></script>
+</body>
+</html>
