@@ -819,9 +819,612 @@
       .trace-layout { grid-template-columns: 1fr; overflow-y: auto; }
       .char-grid { grid-template-columns: repeat(5, 1fr); }
     }
+  
+    /* ========================================================================
+       バージョンアップ追加スタイル：明るい和風テーマ・道場メニュー帯・3ランク星・基本用語クイズ
+       ======================================================================== */
+    :root {
+      --washi-bg: #fdfaf2;
+      --washi-card: #fffdf7;
+      --hinoki-line: #d6c5a3;
+      --hinoki-soft: #f7efe0;
+      --shu: #d9483b;
+      --shu-dark: #b33327;
+      --shu-soft: #fee8e5;
+      --yamabuki: #e09114;
+      --yamabuki-dark: #b46d09;
+      --yamabuki-soft: #fef3d6;
+      --matcha: #0f766e;
+      --matcha-dark: #115e59;
+      --ai: #3730a3;
+      --ai-dark: #312e81;
+    }
+
+    html, body {
+      background-color: var(--washi-bg);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23d6c5a3' stroke-opacity='0.34' stroke-width='1'%3E%3Cpath d='M24 0L48 24L24 48L0 24Z'/%3E%3Cpath d='M24 0V48M0 24H48M12 12L36 36M36 12L12 36' stroke-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(180deg, rgba(255, 250, 238, 0.72) 0%, rgba(247, 239, 224, 0.45) 100%);
+      background-size: 48px 48px, 100% 100%;
+    }
+
+    /* ポータル共通ヘッダーは落ち着いた白にして、下の「かな道場」本体と明確に分離 */
+    .app-header {
+      background: #ffffff;
+      border-bottom: 2px solid #cbd5e1;
+      padding: 5px 14px;
+    }
+    .sub-nav.mode-a-nav {
+      padding: 2px 0 3px;
+    }
+
+    /* 道場専用ワークスペース上部の和風メニュー帯（暖簾・木札風） */
+    .dojo-top-bar {
+      background: linear-gradient(180deg, #fffdf7 0%, #f9f0db 100%);
+      border: 2.5px solid #c9ab78;
+      border-top: 5px solid var(--matcha);
+      border-radius: 16px;
+      padding: 6px 10px;
+      box-shadow: 0 3px 0 rgba(146, 112, 62, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    body.is-kata .dojo-top-bar {
+      border-top-color: var(--indigo);
+    }
+    body.is-vocab-mode .dojo-top-bar {
+      border-top-color: var(--shu);
+    }
+
+    .dojo-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .dojo-stamp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      background: var(--shu);
+      color: #ffffff;
+      border: 2px solid var(--shu-dark);
+      border-radius: 10px;
+      box-shadow: 0 2px 0 var(--shu-dark);
+      font-size: 0.78rem;
+      font-weight: 900;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+    .dojo-stamp-sub {
+      display: block;
+      font-family: var(--font-ui);
+      font-size: 0.58rem;
+      font-weight: 800;
+      opacity: 0.92;
+      letter-spacing: 0.03em;
+    }
+
+    /* ひらがな⇔カタカナ切替（代表文字ルビ付きで見やすく） */
+    .script-switch {
+      background: #efe3c8;
+      border: 2px solid #c9ab78;
+      padding: 3px;
+      border-radius: 13px;
+      gap: 4px;
+    }
+    .script-btn {
+      padding: 5px 12px 4px;
+      font-size: 0.9rem;
+      line-height: 1.25;
+      color: #57452a;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    .script-btn ruby rt {
+      font-size: 0.62em;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      opacity: 0.95;
+    }
+    .script-btn-sub {
+      font-family: var(--font-ui);
+      font-size: 0.62rem;
+      font-weight: 800;
+      opacity: 0.9;
+    }
+    .script-btn.is-hira-active {
+      background: linear-gradient(180deg, #14887f 0%, #0f766e 100%);
+      border-color: #0d5b55;
+      color: #ffffff;
+      box-shadow: 0 2px 0 #0d5b55;
+    }
+    .script-btn.is-kata-active {
+      background: linear-gradient(180deg, #4f46e5 0%, #3730a3 100%);
+      border-color: #27227a;
+      color: #ffffff;
+      box-shadow: 0 2px 0 #27227a;
+    }
+
+    /* 4種の練習モードタブ */
+    .activity-tabs {
+      display: inline-flex;
+      gap: 5px;
+      flex-wrap: nowrap;
+      align-items: center;
+      min-width: 0;
+    }
+    .act-btn {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      background: #ffffff;
+      border: 2px solid #c9ab78;
+      color: #423420;
+      box-shadow: 0 2px 0 rgba(146, 112, 62, 0.25);
+      border-radius: 12px;
+      gap: 5px;
+    }
+    .act-btn.is-active {
+      background: linear-gradient(180deg, #14887f 0%, #0f766e 100%);
+      border-color: #0d5b55;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #0d5b55;
+    }
+    body.is-kata .act-btn.is-active {
+      background: linear-gradient(180deg, #4f46e5 0%, #3730a3 100%);
+      border-color: #27227a;
+      box-shadow: 0 3px 0 #27227a;
+    }
+    .act-btn.act-vocab.is-active {
+      background: linear-gradient(180deg, #e05649 0%, #c7382b 100%);
+      border-color: #96271d;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #96271d;
+    }
+
+    /* 上部バー右端：獲得スター累計ピル */
+    .star-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: #ffffff;
+      border: 2px solid #d6b267;
+      border-radius: 999px;
+      box-shadow: 0 2px 0 rgba(180, 128, 34, 0.22);
+      flex-shrink: 0;
+    }
+    .star-sum-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #423420;
+    }
+    .star-sum-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .star-sum-sep { width: 1px; height: 14px; background: #e2d2b5; }
+
+    /* 基本用語モード時は文字種切替と12行バーを隠して広く使う */
+    body.is-vocab-mode .script-switch,
+    body.is-vocab-mode #mission-strip {
+      display: none !important;
+    }
+
+    /* 行ミッションチップ（和風木札風） */
+    .mission-chip {
+      background: var(--washi-card);
+      border: 2px solid var(--hinoki-line);
+      color: #4a3b24;
+      box-shadow: 0 2px 0 rgba(146, 112, 62, 0.2);
+    }
+    .mission-chip.is-active {
+      background: var(--matcha);
+      border-color: var(--matcha-dark);
+      color: #ffffff;
+    }
+    body.is-kata .mission-chip.is-active {
+      background: var(--indigo);
+      border-color: var(--indigo-dark);
+    }
+
+    /* カード・なぞり盤の和紙風リデザイン */
+    .lab-card {
+      background: var(--washi-card);
+      border: 2px solid var(--hinoki-line);
+      box-shadow: 0 3px 0 rgba(146, 112, 62, 0.2);
+    }
+    .svg-board-wrap {
+      background: #fffefb;
+      border-width: 4px;
+      border-color: var(--matcha);
+      max-height: calc(100dvh - 342px);
+      box-shadow: inset 0 0 0 2px #efe4cd, 0 3px 0 rgba(146, 112, 62, 0.2);
+    }
+    body.is-kata .svg-board-wrap {
+      border-color: var(--indigo);
+    }
+    body.is-standalone .svg-board-wrap {
+      max-height: calc(100dvh - 275px);
+    }
+
+    /* ガイド濃さボタンのランク星アイコン */
+    .lvl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #ffffff;
+      border-color: var(--hinoki-line);
+    }
+    .lvl-star-ico {
+      width: 14px;
+      height: 14px;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    .lvl-btn.is-active {
+      background: #2c2419;
+      border-color: #2c2419;
+      color: #ffffff;
+    }
+
+    /* 文字一覧ボタンの累積スター（通常・金・虹）表示 */
+    .char-btn {
+      padding: 7px 5px 5px;
+      background: #ffffff;
+      border: 2px solid var(--hinoki-line);
+    }
+    .char-btn.is-done {
+      background: #f3fbf5;
+      border-color: #2e8b57;
+    }
+    .char-btn.has-gold {
+      background: linear-gradient(180deg, #fffdf2 0%, #fef3c7 100%);
+      border-color: #d97706;
+    }
+    .char-btn.has-rainbow {
+      background: linear-gradient(135deg, #fff5f7 0%, #fef9c3 35%, #ecfdf5 68%, #eff6ff 100%);
+      border-color: #9333ea;
+      box-shadow: 0 2px 0 rgba(147, 51, 234, 0.28);
+    }
+    .char-btn.is-active {
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.28);
+      border-color: var(--matcha);
+    }
+    body.is-kata .char-btn.is-active {
+      box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.28);
+      border-color: var(--indigo);
+    }
+    .char-stars-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      min-height: 14px;
+      margin-top: 2px;
+      flex-wrap: nowrap;
+    }
+    .char-stars-row svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+    .char-star-count {
+      font-family: var(--font-ui);
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: #7c2d12;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #d97706;
+      border-radius: 999px;
+      padding: 0 4px;
+      line-height: 1.2;
+      margin-left: 1px;
+    }
+
+    /* 右パネルの対照文字カードも和風テイストに */
+    .word-hero-card {
+      background: #fffaf0;
+      border-color: var(--hinoki-line);
+    }
+    .pair-card {
+      background: #fff7df;
+      border-color: #e5b857;
+    }
+    .pair-card ruby rt, .quiz-prompt-box ruby rt {
+      font-size: 0.6em;
+      font-weight: 900;
+    }
+
+    /* ========================================================================
+       サブビュー4：基本用語クイズ（A案：外国語メイン＋日本語ルビ併記・2段階判定）
+       ======================================================================== */
+    .vocab-layout {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .vocab-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .vocab-cats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .vcat-btn {
+      padding: 5px 11px;
+      border-radius: 12px;
+      background: var(--washi-card);
+      border: 2px solid var(--hinoki-line);
+      color: #423420;
+      font-size: 0.8rem;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.15;
+    }
+    .vcat-btn.is-active {
+      background: var(--shu);
+      border-color: var(--shu-dark);
+      color: #ffffff;
+      box-shadow: 0 2px 0 var(--shu-dark);
+    }
+    .vocab-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+      justify-content: flex-end;
+    }
+    .vocab-combo-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--yamabuki-soft);
+      border: 2px solid var(--yamabuki);
+      color: #7c2d12;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    /* A案テキスト構造：外国語選択時は外国語メイン（大）＋日本語ルビ（小） */
+    .a-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.25;
+    }
+    .a-main {
+      font-weight: 900;
+    }
+    .a-sub {
+      font-size: 0.78em;
+      font-weight: 700;
+      opacity: 0.84;
+    }
+    .vcat-btn .a-main { font-size: 0.82rem; }
+    .vcat-btn .a-sub { font-size: 0.66rem; }
+
+    .vocab-question-card {
+      background: var(--washi-card);
+      border: 2.5px solid var(--shu);
+      border-radius: 18px;
+      box-shadow: 0 3px 0 rgba(179, 51, 39, 0.2);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .vocab-svg-box {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      border: 2px solid var(--hinoki-line);
+      background: #ffffff;
+      padding: 4px;
+    }
+    .vocab-svg-box svg { width: 100%; height: 100%; display: block; }
+    .vocab-q-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .vocab-q-text .a-main {
+      font-size: 1.22rem;
+      color: var(--ink);
+    }
+    .vocab-q-text .a-sub {
+      font-size: 0.88rem;
+      color: var(--ink-sub);
+    }
+    .vocab-tap-guide {
+      font-size: 0.78rem;
+      color: var(--shu-dark);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* 4択日本語カード（選択肢は日本語のみ・タップで音声再生＆選択強調） */
+    .vocab-options-4 {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .vocab-opt-btn {
+      height: 100%;
+      min-height: 82px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 3px solid var(--hinoki-line);
+      box-shadow: 0 3px 0 rgba(146, 112, 62, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      position: relative;
+      transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .vocab-opt-word {
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: 0.03em;
+    }
+    .vocab-opt-spk {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--hinoki-soft);
+      border: 1.5px solid var(--hinoki-line);
+      color: #6b532c;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .vocab-opt-btn.is-selected {
+      background: #fff4e5;
+      border-color: var(--shu);
+      box-shadow: 0 0 0 4px rgba(217, 72, 59, 0.24), 0 3px 0 var(--shu-dark);
+    }
+    .vocab-opt-btn.is-selected .vocab-opt-spk {
+      background: var(--shu);
+      border-color: var(--shu-dark);
+      color: #ffffff;
+    }
+    .vocab-opt-btn.is-correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+      box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.25);
+    }
+    .vocab-opt-btn.is-hint-glow {
+      background: #fef9c3;
+      border-color: #d97706;
+      animation: softGlow 0.9s ease-in-out infinite;
+    }
+    .vocab-opt-btn.is-try-again {
+      background: #f8fafc;
+      border-style: dashed;
+      opacity: 0.65;
+    }
+
+    /* 下部決定・フィードバックバー */
+    .vocab-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: var(--washi-card);
+      border: 2px solid var(--hinoki-line);
+      min-height: 60px;
+    }
+    .vocab-action-bar.is-ok {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+    .vocab-action-bar.is-guide {
+      background: var(--yamabuki-soft);
+      border-color: var(--yamabuki);
+      color: #7c2d12;
+    }
+    .vocab-fb-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+    .vocab-fb-wrap .a-main { font-size: 0.96rem; }
+    .vocab-fb-wrap .a-sub { font-size: 0.78rem; }
+    .vocab-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-vocab-confirm {
+      padding: 8px 18px;
+      background: linear-gradient(180deg, #e05649 0%, #c7382b 100%);
+      border-color: #96271d;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #96271d;
+      border-radius: 14px;
+    }
+    .btn-vocab-confirm .a-main { font-size: 0.96rem; }
+    .btn-vocab-confirm .a-sub { font-size: 0.7rem; opacity: 0.92; }
+    .btn-vocab-next {
+      padding: 8px 18px;
+      border-radius: 14px;
+    }
+    .btn-vocab-next .a-main { font-size: 0.94rem; }
+    .btn-vocab-next .a-sub { font-size: 0.7rem; opacity: 0.92; }
+
+    @media (max-width: 1200px) {
+      .dojo-stamp-badge { display: none; }
+      .act-btn { padding: 5px 8px; font-size: 0.75rem; }
+      .script-btn { padding: 4px 8px; font-size: 0.82rem; }
+    }
+    @media (max-width: 960px) {
+      .dojo-top-bar { flex-wrap: wrap; }
+    }
+
   </style>
 </head>
 <body class="no-sub-lang">
+  <!-- 3ランク星（金・虹色）用 共通SVGグラデーション定義 -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+    <defs>
+      <linearGradient id="grad-star-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF7AD"/>
+        <stop offset="35%" stop-color="#FFD700"/>
+        <stop offset="70%" stop-color="#F59E0B"/>
+        <stop offset="100%" stop-color="#B45309"/>
+      </linearGradient>
+      <linearGradient id="grad-star-rainbow" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F43F5E"/>
+        <stop offset="22%" stop-color="#FB923C"/>
+        <stop offset="44%" stop-color="#FACC15"/>
+        <stop offset="66%" stop-color="#22C55E"/>
+        <stop offset="84%" stop-color="#3B82F6"/>
+        <stop offset="100%" stop-color="#A855F7"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
 
   <!-- ======================================================================
        ヘッダー（統一ナビ ＋ 万国共通サポート言語切替）
@@ -851,7 +1454,7 @@
         <text x="33" y="31" text-anchor="middle" fill="#4338ca" font-size="19" font-weight="900" font-family="Zen Maru Gothic, sans-serif">ア</text>
       </svg>
       <div class="brand-title">
-        <span class="brand-jp">かな<ruby>道場<rt>どうじょう</rt></ruby>（ひらがな・カタカナ）</span>
+        <span class="brand-jp">かな<ruby>道場<rt>どうじょう</rt></ruby>（<ruby>ひらがな<rt>あ・い・う</rt></ruby>・<ruby>カタカナ<rt>ア・イ・ウ</rt></ruby>）</span>
         <span class="brand-sub">Hiragana &amp; Katakana Lab</span>
       </div>
     </div>
@@ -944,30 +1547,55 @@
       </a>
     </nav>
 
-    <!-- 上部操作バー：ひらがな⇔カタカナ ＋ 3種の練習モード -->
+    <!-- 道場専用操作バー（和風・暖簾デザイン：文字種切替 ＋ 4種の練習モード ＋ 獲得スター累計） -->
     <div class="dojo-top-bar">
-      <div class="script-switch" role="tablist" aria-label="文字の種類">
-        <button type="button" id="btn-script-hira" class="btn script-btn is-hira-active" role="tab" aria-selected="true">
-          <span>ひらがな（あ・い・う）</span>
-        </button>
-        <button type="button" id="btn-script-kata" class="btn script-btn" role="tab" aria-selected="false">
-          <span>カタカナ（ア・イ・ウ）</span>
-        </button>
+      <div class="dojo-bar-left">
+        <div class="dojo-stamp-badge" aria-hidden="true">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5z"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>かな<ruby>道場<rt>どうじょう</rt></ruby><span class="dojo-stamp-sub sub-lang" data-i18n="dojoMenuLabel"></span></span>
+        </div>
+
+        <div class="script-switch" role="tablist" aria-label="文字の種類">
+          <button type="button" id="btn-script-hira" class="btn script-btn is-hira-active" role="tab" aria-selected="true">
+            <span><ruby>ひらがな<rt>あ・い・う</rt></ruby></span>
+            <span class="script-btn-sub sub-lang" data-i18n="scriptHiraSub"></span>
+          </button>
+          <button type="button" id="btn-script-kata" class="btn script-btn" role="tab" aria-selected="false">
+            <span><ruby>カタカナ<rt>ア・イ・ウ</rt></ruby></span>
+            <span class="script-btn-sub sub-lang" data-i18n="scriptKataSub"></span>
+          </button>
+        </div>
       </div>
 
       <div class="activity-tabs" role="tablist" aria-label="練習モード">
         <button type="button" id="btn-act-trace" class="btn act-btn is-active" role="tab" aria-selected="true">
+          <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
           <span>① なぞり<ruby>練習<rt>れんしゅう</rt></ruby></span>
           <span class="sub-lang" data-i18n="actTrace"></span>
         </button>
         <button type="button" id="btn-act-listen" class="btn act-btn" role="tab" aria-selected="false">
-          <span>② ききとりクイズ</span>
+          <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span>② ききとり</span>
           <span class="sub-lang" data-i18n="actListen"></span>
         </button>
         <button type="button" id="btn-act-match" class="btn act-btn" role="tab" aria-selected="false">
-          <span>③ へんしんクイズ（あ⇔ア）</span>
+          <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span>③ へんしん</span>
           <span class="sub-lang" data-i18n="actMatch"></span>
         </button>
+        <button type="button" id="btn-act-vocab" class="btn act-btn act-vocab" role="tab" aria-selected="false">
+          <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>④ <ruby>基本用語<rt>きほんようご</rt></ruby></span>
+          <span class="sub-lang" data-i18n="actVocab"></span>
+        </button>
+      </div>
+
+      <div id="star-summary-pill" class="star-summary-pill" title="あつめた ほし">
+        <span class="star-sum-item" title="ふつうのほし"><svg viewBox="0 0 36 36"><polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="#FBBF24" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="sum-star-normal">0</span></span>
+        <span class="star-sum-sep"></span>
+        <span class="star-sum-item" title="きんのほし"><svg viewBox="0 0 36 36"><polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="url(#grad-star-gold)" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="sum-star-gold">0</span></span>
+        <span class="star-sum-sep"></span>
+        <span class="star-sum-item" title="にじいろのほし"><svg viewBox="0 0 36 36"><polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="url(#grad-star-rainbow)" stroke="#581C87" stroke-width="2.2" stroke-linejoin="round"/></svg><span id="sum-star-rainbow">0</span></span>
       </div>
     </div>
 
@@ -997,9 +1625,9 @@
           <div class="trace-stage-head">
             <span id="stroke-step-badge" class="step-badge">1 / 3 <ruby>画目<rt>かくめ</rt></ruby></span>
             <div class="guide-level-bar" role="group" aria-label="お手本の濃さ">
-              <button type="button" id="btn-lvl-guide" class="btn lvl-btn is-active"><span>ガイドあり</span><span class="sub-lang btn-sub-inline" data-i18n="lvlGuide"></span></button>
-              <button type="button" id="btn-lvl-faint" class="btn lvl-btn"><span>うすいおてほん</span><span class="sub-lang btn-sub-inline" data-i18n="lvlFaint"></span></button>
-              <button type="button" id="btn-lvl-blank" class="btn lvl-btn"><span><ruby>白紙<rt>はくし</rt></ruby></span><span class="sub-lang btn-sub-inline" data-i18n="lvlBlank"></span></button>
+              <button type="button" id="btn-lvl-guide" class="btn lvl-btn is-active"><span class="lvl-star-ico" aria-hidden="true"><svg viewBox="0 0 36 36"><polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="#FBBF24" stroke="#B45309" stroke-width="2.4"/></svg></span><span>ガイドあり</span><span class="sub-lang btn-sub-inline" data-i18n="lvlGuide"></span></button>
+              <button type="button" id="btn-lvl-faint" class="btn lvl-btn"><span class="lvl-star-ico" aria-hidden="true"><svg viewBox="0 0 36 36"><polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="url(#grad-star-gold)" stroke="#92400E" stroke-width="2.4"/></svg></span><span>うすいおてほん</span><span class="sub-lang btn-sub-inline" data-i18n="lvlFaint"></span></button>
+              <button type="button" id="btn-lvl-blank" class="btn lvl-btn"><span class="lvl-star-ico" aria-hidden="true"><svg viewBox="0 0 36 36"><polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="url(#grad-star-rainbow)" stroke="#581C87" stroke-width="2.4"/></svg></span><span><ruby>白紙<rt>はくし</rt></ruby></span><span class="sub-lang btn-sub-inline" data-i18n="lvlBlank"></span></button>
             </div>
           </div>
 
@@ -1166,6 +1794,58 @@
         <div id="mq-feedback" class="quiz-feedback">
           <span id="mq-feedback-text">おなじ おとの もじを えらぼう</span>
           <button type="button" id="btn-mq-next" class="btn btn-teal" style="padding:6px 14px;display:none;">つぎへ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         サブビュー4：基本用語クイズ（あいさつ・教科・学校生活 / 2段階判定・A案）
+         ==================================================================== -->
+    <section id="subview-vocab" class="subview" aria-label="基本用語クイズ">
+      <div class="vocab-layout">
+        <div class="vocab-head-bar">
+          <div class="vocab-cats" role="tablist" aria-label="ことばのしゅるい">
+            <button type="button" id="vcat-all" class="btn vcat-btn is-active" data-vcat="all"></button>
+            <button type="button" id="vcat-greet" class="btn vcat-btn" data-vcat="greet"></button>
+            <button type="button" id="vcat-subject" class="btn vcat-btn" data-vcat="subject"></button>
+            <button type="button" id="vcat-school" class="btn vcat-btn" data-vcat="school"></button>
+          </div>
+          <div class="vocab-stats">
+            <span id="vq-combo-pill" class="vocab-combo-pill">
+              <svg class="ico-xs" viewBox="0 0 36 36"><polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="url(#grad-star-gold)" stroke="#92400E" stroke-width="2.2"/></svg>
+              <span id="vq-combo-text">0</span>
+            </span>
+            <div class="progress-wrap" style="flex:1;max-width:220px;">
+              <div class="progress-track"><div id="vq-progress-fill" class="progress-fill"></div></div>
+              <span id="vq-progress-text" class="progress-label">1 / 5</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="vocab-question-card">
+          <div id="vq-svg-box" class="vocab-svg-box" aria-hidden="true"></div>
+          <div class="vocab-q-body">
+            <div id="vq-question-text" class="vocab-q-text a-stack"></div>
+            <div id="vq-tap-hint" class="vocab-tap-guide">
+              <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <span id="vq-tap-hint-text"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="vocab-options-4">
+          <button type="button" id="vq-opt-0" class="btn vocab-opt-btn"></button>
+          <button type="button" id="vq-opt-1" class="btn vocab-opt-btn"></button>
+          <button type="button" id="vq-opt-2" class="btn vocab-opt-btn"></button>
+          <button type="button" id="vq-opt-3" class="btn vocab-opt-btn"></button>
+        </div>
+
+        <div id="vq-action-bar" class="vocab-action-bar">
+          <div id="vq-feedback-text" class="vocab-fb-wrap a-stack"></div>
+          <div class="vocab-btn-group">
+            <button type="button" id="btn-vq-confirm" class="btn btn-vocab-confirm" disabled></button>
+            <button type="button" id="btn-vq-next" class="btn btn-green btn-vocab-next" style="display:none;"></button>
+          </div>
         </div>
       </div>
     </section>
@@ -2333,6 +3013,13 @@
          3. 精密ベジェ曲線SVGパスデータ（全96基本字 ＋ 濁音/半濁音自動合成）
             0..100 座標空間で、お手本と書き順ガイドが100%同一パスから描画される
          ==================================================================== */
+
+      const EXTRA_I18N = {"none": {"actVocab": "", "dojoMenuLabel": "", "starTotalLabel": "", "scriptHiraSub": "", "scriptKataSub": "", "vCatAll": "", "vCatGreet": "", "vCatSubject": "", "vCatSchool": "", "vTapHint": "", "vBtnConfirm": "", "vBtnReplay": "", "vCombo": "", "vFeedbackInit": "", "vFeedbackPicked": "", "vFeedbackOk": "", "vFeedbackGuide": "", "vFeedbackClear": "", "starNormalGot": "", "starGoldGot": "", "starRainbowGot": ""}, "en": {"actVocab": " (Words)", "dojoMenuLabel": "KANA DOJO MENU", "starTotalLabel": "Stars", "scriptHiraSub": "Hiragana", "scriptKataSub": "Katakana", "vCatAll": "All Mix", "vCatGreet": "Greetings", "vCatSubject": "Subjects", "vCatSchool": "School Life", "vTapHint": "Tap a card to hear Japanese, then press Confirm!", "vBtnConfirm": "Choose this!", "vBtnReplay": "Hear selected", "vCombo": "Streak", "vFeedbackInit": "Tap a Japanese card to listen first.", "vFeedbackPicked": "Selected! Press 'Choose this!' to check.", "vFeedbackOk": "Correct!", "vFeedbackGuide": "Look at the glowing card, tap it to hear, and try again!", "vFeedbackClear": "Stage Clear! You earned a Star!", "starNormalGot": "Star +1!", "starGoldGot": "Gold Star +1!", "starRainbowGot": "Rainbow Star +1!"}, "vi": {"actVocab": " (Từ cơ bản)", "dojoMenuLabel": "MENU LUYỆN KANA", "starTotalLabel": "Ngôi sao", "scriptHiraSub": "Hiragana", "scriptKataSub": "Katakana", "vCatAll": "Tất cả", "vCatGreet": "Chào hỏi", "vCatSubject": "Môn học", "vCatSchool": "Trường học", "vTapHint": "Chạm vào thẻ để nghe tiếng Nhật, rồi bấm Chọn đáp án này!", "vBtnConfirm": "Chọn đáp án này!", "vBtnReplay": "Nghe lại từ đã chọn", "vCombo": "Liên tiếp", "vFeedbackInit": "Hãy chạm vào thẻ tiếng Nhật để nghe thử nhé.", "vFeedbackPicked": "Đã chọn! Bấm 'Chọn đáp án này!' để kiểm tra.", "vFeedbackOk": "Đúng rồi!", "vFeedbackGuide": "Nhìn thẻ đang sáng, chạm để nghe và thử lại nhé!", "vFeedbackClear": "Hoàn thành! Em đã nhận thêm ngôi sao!", "starNormalGot": "Sao +1!", "starGoldGot": "Sao Vàng +1!", "starRainbowGot": "Sao Cầu Vồng +1!"}, "zh": {"actVocab": " (基础词汇)", "dojoMenuLabel": "假名道场菜单", "starTotalLabel": "星星", "scriptHiraSub": "平假名", "scriptKataSub": "片假名", "vCatAll": "全部混合", "vCatGreet": "日常问候", "vCatSubject": "学科", "vCatSchool": "校园生活", "vTapHint": "点击卡片听日语读音，再点“就选这个！”确认。", "vBtnConfirm": "就选这个！", "vBtnReplay": "重听所选", "vCombo": "连对", "vFeedbackInit": "请先点击日语卡片听发音。", "vFeedbackPicked": "已选择！点击“就选这个！”核对答案。", "vFeedbackOk": "回答正确！", "vFeedbackGuide": "看着发光的卡片点一下听发音，再试一次吧！", "vFeedbackClear": "通关成功！获得了一颗星星！", "starNormalGot": "星星 +1!", "starGoldGot": "金星 +1!", "starRainbowGot": "彩虹星 +1!"}, "tl": {"actVocab": " (Mga Salita)", "dojoMenuLabel": "MENU NG KANA DOJO", "starTotalLabel": "Bituin", "scriptHiraSub": "Hiragana", "scriptKataSub": "Katakana", "vCatAll": "Lahat", "vCatGreet": "Pagbati", "vCatSubject": "Asignatura", "vCatSchool": "Paaralan", "vTapHint": "Pindutin ang card para marinig, tapos pindutin ang Piliin ito!", "vBtnConfirm": "Piliin ito!", "vBtnReplay": "Pakinggan muli", "vCombo": "Sunod-sunod", "vFeedbackInit": "Pindutin muna ang card para makinig.", "vFeedbackPicked": "Napili na! Pindutin ang 'Piliin ito!' para suriin.", "vFeedbackOk": "Tama!", "vFeedbackGuide": "Tingnan ang umiilaw na card, pindutin at subukan muli!", "vFeedbackClear": "Tapos na! May dagdag kang bituin!", "starNormalGot": "Bituin +1!", "starGoldGot": "Gintong Bituin +1!", "starRainbowGot": "Bahaghari Bituin +1!"}, "pt": {"actVocab": " (Palavras)", "dojoMenuLabel": "MENU KANA DOJO", "starTotalLabel": "Estrelas", "scriptHiraSub": "Hiragana", "scriptKataSub": "Katakana", "vCatAll": "Todos", "vCatGreet": "Saudações", "vCatSubject": "Matérias", "vCatSchool": "Escola", "vTapHint": "Toque no cartão para ouvir, depois clique em Escolher este!", "vBtnConfirm": "Escolher este!", "vBtnReplay": "Ouvir escolha", "vCombo": "Sequência", "vFeedbackInit": "Toque em um cartão em japonês para ouvir.", "vFeedbackPicked": "Selecionado! Clique em 'Escolher este!' para conferir.", "vFeedbackOk": "Correto!", "vFeedbackGuide": "Veja o cartão brilhando, toque para ouvir e tente de novo!", "vFeedbackClear": "Fase concluída! Você ganhou uma estrela!", "starNormalGot": "Estrela +1!", "starGoldGot": "Estrela de Ouro +1!", "starRainbowGot": "Estrela Arco-Íris +1!"}, "es": {"actVocab": " (Palabras)", "dojoMenuLabel": "MENÚ KANA DOJO", "starTotalLabel": "Estrellas", "scriptHiraSub": "Hiragana", "scriptKataSub": "Katakana", "vCatAll": "Todos", "vCatGreet": "Saludos", "vCatSubject": "Materias", "vCatSchool": "Escuela", "vTapHint": "Toca una tarjeta para escuchar y luego pulsa ¡Elegir esta!", "vBtnConfirm": "¡Elegir esta!", "vBtnReplay": "Oír elegida", "vCombo": "Racha", "vFeedbackInit": "Toca una tarjeta en japonés para escuchar primero.", "vFeedbackPicked": "¡Seleccionada! Pulsa '¡Elegir esta!' para comprobar.", "vFeedbackOk": "¡Correcto!", "vFeedbackGuide": "¡Mira la tarjeta que brilla, tócala y vuelve a intentar!", "vFeedbackClear": "¡Nivel completado! ¡Ganaste una estrella!", "starNormalGot": "¡Estrella +1!", "starGoldGot": "¡Estrella de Oro +1!", "starRainbowGot": "¡Estrella Arcoíris +1!"}};
+      Object.keys(EXTRA_I18N).forEach((lc) => { if (I18N[lc]) Object.assign(I18N[lc], EXTRA_I18N[lc]); });
+      const EXTRA_SVGS = {"bow": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#fef3c7\"/><circle cx=\"32\" cy=\"22\" r=\"9\" fill=\"#fde68a\" stroke=\"#0f172a\" stroke-width=\"2.2\"/><path d=\"M18 52c2-11 7-17 14-17s12 6 14 17H18z\" fill=\"#0f766e\" stroke=\"#0f172a\" stroke-width=\"2.2\"/><path d=\"M26 24c2 2.5 10 2.5 12 0\" stroke=\"#0f172a\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M12 18l5 3M52 18l-5 3\" stroke=\"#d97706\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg>", "bye": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#ffedd5\"/><circle cx=\"32\" cy=\"44\" r=\"14\" fill=\"#fb923c\" stroke=\"#ea580c\" stroke-width=\"2.2\"/><path d=\"M6 46h52\" stroke=\"#9a3412\" stroke-width=\"3.5\"/><path d=\"M20 26l4-10M32 22V10M44 26l-4-10\" stroke=\"#ea580c\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></svg>", "heart": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#ffe4e6\"/><path d=\"M32 52C32 52 12 39 12 24a11 11 0 0 1 20-6 11 11 0 0 1 20 6c0 15-20 28-20 28z\" fill=\"#f43f5e\" stroke=\"#0f172a\" stroke-width=\"2.3\"/><path d=\"M21 22a4 4 0 0 1 5-3\" stroke=\"#ffffff\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>", "sorry": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#e0e7ff\"/><circle cx=\"32\" cy=\"30\" r=\"16\" fill=\"#fde68a\" stroke=\"#0f172a\" stroke-width=\"2.3\"/><path d=\"M23 27l5 2M41 27l-5 2\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M27 38c2-2 8-2 10 0\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M47 16c2 4 4 7 4 9a4 4 0 0 1-8 0c0-2 2-5 4-9z\" fill=\"#38bdf8\" stroke=\"#0284c7\" stroke-width=\"1.8\"/></svg>", "meal": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#fef3c7\"/><path d=\"M12 34h40c0 12-9 18-20 18s-20-6-20-18z\" fill=\"#ef4444\" stroke=\"#0f172a\" stroke-width=\"2.3\"/><path d=\"M16 34c2-8 8-12 16-12s14 4 16 12H16z\" fill=\"#ffffff\" stroke=\"#0f172a\" stroke-width=\"2\"/><line x1=\"14\" y1=\"16\" x2=\"48\" y2=\"22\" stroke=\"#92400e\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"14\" y1=\"22\" x2=\"48\" y2=\"26\" stroke=\"#92400e\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>", "emptybowl": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#dcfce7\"/><path d=\"M14 32h36c0 12-8 18-18 18s-18-6-18-18z\" fill=\"#ffffff\" stroke=\"#0f172a\" stroke-width=\"2.3\"/><ellipse cx=\"32\" cy=\"32\" rx=\"18\" ry=\"4\" fill=\"#f1f5f9\" stroke=\"#0f172a\" stroke-width=\"2\"/><path d=\"M22 18l3 4M32 14v5M42 18l-3 4\" stroke=\"#f59e0b\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>", "moon": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#1e293b\"/><path d=\"M38 14a18 18 0 1 0 12 31 14 14 0 1 1-12-31z\" fill=\"#fde047\" stroke=\"#f59e0b\" stroke-width=\"2\"/><circle cx=\"46\" cy=\"20\" r=\"2.2\" fill=\"#fef08a\"/><circle cx=\"50\" cy=\"29\" r=\"1.6\" fill=\"#fef08a\"/></svg>", "music": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#fce7f3\"/><path d=\"M24 46V20l22-5v26\" stroke=\"#db2777\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"20\" cy=\"46\" r=\"6\" fill=\"#f43f5e\" stroke=\"#0f172a\" stroke-width=\"2\"/><circle cx=\"42\" cy=\"41\" r=\"6\" fill=\"#f43f5e\" stroke=\"#0f172a\" stroke-width=\"2\"/></svg>", "math": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#dbeafe\"/><rect x=\"10\" y=\"10\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#3b82f6\" stroke=\"#0f172a\" stroke-width=\"2\"/><rect x=\"34\" y=\"10\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#ef4444\" stroke=\"#0f172a\" stroke-width=\"2\"/><rect x=\"10\" y=\"34\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#f59e0b\" stroke=\"#0f172a\" stroke-width=\"2\"/><rect x=\"34\" y=\"34\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#22c55e\" stroke=\"#0f172a\" stroke-width=\"2\"/><path d=\"M20 15v10M15 20h10M39 20h10M16 40l8 8M24 40l-8 8M39 44h10\" stroke=\"#ffffff\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></svg>", "english": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#e0f2fe\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#ffffff\" stroke=\"#0284c7\" stroke-width=\"2.6\"/><text x=\"32\" y=\"38\" text-anchor=\"middle\" fill=\"#0369a1\" font-size=\"16\" font-weight=\"900\" font-family=\"Noto Sans, sans-serif\">ABC</text></svg>", "cooking": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#ffedd5\"/><rect x=\"14\" y=\"28\" width=\"36\" height=\"20\" rx=\"5\" fill=\"#94a3b8\" stroke=\"#0f172a\" stroke-width=\"2.3\"/><line x1=\"10\" y1=\"28\" x2=\"54\" y2=\"28\" stroke=\"#0f172a\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M24 20c0-4 3-5 3-8M36 20c0-4 3-5 3-8\" stroke=\"#ea580c\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg>", "broom": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#dcfce7\"/><line x1=\"44\" y1=\"10\" x2=\"26\" y2=\"36\" stroke=\"#92400e\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M16 34l18 10-8 12-16-9 6-13z\" fill=\"#fbbf24\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/></svg>", "speaker": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#e0e7ff\"/><polygon points=\"14,26 24,26 38,14 38,50 24,38 14,38\" fill=\"#4f46e5\" stroke=\"#0f172a\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/><path d=\"M44 24a10 10 0 0 1 0 16M49 18a18 18 0 0 1 0 28\" stroke=\"#4f46e5\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>", "nurse": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#ffe4e6\"/><rect x=\"12\" y=\"16\" width=\"40\" height=\"34\" rx=\"6\" fill=\"#ffffff\" stroke=\"#0f172a\" stroke-width=\"2.3\"/><path d=\"M32 23v20M22 33h20\" stroke=\"#e11d48\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>", "library": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#fef3c7\"/><rect x=\"12\" y=\"14\" width=\"11\" height=\"36\" rx=\"2\" fill=\"#ef4444\" stroke=\"#0f172a\" stroke-width=\"2\"/><rect x=\"26\" y=\"12\" width=\"12\" height=\"38\" rx=\"2\" fill=\"#3b82f6\" stroke=\"#0f172a\" stroke-width=\"2\"/><rect x=\"41\" y=\"16\" width=\"11\" height=\"34\" rx=\"2\" fill=\"#22c55e\" stroke=\"#0f172a\" stroke-width=\"2\"/></svg>", "toilet": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#e0f2fe\"/><circle cx=\"22\" cy=\"20\" r=\"5\" fill=\"#2563eb\"/><rect x=\"17\" y=\"27\" width=\"10\" height=\"20\" rx=\"3\" fill=\"#2563eb\"/><circle cx=\"42\" cy=\"20\" r=\"5\" fill=\"#e11d48\"/><polygon points=\"42,27 34,47 50,47\" fill=\"#e11d48\"/></svg>", "playground": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#dcfce7\"/><rect x=\"8\" y=\"38\" width=\"48\" height=\"18\" rx=\"4\" fill=\"#fde68a\" stroke=\"#b45309\" stroke-width=\"2\"/><line x1=\"16\" y1=\"38\" x2=\"16\" y2=\"20\" stroke=\"#0f172a\" stroke-width=\"3\"/><line x1=\"48\" y1=\"38\" x2=\"48\" y2=\"20\" stroke=\"#0f172a\" stroke-width=\"3\"/><line x1=\"14\" y1=\"20\" x2=\"50\" y2=\"20\" stroke=\"#0f172a\" stroke-width=\"3\"/><circle cx=\"32\" cy=\"46\" r=\"5\" fill=\"#ef4444\" stroke=\"#0f172a\" stroke-width=\"1.8\"/></svg>", "entrance": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#ffedd5\"/><rect x=\"14\" y=\"14\" width=\"36\" height=\"38\" rx=\"3\" fill=\"#ffffff\" stroke=\"#92400e\" stroke-width=\"2.6\"/><line x1=\"32\" y1=\"14\" x2=\"32\" y2=\"52\" stroke=\"#92400e\" stroke-width=\"2.4\"/><rect x=\"20\" y=\"42\" width=\"8\" height=\"5\" rx=\"2\" fill=\"#3b82f6\"/><rect x=\"36\" y=\"42\" width=\"8\" height=\"5\" rx=\"2\" fill=\"#ef4444\"/></svg>", "lunch": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#fef3c7\"/><rect x=\"8\" y=\"16\" width=\"48\" height=\"32\" rx=\"5\" fill=\"#ffffff\" stroke=\"#0f172a\" stroke-width=\"2.3\"/><circle cx=\"22\" cy=\"34\" r=\"8\" fill=\"#fde68a\" stroke=\"#0f172a\" stroke-width=\"2\"/><circle cx=\"41\" cy=\"35\" r=\"7\" fill=\"#fb923c\" stroke=\"#0f172a\" stroke-width=\"2\"/><rect x=\"44\" y=\"19\" width=\"8\" height=\"11\" rx=\"1.5\" fill=\"#38bdf8\" stroke=\"#0f172a\" stroke-width=\"1.8\"/></svg>", "classroom": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"12\" fill=\"#ccfbf1\"/><rect x=\"12\" y=\"12\" width=\"40\" height=\"22\" rx=\"3\" fill=\"#14532d\" stroke=\"#92400e\" stroke-width=\"3\"/><rect x=\"16\" y=\"40\" width=\"14\" height=\"10\" rx=\"2\" fill=\"#d97706\" stroke=\"#0f172a\" stroke-width=\"2\"/><rect x=\"34\" y=\"40\" width=\"14\" height=\"10\" rx=\"2\" fill=\"#d97706\" stroke=\"#0f172a\" stroke-width=\"2\"/></svg>"};
+      Object.assign(WORD_SVGS, EXTRA_SVGS);
+      const VOCAB_ITEMS = [{"id": "ohayo", "cat": "greet", "jp": "おはよう", "romaji": "ohayou", "svg": "sun", "qJa": "<ruby>朝<rt>あさ</rt></ruby>の あいさつは？", "q": {"en": "What is the morning greeting?", "vi": "Lời chào buổi sáng là gì?", "zh": "早上的问候语是什么？", "tl": "Ano ang pagbati sa umaga?", "pt": "Qual é o cumprimento da manhã?", "es": "¿Cuál es el saludo de la mañana?"}, "m": {"en": "Good morning", "vi": "Chào buổi sáng", "zh": "早上好", "tl": "Magandang umaga", "pt": "Bom dia", "es": "Buenos días"}}, {"id": "konnichiwa", "cat": "greet", "jp": "こんにちは", "romaji": "konnichiwa", "svg": "bow", "qJa": "<ruby>昼<rt>ひる</rt></ruby>の あいさつは？", "q": {"en": "What is the daytime greeting (Hello)?", "vi": "Lời chào buổi trưa / Xin chào là gì?", "zh": "白天见面时怎么打招呼？", "tl": "Ano ang pagbati sa tanghali (Hello)?", "pt": "Qual é o cumprimento da tarde (Olá)?", "es": "¿Cuál es el saludo del día (Hola)?"}, "m": {"en": "Hello", "vi": "Xin chào", "zh": "你好", "tl": "Magandang araw / Hello", "pt": "Olá / Boa tarde", "es": "Hola / Buenas tardes"}}, {"id": "sayonara", "cat": "greet", "jp": "さようなら", "romaji": "sayounara", "svg": "bye", "qJa": "<ruby>帰<rt>かえ</rt></ruby>るときの あいさつは？", "q": {"en": "What do you say when going home (Goodbye)?", "vi": "Khi ra về (Tạm biệt) em nói gì?", "zh": "放学回家时说什么（再见）？", "tl": "Ano ang sinasabi kapag pauwi na (Paalam)?", "pt": "O que você diz ao ir para casa (Tchau)?", "es": "¿Qué dices al irte a casa (Adiós)?"}, "m": {"en": "Goodbye", "vi": "Tạm biệt", "zh": "再见", "tl": "Paalam", "pt": "Tchau / Adeus", "es": "Adiós"}}, {"id": "arigato", "cat": "greet", "jp": "ありがとう", "romaji": "arigatou", "svg": "heart", "qJa": "お<ruby>礼<rt>れい</rt></ruby>を いうときの ことばは？", "q": {"en": "How do you say 'Thank you'?", "vi": "Nói 'Cảm ơn' bằng tiếng Nhật thế nào?", "zh": "表示感谢（谢谢）时说什么？", "tl": "Paano sabihin ang 'Salamat'?", "pt": "Como se diz 'Obrigado(a)'?", "es": "¿Cómo se dice 'Gracias'?"}, "m": {"en": "Thank you", "vi": "Cảm ơn", "zh": "谢谢", "tl": "Salamat", "pt": "Obrigado(a)", "es": "Gracias"}}, {"id": "gomen", "cat": "greet", "jp": "ごめんなさい", "romaji": "gomennasai", "svg": "sorry", "qJa": "あやまるときの ことばは？", "q": {"en": "What do you say when apologizing (I'm sorry)?", "vi": "Khi xin lỗi em nói gì?", "zh": "道歉（对不起）时说什么？", "tl": "Ano ang sinasabi kapag humihingi ng tawad?", "pt": "O que você diz para pedir desculpas?", "es": "¿Qué dices para pedir perdón (Lo siento)?"}, "m": {"en": "I'm sorry", "vi": "Xin lỗi", "zh": "对不起", "tl": "Paumanhin / Sorry", "pt": "Desculpe", "es": "Lo siento / Perdón"}}, {"id": "itadakimasu", "cat": "greet", "jp": "いただきます", "romaji": "itadakimasu", "svg": "meal", "qJa": "ごはんを <ruby>食<rt>た</rt></ruby>べる <ruby>前<rt>まえ</rt></ruby>の ことばは？", "q": {"en": "What do you say before eating a meal?", "vi": "Trước khi ăn cơm em nói gì?", "zh": "吃饭前说什么？", "tl": "Ano ang sinasabi bago kumain?", "pt": "O que você diz antes de comer?", "es": "¿Qué dices antes de comer?"}, "m": {"en": "Thank you for the meal (before eating)", "vi": "Xin phép ăn cơm", "zh": "我开动了", "tl": "Kain na po (bago kumain)", "pt": "Obrigado pela refeição (antes)", "es": "Buen provecho (antes de comer)"}}, {"id": "gochisosama", "cat": "greet", "jp": "ごちそうさま", "romaji": "gochisousama", "svg": "emptybowl", "qJa": "ごはんを <ruby>食<rt>た</rt></ruby>べた あとの ことばは？", "q": {"en": "What do you say after finishing a meal?", "vi": "Sau khi ăn xong em nói gì?", "zh": "吃完饭后说什么？", "tl": "Ano ang sinasabi pagkatapos kumain?", "pt": "O que você diz depois de comer?", "es": "¿Qué dices después de comer?"}, "m": {"en": "Thank you for the meal (after eating)", "vi": "Cảm ơn vì bữa ăn (sau khi ăn)", "zh": "我吃饱了/谢谢款待", "tl": "Salamat sa pagkain (pagkatapos)", "pt": "Obrigado pela refeição (depois)", "es": "Gracias por la comida (después)"}}, {"id": "daijoubu", "cat": "greet", "jp": "だいじょうぶ", "romaji": "daijoubu", "svg": "ok", "qJa": "「<ruby>平気<rt>へいき</rt></ruby>だよ・OK」と つたえる ことばは？", "q": {"en": "How do you say 'I'm okay / All right'?", "vi": "Nói 'Không sao đâu / Ổn rồi' là gì?", "zh": "表示“没关系 / 可以”时说什么？", "tl": "Paano sabihin ang 'Ayos lang / Okay lang'?", "pt": "Como se diz 'Tudo bem / Estou bem'?", "es": "¿Cómo se dice 'Está bien / No pasa nada'?"}, "m": {"en": "It's okay / I'm fine", "vi": "Không sao đâu", "zh": "没关系", "tl": "Ayos lang", "pt": "Tudo bem", "es": "Está bien"}}, {"id": "onegaishimasu", "cat": "greet", "jp": "おねがいします", "romaji": "onegaishimasu", "svg": "bow", "qJa": "だれかに たのむときの ことばは？", "q": {"en": "How do you say 'Please' when asking a favor?", "vi": "Khi nhờ vả (Làm ơn / Xin nhờ) em nói gì?", "zh": "拜托别人（请多关照/请帮忙）时说什么？", "tl": "Ano ang sinasabi kapag humihingi ng pabor (Please)?", "pt": "Como se diz 'Por favor' ao pedir algo?", "es": "¿Cómo se dice 'Por favor' al pedir ayuda?"}, "m": {"en": "Please", "vi": "Làm ơn / Nhờ bạn nhé", "zh": "拜托了 / 请", "tl": "Pakiusap / Please", "pt": "Por favor", "es": "Por favor"}}, {"id": "wakarimashita", "cat": "greet", "jp": "わかりました", "romaji": "wakarimashita", "svg": "ok", "qJa": "「りかいできた！」と つたえる ことばは？", "q": {"en": "How do you say 'I understand / Got it'?", "vi": "Nói 'Em hiểu rồi' bằng tiếng Nhật là gì?", "zh": "表示“我明白了 / 知道了”时说什么？", "tl": "Paano sabihin ang 'Naintindihan ko po'?", "pt": "Como se diz 'Entendi'?", "es": "¿Cómo se dice 'Entendido / Lo entendí'?"}, "m": {"en": "I understand", "vi": "Em hiểu rồi", "zh": "明白了", "tl": "Naintindihan ko", "pt": "Entendi", "es": "Entendido"}}, {"id": "shitsurei", "cat": "greet", "jp": "しつれいします", "romaji": "shitsureishimasu", "svg": "room", "qJa": "<ruby>職員室<rt>しょくいんしつ</rt></ruby>に はいるときの ことばは？", "q": {"en": "What do you say when entering a room (Excuse me)?", "vi": "Khi bước vào phòng giáo viên (Xin phép) em nói gì?", "zh": "进办公室或房间时说什么（打扰了）？", "tl": "Ano ang sinasabi pagpasok sa silid (Excuse me)?", "pt": "O que você diz ao entrar numa sala (Com licença)?", "es": "¿Qué dices al entrar a una sala (Con permiso)?"}, "m": {"en": "Excuse me (entering)", "vi": "Xin phép (vào phòng)", "zh": "打扰了", "tl": "Makikiraan po / Excuse me", "pt": "Com licença", "es": "Con permiso"}}, {"id": "oyasumi", "cat": "greet", "jp": "おやすみなさい", "romaji": "oyasuminasai", "svg": "moon", "qJa": "<ruby>夜<rt>よる</rt></ruby> ねるときの あいさつは？", "q": {"en": "What do you say before sleeping (Good night)?", "vi": "Trước khi đi ngủ (Chúc ngủ ngon) em nói gì?", "zh": "晚上睡觉前说什么（晚安）？", "tl": "Ano ang pagbati bago matulog (Good night)?", "pt": "O que você diz antes de dormir (Boa noite)?", "es": "¿Qué dices antes de dormir (Buenas noches)?"}, "m": {"en": "Good night", "vi": "Chúc ngủ ngon", "zh": "晚安", "tl": "Magandang gabi", "pt": "Boa noite", "es": "Buenas noches"}}, {"id": "kokugo", "cat": "subject", "jp": "こくご", "romaji": "kokugo", "svg": "book", "qJa": "にほんごの <ruby>文章<rt>ぶんしょう</rt></ruby>や <ruby>漢字<rt>かんじ</rt></ruby>を まなぶ <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Japanese Language class?", "vi": "Môn Tiếng Nhật (Quốc ngữ) gọi là gì?", "zh": "学习日语和汉字的科目（语文/国语）是什么？", "tl": "Alin ang asignaturang Wikang Hapones (Japanese)?", "pt": "Qual matéria é Língua Japonesa?", "es": "¿Qué materia es Lengua Japonesa?"}, "m": {"en": "Japanese class", "vi": "Môn Quốc ngữ (Tiếng Nhật)", "zh": "国语（日语课）", "tl": "Wikang Hapones", "pt": "Língua Japonesa", "es": "Lengua Japonesa"}}, {"id": "sansuu", "cat": "subject", "jp": "さんすう", "romaji": "sansuu", "svg": "math", "qJa": "<ruby>計算<rt>けいさん</rt></ruby>や <ruby>図形<rt>ずけい</rt></ruby>を まなぶ <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Math?", "vi": "Môn Toán học gọi là gì?", "zh": "学习计算和图形的科目（数学/算数）是什么？", "tl": "Alin ang asignaturang Matematika (Math)?", "pt": "Qual matéria é Matemática?", "es": "¿Qué materia es Matemáticas?"}, "m": {"en": "Math", "vi": "Môn Toán", "zh": "算数 / 数学", "tl": "Matematika (Math)", "pt": "Matemática", "es": "Matemáticas"}}, {"id": "rika", "cat": "subject", "jp": "りか", "romaji": "rika", "svg": "science", "qJa": "<ruby>実験<rt>じっけん</rt></ruby>や <ruby>自然<rt>しぜん</rt></ruby>を まなぶ <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Science?", "vi": "Môn Khoa học (thí nghiệm, tự nhiên) là gì?", "zh": "做实验和学习自然的科目（科学/理科）是什么？", "tl": "Alin ang asignaturang Agham (Science)?", "pt": "Qual matéria é Ciências?", "es": "¿Qué materia es Ciencias Naturales?"}, "m": {"en": "Science", "vi": "Môn Khoa học", "zh": "科学 / 理科", "tl": "Agham (Science)", "pt": "Ciências", "es": "Ciencias"}}, {"id": "shakai", "cat": "subject", "jp": "しゃかい", "romaji": "shakai", "svg": "map", "qJa": "<ruby>地図<rt>ちず</rt></ruby>や まちの くらしを まなぶ <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Social Studies?", "vi": "Môn Xã hội (bản đồ, đời sống) gọi là gì?", "zh": "学习地图和社会的科目（社会课）是什么？", "tl": "Alin ang asignaturang Araling Panlipunan (Social Studies)?", "pt": "Qual matéria é Estudos Sociais?", "es": "¿Qué materia es Estudios Sociales?"}, "m": {"en": "Social Studies", "vi": "Môn Xã hội", "zh": "社会课", "tl": "Araling Panlipunan", "pt": "Estudos Sociais", "es": "Estudios Sociales"}}, {"id": "zukou", "cat": "subject", "jp": "ずこう", "romaji": "zukou", "svg": "art", "qJa": "<ruby>絵<rt>え</rt></ruby>をかいたり <ruby>工作<rt>こうさく</rt></ruby>したりする <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Arts & Crafts?", "vi": "Môn Mỹ thuật & Thủ công gọi là gì?", "zh": "画画和做手工的科目（美术手工）是什么？", "tl": "Alin ang asignaturang Sining (Arts & Crafts)?", "pt": "Qual matéria é Artes?", "es": "¿Qué materia es Arte y Manualidades?"}, "m": {"en": "Arts & Crafts", "vi": "Môn Mỹ thuật & Thủ công", "zh": "美术手工", "tl": "Sining (Art)", "pt": "Artes", "es": "Arte"}}, {"id": "ongaku", "cat": "subject", "jp": "おんがく", "romaji": "ongaku", "svg": "music", "qJa": "うたったり <ruby>楽器<rt>がっき</rt></ruby>を ひいたりする <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Music?", "vi": "Môn Âm nhạc gọi là gì?", "zh": "唱歌和演奏乐器的科目（音乐）是什么？", "tl": "Alin ang asignaturang Musika (Music)?", "pt": "Qual matéria é Música?", "es": "¿Qué materia es Música?"}, "m": {"en": "Music", "vi": "Môn Âm nhạc", "zh": "音乐", "tl": "Musika", "pt": "Música", "es": "Música"}}, {"id": "taiiku", "cat": "subject", "jp": "たいいく", "romaji": "taiiku", "svg": "soccer", "qJa": "からだを うごかす <ruby>運動<rt>うんどう</rt></ruby>の <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is P.E. (Physical Education)?", "vi": "Môn Thể dục gọi là gì?", "zh": "运动锻炼身体的科目（体育）是什么？", "tl": "Alin ang asignaturang P.E. (Edukasyong Pangkatawan)?", "pt": "Qual matéria é Educação Física?", "es": "¿Qué materia es Educación Física?"}, "m": {"en": "P.E. (Physical Education)", "vi": "Môn Thể dục", "zh": "体育", "tl": "P.E. (Physical Education)", "pt": "Educação Física", "es": "Educación Física"}}, {"id": "doutoku", "cat": "subject", "jp": "どうとく", "romaji": "doutoku", "svg": "heart", "qJa": "こころや やさしさについて <ruby>考<rt>かんが</rt></ruby>える <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Moral Education?", "vi": "Môn Đạo đức gọi là gì?", "zh": "学习品德与善良的科目（道德）是什么？", "tl": "Alin ang asignaturang Edukasyon sa Pagpapakatao (Moral)?", "pt": "Qual matéria é Educação Moral?", "es": "¿Qué materia es Educación Moral / Ética?"}, "m": {"en": "Moral Education", "vi": "Môn Đạo đức", "zh": "道德课", "tl": "Moral Education", "pt": "Educação Moral", "es": "Ética / Moral"}}, {"id": "gaikokugo", "cat": "subject", "jp": "がいこくご", "romaji": "gaikokugo", "svg": "english", "qJa": "えいごなどを まなぶ <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Foreign Language (English)?", "vi": "Môn Ngoại ngữ (Tiếng Anh) gọi là gì?", "zh": "学习英语等的科目（外语课）是什么？", "tl": "Alin ang asignaturang Wikang Banyaga (English)?", "pt": "Qual matéria é Língua Estrangeira (Inglês)?", "es": "¿Qué materia es Idioma Extranjero (Inglés)?"}, "m": {"en": "Foreign Language (English)", "vi": "Môn Ngoại ngữ (Tiếng Anh)", "zh": "外语（英语）", "tl": "Foreign Language (English)", "pt": "Língua Estrangeira", "es": "Idioma Extranjero"}}, {"id": "kateika", "cat": "subject", "jp": "かていか", "romaji": "kateika", "svg": "cooking", "qJa": "<ruby>料理<rt>りょうり</rt></ruby>や さいほうを まなぶ <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Home Economics (cooking & sewing)?", "vi": "Môn Gia đình (nấu ăn, khâu vá) gọi là gì?", "zh": "学习做饭和缝纫的科目（家政课）是什么？", "tl": "Alin ang asignaturang Home Economics (pagluluto/pananahi)?", "pt": "Qual matéria é Economia Doméstica?", "es": "¿Qué materia es Economía Doméstica?"}, "m": {"en": "Home Economics", "vi": "Môn Gia đình (Kỹ thuật)", "zh": "家政课", "tl": "Home Economics", "pt": "Economia Doméstica", "es": "Economía Doméstica"}}, {"id": "kyuushoku", "cat": "school", "jp": "きゅうしょく", "romaji": "kyuushoku", "svg": "lunch", "qJa": "がっこうの おひるごはんは？", "q": {"en": "What is 'School Lunch' in Japanese?", "vi": "Bữa ăn trưa ở trường gọi là gì?", "zh": "学校的营养午餐叫什么？", "tl": "Ano ang 'Tanghalian sa Paaralan' (School lunch)?", "pt": "Como se chama o 'Almoço Escolar'?", "es": "¿Cómo se llama el 'Almuerzo Escolar'?"}, "m": {"en": "School lunch", "vi": "Bữa trưa ở trường", "zh": "学校午餐", "tl": "School lunch", "pt": "Merenda / Almoço escolar", "es": "Almuerzo escolar"}}, {"id": "souji", "cat": "school", "jp": "そうじ", "romaji": "souji", "svg": "broom", "qJa": "きょうしつを きれいにする ことは？", "q": {"en": "What is 'Cleaning' in Japanese?", "vi": "Việc dọn dẹp vệ sinh lớp học gọi là gì?", "zh": "打扫教室卫生叫什么？", "tl": "Ano ang 'Paglilinis' (Cleaning)?", "pt": "Como se chama 'Limpeza'?", "es": "¿Cómo se llama 'Limpieza'?"}, "m": {"en": "Cleaning", "vi": "Dọn vệ sinh", "zh": "打扫卫生", "tl": "Paglilinis", "pt": "Limpeza", "es": "Limpieza"}}, {"id": "housou", "cat": "school", "jp": "ほうそう", "romaji": "housou", "svg": "speaker", "qJa": "スピーカーから ながれる おしらせは？", "q": {"en": "What is a 'School Broadcast / Announcement'?", "vi": "Thông báo phát qua loa trường gọi là gì?", "zh": "学校喇叭里的广播叫什么？", "tl": "Ano ang 'Anunsyo sa speaker' (Broadcast)?", "pt": "Como se chama o 'Aviso no alto-falante'?", "es": "¿Cómo se llama el 'Anuncio por altavoz'?"}, "m": {"en": "Broadcast / Announcement", "vi": "Phát thanh / Thông báo loa", "zh": "广播", "tl": "Broadcast / Anunsyo", "pt": "Transmissão / Aviso", "es": "Transmisión / Aviso"}}, {"id": "yasumijikan", "cat": "school", "jp": "やすみじかん", "romaji": "yasumijikan", "svg": "recess", "qJa": "<ruby>授業<rt>じゅぎょう</rt></ruby>の あいだに あそべる じかんは？", "q": {"en": "What is 'Recess / Break time'?", "vi": "Giờ ra chơi giữa các tiết học gọi là gì?", "zh": "课间休息时间叫什么？", "tl": "Ano ang 'Oras ng recess / pahinga'?", "pt": "Como se chama o 'Recreio / Intervalo'?", "es": "¿Cómo se llama el 'Recreo / Descanso'?"}, "m": {"en": "Recess / Break time", "vi": "Giờ ra chơi", "zh": "课间休息", "tl": "Recess / Break", "pt": "Recreio", "es": "Recreo"}}, {"id": "shukudai", "cat": "school", "jp": "しゅくだい", "romaji": "shukudai", "svg": "homework", "qJa": "いえで やってくる べんきょうは？", "q": {"en": "What is 'Homework' in Japanese?", "vi": "Bài tập về nhà gọi là gì?", "zh": "在家里做的家庭作业叫什么？", "tl": "Ano ang 'Takdang-aralin' (Homework)?", "pt": "Como se chama 'Tarefa de casa'?", "es": "¿Cómo se llama 'Tarea'?"}, "m": {"en": "Homework", "vi": "Bài tập về nhà", "zh": "家庭作业", "tl": "Takdang-aralin", "pt": "Tarefa de casa", "es": "Tarea"}}, {"id": "renrakucho", "cat": "school", "jp": "れんらくちょう", "romaji": "renrakuchou", "svg": "renrakucho", "qJa": "もちものや <ruby>予定<rt>よてい</rt></ruby>を かく ノートは？", "q": {"en": "What is the 'Communication Notebook'?", "vi": "Sổ liên lạc ghi dặn dò gọi là gì?", "zh": "记录通知和携带物品的联系本叫什么？", "tl": "Ano ang 'Kuwaderno ng paalala' (Communication notebook)?", "pt": "Como se chama o 'Caderno de recados'?", "es": "¿Cómo se llama el 'Cuaderno de avisos'?"}, "m": {"en": "Communication notebook", "vi": "Sổ liên lạc", "zh": "联系本", "tl": "Kuwaderno ng paalala", "pt": "Caderno de recados", "es": "Cuaderno de avisos"}}, {"id": "taiikukan", "cat": "school", "jp": "たいいくかん", "romaji": "taiikukan", "svg": "gym", "qJa": "みんなで うんどうや <ruby>集会<rt>しゅうかい</rt></ruby>を する ところは？", "q": {"en": "What is the 'School Gym'?", "vi": "Nhà thể chất gọi là gì?", "zh": "学校的体育馆叫什么？", "tl": "Ano ang 'Gym' ng paaralan?", "pt": "Como se chama o 'Ginásio'?", "es": "¿Cómo se llama el 'Gimnasio'?"}, "m": {"en": "Gymnasium", "vi": "Nhà thể chất", "zh": "体育馆", "tl": "Gym", "pt": "Ginásio", "es": "Gimnasio"}}, {"id": "hokenshitsu", "cat": "school", "jp": "ほけんしつ", "romaji": "hokenshitsu", "svg": "nurse", "qJa": "けがや びょうきのときに いく へやは？", "q": {"en": "What is the 'Nurse's Office / Infirmary'?", "vi": "Phòng y tế trường học gọi là gì?", "zh": "受伤或不舒服时去的保健室叫什么？", "tl": "Ano ang 'Clinic / Nurse's office' ng paaralan?", "pt": "Como se chama a 'Enfermaria'?", "es": "¿Cómo se llama la 'Enfermería'?"}, "m": {"en": "Nurse's office", "vi": "Phòng y tế", "zh": "保健室", "tl": "Clinic / Nurse's office", "pt": "Enfermaria", "es": "Enfermería"}}, {"id": "toshoshitsu", "cat": "school", "jp": "としょしつ", "romaji": "toshoshitsu", "svg": "library", "qJa": "たくさんの ほんが ある へやは？", "q": {"en": "What is the 'School Library'?", "vi": "Thư viện trường học gọi là gì?", "zh": "有很多书的图书室叫什么？", "tl": "Ano ang 'Aklatan / Library' ng paaralan?", "pt": "Como se chama a 'Biblioteca'?", "es": "¿Cómo se llama la 'Biblioteca'?"}, "m": {"en": "Library", "vi": "Thư viện", "zh": "图书室", "tl": "Library", "pt": "Biblioteca", "es": "Biblioteca"}}, {"id": "shokuinshitsu", "cat": "school", "jp": "しょくいんしつ", "romaji": "shokuinshitsu", "svg": "teacher", "qJa": "せんせいたちが いる へやは？", "q": {"en": "What is the 'Teachers' Room'?", "vi": "Phòng giáo viên gọi là gì?", "zh": "老师们办公的教职工室叫什么？", "tl": "Ano ang 'Faculty room / Teachers' room'?", "pt": "Como se chama a 'Sala dos professores'?", "es": "¿Cómo se llama la 'Sala de profesores'?"}, "m": {"en": "Teachers' room", "vi": "Phòng giáo viên", "zh": "教职工室", "tl": "Teachers' room", "pt": "Sala dos professores", "es": "Sala de profesores"}}, {"id": "kyoushitsu", "cat": "school", "jp": "きょうしつ", "romaji": "kyoushitsu", "svg": "classroom", "qJa": "いつも べんきょうする じぶんの へやは？", "q": {"en": "What is a 'Classroom'?", "vi": "Phòng học (Lớp học) gọi là gì?", "zh": "平时上课的教室叫什么？", "tl": "Ano ang 'Silid-aralan' (Classroom)?", "pt": "Como se chama a 'Sala de aula'?", "es": "¿Cómo se llama el 'Salón de clases / Aula'?"}, "m": {"en": "Classroom", "vi": "Lớp học", "zh": "教室", "tl": "Classroom", "pt": "Sala de aula", "es": "Aula"}}, {"id": "koutei", "cat": "school", "jp": "こうてい", "romaji": "koutei", "svg": "playground", "qJa": "そとで はしったり あそんだりする ひろばは？", "q": {"en": "What is the 'Schoolyard / Playground'?", "vi": "Sân trường gọi là gì?", "zh": "在室外跑步玩耍的操场叫什么？", "tl": "Ano ang 'Palatuntunan / Playground' ng paaralan?", "pt": "Como se chama o 'Pátio / Quadra'?", "es": "¿Cómo se llama el 'Patio de la escuela'?"}, "m": {"en": "Schoolyard", "vi": "Sân trường", "zh": "操场", "tl": "Schoolyard / Playground", "pt": "Pátio", "es": "Patio escolar"}}, {"id": "genkan", "cat": "school", "jp": "げんかん", "romaji": "genkan", "svg": "entrance", "qJa": "くつを はきかえる いりぐちは？", "q": {"en": "What is the 'Entrance' (where you change shoes)?", "vi": "Lối vào trường (chỗ thay giày) gọi là gì?", "zh": "换鞋子的学校入口（玄关）叫什么？", "tl": "Ano ang 'Pasukan' (kung saan nagpapalit ng sapatos)?", "pt": "Como se chama a 'Entrada' (onde troca o calçado)?", "es": "¿Cómo se llama la 'Entrada' (donde se cambian los zapatos)?"}, "m": {"en": "Entrance", "vi": "Lối vào (chỗ để giày)", "zh": "入口 / 玄关", "tl": "Entrance", "pt": "Entrada", "es": "Entrada"}}, {"id": "toire", "cat": "school", "jp": "トイレ", "romaji": "toire", "svg": "toilet", "qJa": "おてあらいは？", "q": {"en": "What is the 'Restroom / Toilet'?", "vi": "Nhà vệ sinh gọi là gì?", "zh": "洗手间 / 厕所叫什么？", "tl": "Ano ang 'Palikuran / CR / Toilet'?", "pt": "Como se chama o 'Banheiro'?", "es": "¿Cómo se llama el 'Baño'?"}, "m": {"en": "Restroom / Toilet", "vi": "Nhà vệ sinh", "zh": "洗手间 / 厕所", "tl": "CR / Toilet", "pt": "Banheiro", "es": "Baño"}}];
+
       const BASE_PATHS = {
         // --- ひらがな (48字) ---
         'あ': ['M 24 28 Q 48 26 72 24', 'M 47 14 Q 44 48 48 82', 'M 64 40 Q 48 74 26 74 Q 18 62 32 50 Q 54 40 74 52 Q 84 66 64 82'],
@@ -2705,6 +3392,16 @@
           this.beep(659.25, 0.1, 0.1, 'triangle', 0.11);
           this.beep(783.99, 0.2, 0.1, 'triangle', 0.11);
           this.beep(1046.5, 0.3, 0.26, 'triangle', 0.13);
+        },
+        gold() {
+          this.beep(587.33, 0, 0.08, 'sine', 0.11);
+          this.beep(739.99, 0.08, 0.08, 'sine', 0.11);
+          this.beep(880.00, 0.16, 0.10, 'triangle', 0.12);
+          this.beep(1174.66, 0.25, 0.22, 'triangle', 0.13);
+        },
+        rainbow() {
+          const seq = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.5, 1318.5];
+          seq.forEach((f, i) => this.beep(f, i * 0.06, 0.15, 'triangle', 0.12));
         }
       };
 
@@ -2823,11 +3520,13 @@
       const STORE_LANG = 'kana_dojo_lang_v1';
       const $ = (id) => document.getElementById(id);
 
-      const STAR_SVG = `<svg viewBox="0 0 36 36" fill="none"><polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="#FBBF24" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/></svg>`;
+      const STAR_SVG = `<svg viewBox="0 0 36 36" fill="none"><polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="#FBBF24" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+      const STAR_GOLD_SVG = `<svg viewBox="0 0 36 36" fill="none"><polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="url(#grad-star-gold)" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/><circle cx="15" cy="13" r="2.2" fill="#FFFFFF" opacity="0.9"/></svg>`;
+      const STAR_RAINBOW_SVG = `<svg viewBox="0 0 36 36" fill="none"><polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="url(#grad-star-rainbow)" stroke="#581C87" stroke-width="2.2" stroke-linejoin="round"/><circle cx="15" cy="13" r="2.2" fill="#FFFFFF" opacity="0.95"/></svg>`;
 
       const State = {
         script: 'hira',       // 'hira' | 'kata'
-        activity: 'trace',    // 'trace' | 'listen' | 'match'
+        activity: 'trace',    // 'trace' | 'listen' | 'match' | 'vocab'
         lang: 'none',         // 'none' | 'en' | 'vi' | 'zh' | 'tl' | 'pt' | 'es'
         missionIdx: 0,
         charIdx: 0,
@@ -2840,6 +3539,9 @@
           hiraMissionsCleared: {},
           kataCharsDone: {},
           kataMissionsCleared: {},
+          kanaStars: { hira: {}, kata: {} },
+          vocabStars: 0,
+          vocabClears: 0,
           karutaClears: 0,
           puzzlesCleared: {},
           reviewClears: 0,
@@ -2848,7 +3550,8 @@
         },
 
         lq: { items: [], idx: 0, current: null, answered: false },
-        mq: { items: [], idx: 0, current: null, answered: false }
+        mq: { items: [], idx: 0, current: null, answered: false },
+        vq: { cat: 'all', items: [], idx: 0, current: null, options: [], selectedIdx: -1, answered: false, combo: 0 }
       };
 
       let toastTimer = null;
@@ -2873,6 +3576,13 @@
               State.progress = Object.assign(State.progress, p);
               if (!State.progress.kataCharsDone) State.progress.kataCharsDone = {};
               if (!State.progress.kataMissionsCleared) State.progress.kataMissionsCleared = {};
+              if (!State.progress.kanaStars || typeof State.progress.kanaStars !== 'object') {
+                State.progress.kanaStars = { hira: {}, kata: {} };
+              }
+              if (!State.progress.kanaStars.hira) State.progress.kanaStars.hira = {};
+              if (!State.progress.kanaStars.kata) State.progress.kanaStars.kata = {};
+              if (typeof State.progress.vocabStars !== 'number') State.progress.vocabStars = 0;
+              if (typeof State.progress.vocabClears !== 'number') State.progress.vocabClears = 0;
             }
           }
           const savedLang = localStorage.getItem(STORE_LANG);
@@ -2906,6 +3616,89 @@
       function getClearedMissionsMap() {
         return State.script === 'hira' ? State.progress.hiraMissionsCleared : State.progress.kataMissionsCleared;
       }
+      function ensureCharStarRecord(script, ch) {
+        if (!State.progress.kanaStars) State.progress.kanaStars = { hira: {}, kata: {} };
+        if (!State.progress.kanaStars[script]) State.progress.kanaStars[script] = {};
+        const map = State.progress.kanaStars[script];
+        const doneMap = script === 'hira' ? State.progress.hiraCharsDone : State.progress.kataCharsDone;
+        if (!map[ch]) {
+          map[ch] = { normal: doneMap[ch] ? 1 : 0, gold: 0, rainbow: 0 };
+        }
+        return map[ch];
+      }
+
+      function getCharStarTotals(script, ch) {
+        const rec = ensureCharStarRecord(script, ch);
+        const total = (rec.normal || 0) + (rec.gold || 0) + (rec.rainbow || 0);
+        return { normal: rec.normal || 0, gold: rec.gold || 0, rainbow: rec.rainbow || 0, total: total };
+      }
+
+      function awardCharStar(ch) {
+        const doneMap = getDoneCharsMap();
+        doneMap[ch] = true;
+        const rec = ensureCharStarRecord(State.script, ch);
+        let tier = 'normal';
+        if (State.guideLevel === 'blank') {
+          rec.rainbow = (rec.rainbow || 0) + 1;
+          tier = 'rainbow';
+        } else if (State.guideLevel === 'faint') {
+          rec.gold = (rec.gold || 0) + 1;
+          tier = 'gold';
+        } else {
+          rec.normal = (rec.normal || 0) + 1;
+          tier = 'normal';
+        }
+        saveProgress();
+        updateStarSummary();
+        return tier;
+      }
+
+      function updateStarSummary() {
+        let sumN = 0, sumG = 0, sumR = 0;
+        ['hira', 'kata'].forEach((sc) => {
+          const seen = {};
+          const doneMap = sc === 'hira' ? State.progress.hiraCharsDone : State.progress.kataCharsDone;
+          const starMap = (State.progress.kanaStars && State.progress.kanaStars[sc]) || {};
+          Object.keys(starMap).forEach((k) => {
+            seen[k] = true;
+            sumN += starMap[k].normal || 0;
+            sumG += starMap[k].gold || 0;
+            sumR += starMap[k].rainbow || 0;
+          });
+          Object.keys(doneMap || {}).forEach((k) => {
+            if (doneMap[k] && !seen[k]) sumN += 1;
+          });
+        });
+        sumG += (State.progress.vocabStars || 0);
+        const elN = $('sum-star-normal');
+        const elG = $('sum-star-gold');
+        const elR = $('sum-star-rainbow');
+        if (elN) elN.textContent = String(sumN);
+        if (elG) elG.textContent = String(sumG);
+        if (elR) elR.textContent = String(sumR);
+      }
+
+      function buildCharStarsHtml(rec) {
+        if (!rec || rec.total <= 0) return '';
+        const list = [];
+        for (let i = 0; i < rec.rainbow && list.length < 5; i++) list.push(STAR_RAINBOW_SVG);
+        for (let i = 0; i < rec.gold && list.length < 5; i++) list.push(STAR_GOLD_SVG);
+        for (let i = 0; i < rec.normal && list.length < 5; i++) list.push(STAR_SVG);
+        if (rec.total <= 5) {
+          return `<span class="char-stars-row" aria-label="ほし${rec.total}こ">${list.join('')}</span>`;
+        }
+        const topSvg = rec.rainbow > 0 ? STAR_RAINBOW_SVG : (rec.gold > 0 ? STAR_GOLD_SVG : STAR_SVG);
+        return `<span class="char-stars-row" aria-label="ほし${rec.total}こ">${list.slice(0, 3).join('')}${topSvg}<span class="char-star-count">×${rec.total}</span></span>`;
+      }
+
+      // A案表示ヘルパー：外国語選択時は外国語を大きくメイン表示＋下に日本語ルビ併記
+      function aPlanHtml(foreignText, jpHtml) {
+        if (State.lang !== 'none' && foreignText) {
+          return `<span class="a-main sub-lang">${foreignText}</span><span class="a-sub">${jpHtml}</span>`;
+        }
+        return `<span class="a-main">${jpHtml}</span>`;
+      }
+
 
       function speakKanaChar(item) {
         if (item.c === 'っ' || item.c === 'ッ') {
@@ -2982,6 +3775,8 @@
             $('mq-feedback-text').innerHTML = biHtml('おなじ おとの もじを えらぼう', 'mqInit');
           }
         }
+        renderVocabChrome();
+        if (State.activity === 'vocab') renderVocabCurrentUI();
       }
 
       /* ====================================================================
@@ -3180,14 +3975,16 @@
             State.strokeStep += 1;
             renderTraceBoard();
             if (State.strokeStep >= strokes.length) {
-              const doneMap = getDoneCharsMap();
-              doneMap[ch.c] = true;
-              saveProgress();
-              Sound.ok();
+              const tier = awardCharStar(ch.c);
+              if (tier === 'rainbow') Sound.rainbow();
+              else if (tier === 'gold') Sound.gold();
+              else Sound.ok();
               renderCharGrid();
               speakKanaChar(ch);
-              const subComp = t('toastComplete');
-              showToast(subComp ? `「${ch.c}」かんせい！ / ${subComp}` : `「${ch.c}」かんせい！`);
+              const jpMsg = tier === 'rainbow' ? `「${ch.c}」にじいろの ほし ゲット！` : (tier === 'gold' ? `「${ch.c}」きんの ほし ゲット！` : `「${ch.c}」ほし ゲット！`);
+              const subKey = tier === 'rainbow' ? 'starRainbowGot' : (tier === 'gold' ? 'starGoldGot' : 'starNormalGot');
+              const subMsg = t(subKey);
+              showToast(subMsg ? `${jpMsg} / ${subMsg}` : jpMsg);
             } else {
               Sound.step(finishedIdx);
             }
@@ -3269,17 +4066,20 @@
         let doneCount = 0;
 
         m.chars.forEach((item, idx) => {
-          const isDone = Boolean(doneMap[item.c]);
+          const stars = getCharStarTotals(State.script, item.c);
+          const isDone = Boolean(doneMap[item.c]) || stars.total > 0;
           if (isDone) doneCount++;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'btn char-btn';
           if (idx === State.charIdx) btn.classList.add('is-active');
           if (isDone) btn.classList.add('is-done');
+          if (stars.rainbow > 0) btn.classList.add('has-rainbow');
+          else if (stars.gold > 0) btn.classList.add('has-gold');
           btn.innerHTML = `
             <span class="char-btn-glyph">${item.c}</span>
             <span class="char-btn-romaji">${item.r}</span>
-            ${isDone ? `<span class="char-done-badge">${STAR_SVG}</span>` : ''}
+            ${buildCharStarsHtml(stars)}
           `;
           btn.addEventListener('click', () => {
             Sound.tap();
@@ -3308,8 +4108,8 @@
 
         $('pair-glyph-box').textContent = ch.pair;
         $('pair-label').innerHTML = State.script === 'hira'
-          ? 'おなじ<ruby>音<rt>おと</rt></ruby>の カタカナ'
-          : 'おなじ<ruby>音<rt>おと</rt></ruby>の ひらがな';
+          ? 'おなじ<ruby>音<rt>おと</rt></ruby>の <ruby>カタカナ<rt>ア・イ・ウ</rt></ruby>'
+          : 'おなじ<ruby>音<rt>おと</rt></ruby>の <ruby>ひらがな<rt>あ・い・う</rt></ruby>';
 
         $('tip-jp').textContent = ch.tipJa;
         const pack = I18N[State.lang] || I18N.none;
@@ -3418,9 +4218,9 @@
         $('mq-progress-fill').style.width = Math.round((q.idx / q.items.length) * 100) + '%';
         $('mq-progress-text').textContent = (q.idx + 1) + ' / ' + q.items.length;
         $('mq-source-glyph').textContent = q.current.c;
-        $('mq-prompt-jp').textContent = State.script === 'hira'
-          ? 'おなじ おとの カタカナは どれ？'
-          : 'おなじ おとの ひらがなは どれ？';
+        $('mq-prompt-jp').innerHTML = State.script === 'hira'
+          ? 'おなじ おとの <ruby>カタカナ<rt>ア・イ・ウ</rt></ruby>は どれ？'
+          : 'おなじ おとの <ruby>ひらがな<rt>あ・い・う</rt></ruby>は どれ？';
         $('mq-feedback').className = 'quiz-feedback';
         $('mq-feedback-text').innerHTML = biHtml('おなじ おとの もじを えらぼう', 'mqInit');
         $('btn-mq-next').style.display = 'none';
@@ -3462,6 +4262,191 @@
         }
       }
 
+
+      /* ====================================================================
+         10-B. ④ 基本用語クイズ（2段階操作：タップ発声 ➔ これにする！ / A案）
+         ==================================================================== */
+      const SPK_ICON_SVG = `<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
+
+      function renderVocabChrome() {
+        const catDefs = [
+          { id: 'all', key: 'vCatAll', jp: 'すべて' },
+          { id: 'greet', key: 'vCatGreet', jp: 'あいさつ' },
+          { id: 'subject', key: 'vCatSubject', jp: '<ruby>教科<rt>きょうか</rt></ruby>' },
+          { id: 'school', key: 'vCatSchool', jp: '<ruby>学校生活<rt>がっこうせいかつ</rt></ruby>' }
+        ];
+        catDefs.forEach((c) => {
+          const el = $('vcat-' + c.id);
+          if (!el) return;
+          el.innerHTML = aPlanHtml(t(c.key), c.jp);
+          el.classList.toggle('is-active', State.vq.cat === c.id);
+        });
+        const hintEl = $('vq-tap-hint-text');
+        if (hintEl) {
+          hintEl.innerHTML = State.lang !== 'none'
+            ? `${t('vTapHint')} <span style="opacity:0.78;font-weight:700;">（カードを おして おとを きこう）</span>`
+            : 'カードを おして おとを きいてから「これにする！」を おそう';
+        }
+        const comboEl = $('vq-combo-text');
+        if (comboEl) {
+          const cSub = t('vCombo');
+          comboEl.textContent = cSub ? `${cSub}: ${State.vq.combo}` : `${State.vq.combo}れんぞく`;
+        }
+        const btnConf = $('btn-vq-confirm');
+        if (btnConf) {
+          btnConf.innerHTML = `<span class="a-stack">${aPlanHtml(t('vBtnConfirm'), 'これにする！')}</span>`;
+        }
+      }
+
+      function startVocabQuiz(cat) {
+        if (cat) State.vq.cat = cat;
+        const pool = State.vq.cat === 'all'
+          ? VOCAB_ITEMS
+          : VOCAB_ITEMS.filter((it) => it.cat === State.vq.cat);
+        const picked = shuffle(pool).slice(0, 5);
+        State.vq.items = picked;
+        State.vq.idx = 0;
+        State.vq.current = null;
+        State.vq.options = [];
+        State.vq.selectedIdx = -1;
+        State.vq.answered = false;
+        renderVocabChrome();
+        loadVocabQuestion();
+      }
+
+      function loadVocabQuestion() {
+        const q = State.vq;
+        if (q.idx >= q.items.length) {
+          State.progress.vocabClears = (State.progress.vocabClears || 0) + 1;
+          State.progress.vocabStars = (State.progress.vocabStars || 0) + 1;
+          saveProgress();
+          updateStarSummary();
+          Sound.fanfare();
+          renderVocabCurrentUI();
+          return;
+        }
+        q.current = q.items[q.idx];
+        q.selectedIdx = -1;
+        q.answered = false;
+
+        // 同じカテゴリを優先して4択を生成（不足時は全体から補完）
+        const sameCat = VOCAB_ITEMS.filter((x) => x.id !== q.current.id && x.cat === q.current.cat);
+        const others = VOCAB_ITEMS.filter((x) => x.id !== q.current.id && x.cat !== q.current.cat);
+        const distractors = shuffle(sameCat).concat(shuffle(others)).slice(0, 3);
+        q.options = shuffle([q.current].concat(distractors));
+
+        renderVocabCurrentUI();
+      }
+
+      function renderVocabCurrentUI() {
+        const q = State.vq;
+        renderVocabChrome();
+        const bar = $('vq-action-bar');
+        const fb = $('vq-feedback-text');
+        const btnConf = $('btn-vq-confirm');
+        const btnNext = $('btn-vq-next');
+
+        if (q.idx >= q.items.length && q.items.length > 0) {
+          $('vq-progress-fill').style.width = '100%';
+          $('vq-progress-text').textContent = 'CLEAR!';
+          bar.className = 'vocab-action-bar is-ok';
+          fb.innerHTML = aPlanHtml(t('vFeedbackClear'), '5もん クリア！きんの ほしを もらったよ！');
+          btnConf.style.display = 'none';
+          btnNext.style.display = 'inline-flex';
+          btnNext.innerHTML = `<span class="a-stack">${aPlanHtml(t('btnAgain').replace(/^\/\s*/, ''), 'もういちど あそぶ')}</span>`;
+          return;
+        }
+        if (!q.current) return;
+
+        $('vq-progress-fill').style.width = Math.round((q.idx / q.items.length) * 100) + '%';
+        $('vq-progress-text').textContent = (q.idx + 1) + ' / ' + q.items.length;
+        $('vq-svg-box').innerHTML = WORD_SVGS[q.current.svg] || WORD_SVGS.book;
+
+        const qForeign = (State.lang !== 'none' && q.current.q) ? (q.current.q[State.lang] || q.current.q.en || '') : '';
+        $('vq-question-text').innerHTML = aPlanHtml(qForeign, q.current.qJa);
+
+        q.options.forEach((opt, i) => {
+          const btn = $('vq-opt-' + i);
+          if (!btn) return;
+          btn.className = 'btn vocab-opt-btn';
+          if (q.selectedIdx === i && !q.answered) btn.classList.add('is-selected');
+          if (q.answered && opt.id === q.current.id) btn.classList.add('is-correct');
+          btn.innerHTML = `<span class="vocab-opt-word">${opt.jp}</span><span class="vocab-opt-spk" aria-hidden="true">${SPK_ICON_SVG}</span>`;
+          btn.dataset.idx = String(i);
+        });
+
+        if (q.answered) {
+          bar.className = 'vocab-action-bar is-ok';
+          const mForeign = (State.lang !== 'none' && q.current.m) ? (q.current.m[State.lang] || q.current.m.en || '') : '';
+          const okF = mForeign ? `${t('vFeedbackOk')} ${q.current.jp} (${q.current.romaji}) = ${mForeign}` : t('vFeedbackOk');
+          fb.innerHTML = aPlanHtml(okF, `せいかい！「${q.current.jp}」（${q.current.romaji}）`);
+          btnConf.style.display = 'none';
+          btnNext.style.display = 'inline-flex';
+          btnNext.innerHTML = `<span class="a-stack">${aPlanHtml(t('btnNext').replace(/^\/\s*/, ''), 'つぎへ')}</span>`;
+        } else {
+          bar.className = 'vocab-action-bar';
+          btnConf.style.display = 'inline-flex';
+          btnConf.disabled = (q.selectedIdx < 0);
+          btnNext.style.display = 'none';
+          if (q.selectedIdx >= 0) {
+            const picked = q.options[q.selectedIdx];
+            fb.innerHTML = aPlanHtml(t('vFeedbackPicked'), `「${picked.jp}」を えらんだよ。「これにする！」を おそう！`);
+          } else {
+            fb.innerHTML = aPlanHtml(t('vFeedbackInit'), 'まず カードを おして おとを きいてみよう');
+          }
+        }
+      }
+
+      function handleVocabOptionTap(idx) {
+        const q = State.vq;
+        if (!q.current || q.answered) {
+          // 回答後も復習として音声だけ聞けるようにする
+          if (q.options[idx]) Speech.speak(q.options[idx].jp, 'ja-JP');
+          return;
+        }
+        Sound.tap();
+        q.selectedIdx = idx;
+        for (let i = 0; i < 4; i++) {
+          const b = $('vq-opt-' + i);
+          if (b) b.classList.toggle('is-selected', i === idx);
+        }
+        $('btn-vq-confirm').disabled = false;
+        const picked = q.options[idx];
+        if (picked) {
+          Speech.speak(picked.jp, 'ja-JP');
+          $('vq-feedback-text').innerHTML = aPlanHtml(t('vFeedbackPicked'), `「${picked.jp}」を えらんだよ。「これにする！」を おそう！`);
+        }
+      }
+
+      function handleVocabConfirm() {
+        const q = State.vq;
+        if (!q.current || q.answered || q.selectedIdx < 0) return;
+        const picked = q.options[q.selectedIdx];
+        if (picked && picked.id === q.current.id) {
+          q.answered = true;
+          q.combo += 1;
+          Sound.ok();
+          renderVocabCurrentUI();
+        } else {
+          q.combo = 0;
+          Sound.guide();
+          const chosenBtn = $('vq-opt-' + q.selectedIdx);
+          if (chosenBtn) {
+            chosenBtn.classList.remove('is-selected');
+            chosenBtn.classList.add('is-try-again');
+          }
+          q.options.forEach((opt, i) => {
+            const ob = $('vq-opt-' + i);
+            if (ob && opt.id === q.current.id) ob.classList.add('is-hint-glow');
+          });
+          q.selectedIdx = -1;
+          $('btn-vq-confirm').disabled = true;
+          $('vq-action-bar').className = 'vocab-action-bar is-guide';
+          $('vq-feedback-text').innerHTML = aPlanHtml(t('vFeedbackGuide'), 'ひかっている カードを おして おとを きいてみよう！');
+          renderVocabChrome();
+        }
+      }
+
       /* ====================================================================
          11. 切替制御 & イベント登録 & 初期化
          ==================================================================== */
@@ -3492,12 +4477,19 @@
       function setActivity(act) {
         State.activity = act;
         Speech.stop();
-        ['trace', 'listen', 'match'].forEach((a) => {
-          $('btn-act-' + a).classList.toggle('is-active', a === act);
-          $('subview-' + a).classList.toggle('is-active', a === act);
+        document.body.classList.toggle('is-vocab-mode', act === 'vocab');
+        ['trace', 'listen', 'match', 'vocab'].forEach((a) => {
+          const btn = $('btn-act-' + a);
+          const sv = $('subview-' + a);
+          if (btn) {
+            btn.classList.toggle('is-active', a === act);
+            btn.setAttribute('aria-selected', a === act ? 'true' : 'false');
+          }
+          if (sv) sv.classList.toggle('is-active', a === act);
         });
         if (act === 'listen') startListenQuiz();
         if (act === 'match') startMatchQuiz();
+        if (act === 'vocab') startVocabQuiz();
       }
 
       function bindEvents() {
@@ -3521,6 +4513,7 @@
         $('btn-act-trace').addEventListener('click', () => { Sound.tap(); setActivity('trace'); });
         $('btn-act-listen').addEventListener('click', () => { Sound.tap(); setActivity('listen'); });
         $('btn-act-match').addEventListener('click', () => { Sound.tap(); setActivity('match'); });
+        $('btn-act-vocab').addEventListener('click', () => { Sound.tap(); setActivity('vocab'); });
         $('btn-go-listen').addEventListener('click', () => { Sound.tap(); setActivity('listen'); });
 
         // ガイド濃さ3段階
@@ -3553,12 +4546,14 @@
         $('btn-mark-done').addEventListener('click', () => {
           const m = getCurrentMission();
           const ch = getCurrentCharObj();
-          const doneMap = getDoneCharsMap();
-          doneMap[ch.c] = true;
-          saveProgress();
-          Sound.ok();
-          const subDone = t('toastDone');
-          showToast(subDone ? `「${ch.c}」できたね！ / ${subDone}` : `「${ch.c}」できたね！`);
+          const tier = awardCharStar(ch.c);
+          if (tier === 'rainbow') Sound.rainbow();
+          else if (tier === 'gold') Sound.gold();
+          else Sound.ok();
+          const jpMsg = tier === 'rainbow' ? `「${ch.c}」にじいろの ほし ゲット！` : (tier === 'gold' ? `「${ch.c}」きんの ほし ゲット！` : `「${ch.c}」できたね！ほし +1`);
+          const subKey = tier === 'rainbow' ? 'starRainbowGot' : (tier === 'gold' ? 'starGoldGot' : 'starNormalGot');
+          const subMsg = t(subKey);
+          showToast(subMsg ? `${jpMsg} / ${subMsg}` : jpMsg);
           if (State.charIdx < m.chars.length - 1) {
             State.charIdx += 1;
           }
@@ -3576,11 +4571,29 @@
           Speech.speak(getCurrentCharObj().w, 'ja-JP');
         });
 
-        // 対照文字（ひらがな⇔カタカナ）へジャンプ
+        // 対照文字（ひらがな⇔カタカナ）の同じ音の文字へ正確にジャンプ
         $('btn-jump-pair').addEventListener('click', () => {
           Sound.tap();
+          const cur = getCurrentCharObj();
           const targetScript = State.script === 'hira' ? 'kata' : 'hira';
+          const list = KANA_MISSIONS[targetScript];
+          let foundM = State.missionIdx;
+          let foundC = 0;
+          outer: for (let mi = 0; mi < list.length; mi++) {
+            for (let ci = 0; ci < list[mi].chars.length; ci++) {
+              if (list[mi].chars[ci].c === cur.pair) {
+                foundM = mi;
+                foundC = ci;
+                break outer;
+              }
+            }
+          }
+          State.missionIdx = foundM;
           setScript(targetScript);
+          State.charIdx = foundC;
+          State.strokeStep = 0;
+          renderCharGrid();
+          loadSelectedCharacter();
         });
 
         // クイズイベント
@@ -3606,6 +4619,22 @@
           Sound.tap();
           if (State.mq.idx >= State.mq.items.length) startMatchQuiz();
           else { State.mq.idx += 1; loadMatchQuestion(); }
+        });
+
+        // ④ 基本用語クイズイベント
+        ['all', 'greet', 'subject', 'school'].forEach((cat) => {
+          const el = $('vcat-' + cat);
+          if (el) el.addEventListener('click', () => { Sound.tap(); startVocabQuiz(cat); });
+        });
+        for (let i = 0; i < 4; i++) {
+          const ob = $('vq-opt-' + i);
+          if (ob) ob.addEventListener('click', () => handleVocabOptionTap(i));
+        }
+        $('btn-vq-confirm').addEventListener('click', handleVocabConfirm);
+        $('btn-vq-next').addEventListener('click', () => {
+          Sound.tap();
+          if (State.vq.idx >= State.vq.items.length) startVocabQuiz();
+          else { State.vq.idx += 1; loadVocabQuestion(); }
         });
       }
 
@@ -3635,6 +4664,8 @@
         setupSvgPointerTracing();
         bindEvents();
         setScript(State.script);
+        updateStarSummary();
+        renderVocabChrome();
         applyLanguage();
       }
 
