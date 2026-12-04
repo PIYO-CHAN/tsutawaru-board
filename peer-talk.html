@@ -496,6 +496,48 @@
       line-height: 1.35;
       word-break: break-word;
     }
+    .word-breakdown-wrap {
+      display: none;
+      margin-top: 4px;
+      padding-top: 5px;
+      border-top: 1px dashed #f59e0b;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .word-breakdown-wrap.is-visible {
+      display: flex;
+    }
+    .word-breakdown-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 62px;
+      overflow-y: auto;
+    }
+    .word-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #fcd34d;
+      font-size: 0.76rem;
+      line-height: 1.3;
+    }
+    .word-chip-kana {
+      font-weight: 900;
+      color: var(--g-teal-dark);
+    }
+    .word-chip-eq {
+      font-weight: 700;
+      color: #b45309;
+      font-size: 0.72rem;
+    }
+    .word-chip-mean {
+      font-weight: 800;
+      color: var(--ink);
+    }
 
     /* ペイン下部ツールバー（画像の左下マイク・スピーカー ／ 右下コピー・スピーカー等の配置を踏襲） */
     .pane-footer {
@@ -1125,6 +1167,9 @@
                 <span>こう<ruby>翻訳<rt>ほんやく</rt></ruby>されたよ（<ruby>意味<rt>いみ</rt></ruby><ruby>確認<rt>かくにん</rt></ruby>）</span>
               </div>
               <div id="res-backtr" class="backtr-text"></div>
+              <div id="word-breakdown-wrap" class="word-breakdown-wrap">
+                <div id="word-breakdown-list" class="word-breakdown-list"></div>
+              </div>
             </div>
 
             <!-- 右ペイン下部バー：きく・音声保存・ポイント・お気に入り・おおきく -->
@@ -1402,6 +1447,10 @@
         jaPronTip: '「ん (n)」を はっきり 言って、「わ (wa)」を やさしく いうよ / Đọc rõ chữ "n" và nhẹ nhàng ở cuối.',
         targetText: 'Xin chào',
         targetKatakana: 'シン チャオ',
+        wordBreakdown: [
+          { katakana: 'シン', word: 'Xin', meaningJa: 'ていねいに言うことば' },
+          { katakana: 'チャオ', word: 'chào', meaningJa: 'あいさつする' }
+        ],
         targetPronTip: '「チャオ (chào)」を すこし 下げながら 言うと、しぜんに つたわるよ。',
         culturePointJa: '日本の「こんにちは」は おひるごろの あいさつだよ。ベトナムの「Xin chào」は 朝・ひる・夜いつでも つかえて、相手のまえに お兄さん・友だちなどの 呼び方を つけることも 多いんだよ。',
         culturePointTarget: 'Ở Nhật, "Konnichiwa" thường dùng vào buổi trưa. Còn "Xin chào" của Việt Nam có thể dùng mọi lúc trong ngày đó!'
@@ -1897,6 +1946,8 @@
         dstPronReading: $('dst-pron-reading'),
         dstPronTip: $('dst-pron-tip'),
         resBacktr: $('res-backtr'),
+        wordBreakdownWrap: $('word-breakdown-wrap'),
+        wordBreakdownList: $('word-breakdown-list'),
         btnSpeakDst: $('btn-speak-dst'),
         btnSaveMp3Dst: $('btn-save-mp3-dst'),
         btnPoint: $('btn-point'),
@@ -2120,6 +2171,7 @@
           partnerLang: entry.partnerLang || State.partnerLang,
           originalText: entry.originalText,
           backTranslationJa: entry.backTranslationJa,
+          wordBreakdown: Array.isArray(entry.wordBreakdown) ? entry.wordBreakdown : [],
           jaText: entry.jaText,
           jaLocalReading: entry.jaLocalReading,
           jaPronTip: entry.jaPronTip,
@@ -2308,6 +2360,39 @@
         DOM.btnPoint.setAttribute('aria-expanded', State.pointOpen ? 'true' : 'false');
       }
 
+      function renderWordBreakdown(items) {
+        const list = Array.isArray(items) ? items : [];
+        DOM.wordBreakdownList.innerHTML = '';
+        if (list.length === 0) {
+          DOM.wordBreakdownWrap.classList.remove('is-visible');
+          return;
+        }
+        list.forEach((w) => {
+          if (!w || (!w.katakana && !w.meaningJa)) return;
+          const chip = document.createElement('span');
+          chip.className = 'word-chip';
+          if (w.word) chip.title = w.word;
+
+          const kSpan = document.createElement('span');
+          kSpan.className = 'word-chip-kana';
+          kSpan.textContent = w.katakana || w.word || '';
+
+          const eqSpan = document.createElement('span');
+          eqSpan.className = 'word-chip-eq';
+          eqSpan.textContent = '＝';
+
+          const mSpan = document.createElement('span');
+          mSpan.className = 'word-chip-mean';
+          mSpan.textContent = w.meaningJa || '';
+
+          chip.appendChild(kSpan);
+          chip.appendChild(eqSpan);
+          chip.appendChild(mSpan);
+          DOM.wordBreakdownList.appendChild(chip);
+        });
+        DOM.wordBreakdownWrap.classList.toggle('is-visible', DOM.wordBreakdownList.children.length > 0);
+      }
+
       function renderTranslationPanes() {
         const c = State.current;
         const pMeta = getMeta(State.partnerLang);
@@ -2324,6 +2409,7 @@
           DOM.dstPronReading.textContent = '—';
           DOM.dstPronTip.textContent = '';
           DOM.resBacktr.textContent = '—';
+          renderWordBreakdown([]);
 
           DOM.cultureJaText.textContent = '';
           DOM.cultureTargetText.textContent = '';
@@ -2362,8 +2448,9 @@
           DOM.dstPronTip.textContent = c.jaPronTip || '';
         }
 
-        // 「こう翻訳されたよ（逆翻訳・意味確認）」
+        // 「こう翻訳されたよ（逆翻訳・意味確認）」＋ カタカナごとの意味対応
         DOM.resBacktr.textContent = c.backTranslationJa || '';
+        renderWordBreakdown(c.wordBreakdown);
 
         // 「ポイント（文化・くらしのちがい）」
         DOM.cultureTitleLabel.innerHTML =
@@ -2441,6 +2528,7 @@
             partnerLang: partnerLang,
             originalText: clean,
             backTranslationJa: d.backTranslationJa || (srcLang === 'ja' ? clean : (d.jaText || '')),
+            wordBreakdown: Array.isArray(d.wordBreakdown) ? d.wordBreakdown : [],
             jaText: d.jaText || (srcLang === 'ja' ? clean : ''),
             jaLocalReading: d.jaLocalReading || '',
             jaPronTip: d.jaPronTip || '',
