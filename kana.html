@@ -1402,6 +1402,394 @@
       .dojo-top-bar { flex-wrap: wrap; }
     }
 
+  
+    /* ========================================================================
+       v2追加スタイル：左かなメニュー縦1列化 ＋ ことばなぞりモード ＋ 使い方パネル
+       ======================================================================== */
+    :root {
+      --persimmon: #ea580c;
+      --persimmon-dark: #c2410c;
+      --persimmon-soft: #ffedd5;
+      --persimmon-tint: #fff7ed;
+    }
+
+    /* 1. 左パネルを縦1列にスリム化し、中央なぞり盤＆右パネルを広げる */
+    .trace-layout {
+      grid-template-columns: 162px 1.2fr 1fr;
+    }
+    body.is-word-mode .trace-layout {
+      grid-template-columns: 196px 1.18fr 1fr;
+    }
+
+    .char-grid {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .char-btn {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 9px;
+      gap: 6px;
+      min-height: 46px;
+    }
+    .char-btn-left {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+    .char-btn-glyph {
+      font-size: 1.48rem;
+      line-height: 1.05;
+    }
+    .char-btn-romaji {
+      font-size: 0.72rem;
+    }
+    .char-btn .char-stars-row {
+      margin-top: 0;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    /* ことば一覧（独立要素・display切替） */
+    .word-grid {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    body.is-word-mode #char-grid { display: none; }
+    body.is-word-mode #word-grid { display: flex; }
+
+    .word-list-btn {
+      width: 100%;
+      padding: 7px 9px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      border: 2px solid var(--hinoki-line);
+      text-align: left;
+    }
+    .word-list-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .word-list-jp {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .word-list-romaji {
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+    .word-list-btn.is-done {
+      background: #f3fbf5;
+      border-color: #2e8b57;
+    }
+    .word-list-btn.has-gold {
+      background: linear-gradient(180deg, #fffdf2 0%, #fef3c7 100%);
+      border-color: #d97706;
+    }
+    .word-list-btn.has-rainbow {
+      background: linear-gradient(135deg, #fff5f7 0%, #fef9c3 35%, #ecfdf5 68%, #eff6ff 100%);
+      border-color: #9333ea;
+    }
+    .word-list-btn.is-active {
+      border-color: var(--persimmon);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.25);
+      background: var(--persimmon-tint);
+    }
+
+    /* 2. 上部「ことば」スイッチと柿色テーマ */
+    .script-btn.is-word-active {
+      background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+      border-color: #c2410c;
+      color: #ffffff;
+      box-shadow: 0 2px 0 #c2410c;
+    }
+    body.is-word-mode .dojo-top-bar {
+      border-top-color: var(--persimmon);
+    }
+    body.is-word-mode .act-btn.is-active {
+      background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+      border-color: #c2410c;
+      box-shadow: 0 3px 0 #c2410c;
+    }
+    body.is-word-mode .mission-chip.is-active {
+      background: var(--persimmon);
+      border-color: var(--persimmon-dark);
+      color: #ffffff;
+    }
+    body.is-word-mode .step-badge {
+      background: var(--persimmon-soft);
+      border-color: var(--persimmon);
+      color: #9a3412;
+    }
+    body.is-word-mode .step-badge.is-complete {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+    body.is-word-mode .progress-fill {
+      background: linear-gradient(90deg, #fb923c, #ea580c);
+    }
+    body.is-word-mode .word-romaji-big {
+      color: var(--persimmon-dark);
+    }
+    body.is-word-mode .word-meaning {
+      background: var(--persimmon-soft);
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+
+    /* 行ミッション帯ラッパー（ことばモード時は左端に ひらがな/カタカナ切替 を独立表示） */
+    .mission-bar-wrap {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    body.is-vocab-mode .mission-bar-wrap {
+      display: none !important;
+    }
+    .word-script-toggle {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      background: #efe3c8;
+      border: 2px solid #c9ab78;
+      border-radius: 11px;
+      flex-shrink: 0;
+    }
+    body.is-word-mode .word-script-toggle {
+      display: inline-flex;
+    }
+    .wscript-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      box-shadow: none;
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #57452a;
+    }
+    .wscript-btn.is-active-hira {
+      background: var(--matcha);
+      border-color: var(--matcha-dark);
+      color: #ffffff;
+    }
+    .wscript-btn.is-active-kata {
+      background: var(--indigo);
+      border-color: var(--indigo-dark);
+      color: #ffffff;
+    }
+    .mission-bar-wrap .mission-strip {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 3. 中央ステージ：横書き1文字ずつの単語スロットバー（独立要素） */
+    .word-slots-bar {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 8px;
+      background: #fff9ef;
+      border: 2px solid #e7c99b;
+      border-radius: 14px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    body.is-word-mode .word-slots-bar {
+      display: flex;
+    }
+    .word-slot-btn {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 6px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 2.5px solid var(--hinoki-line);
+      box-shadow: 0 2px 0 rgba(146, 112, 62, 0.2);
+      font-size: 1.38rem;
+      font-weight: 900;
+      color: var(--ink);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .word-slots-bar.is-long-word .word-slot-btn {
+      min-width: 36px;
+      height: 38px;
+      font-size: 1.15rem;
+    }
+    .word-slot-btn.is-done {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+    .word-slot-btn.is-current {
+      background: var(--persimmon-soft);
+      border-color: var(--persimmon);
+      color: #9a3412;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.26), 0 2px 0 var(--persimmon-dark);
+      transform: translateY(-1px);
+    }
+    .slot-check-ico {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--green);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #ffffff;
+    }
+    .slot-check-ico svg { width: 10px; height: 10px; }
+
+    body.is-word-mode .svg-board-wrap {
+      border-color: var(--persimmon);
+      max-height: calc(100dvh - 404px);
+    }
+    body.is-standalone.is-word-mode .svg-board-wrap {
+      max-height: calc(100dvh - 336px);
+    }
+
+    /* 左下ヒントの独立切替 */
+    .hint-word-only { display: none; }
+    body.is-word-mode .hint-kana-only { display: none; }
+    body.is-word-mode .hint-word-only { display: block; }
+
+    /* 4. 右パネル：かなモード専用エリア vs ことばモード「使い方」エリア（独立要素） */
+    .kana-only-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    body.is-word-mode .kana-only-cards {
+      display: none;
+    }
+
+    .word-usage-card {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--persimmon-tint);
+      border: 2px solid #fdba74;
+      border-radius: var(--radius-md);
+      flex: 1;
+      min-height: 0;
+      justify-content: space-between;
+    }
+    body.is-word-mode .word-usage-card {
+      display: flex;
+    }
+    .usage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .usage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #9a3412;
+      font-weight: 900;
+      font-size: 0.86rem;
+    }
+    .usage-title-wrap .a-main { font-size: 0.88rem; }
+    .usage-title-wrap .a-sub { font-size: 0.72rem; opacity: 0.85; }
+    .usage-body-box {
+      background: #ffffff;
+      border: 1.5px solid #fed7aa;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .usage-ja {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .usage-i18n {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #9a3412;
+      line-height: 1.4;
+      border-top: 1px dashed #fed7aa;
+      padding-top: 4px;
+    }
+    .usage-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #9a3412;
+    }
+    .word-step-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #fb923c;
+      color: #9a3412;
+      font-weight: 900;
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+    .btn-persimmon {
+      background: var(--persimmon);
+      border-color: var(--persimmon-dark);
+      color: #ffffff;
+      box-shadow: 0 3px 0 var(--persimmon-dark);
+    }
+    .btn-soft-persimmon {
+      background: var(--persimmon-soft);
+      border-color: var(--persimmon);
+      color: #9a3412;
+    }
+
+    @media (max-width: 1140px) {
+      .trace-layout { grid-template-columns: 146px 1.2fr 1fr; }
+      body.is-word-mode .trace-layout { grid-template-columns: 174px 1.18fr 1fr; }
+    }
+    @media (max-width: 860px) {
+      .trace-layout, body.is-word-mode .trace-layout { grid-template-columns: 1fr; overflow-y: auto; }
+      .char-grid { grid-template-columns: repeat(5, 1fr); }
+      .char-btn { flex-direction: column; padding: 6px 4px; }
+      .word-grid { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; }
+      .word-list-btn { width: auto; min-width: 120px; }
+    }
+
   </style>
 </head>
 <body class="no-sub-lang">
@@ -1564,6 +1952,10 @@
             <span><ruby>カタカナ<rt>ア・イ・ウ</rt></ruby></span>
             <span class="script-btn-sub sub-lang" data-i18n="scriptKataSub"></span>
           </button>
+          <button type="button" id="btn-script-word" class="btn script-btn" role="tab" aria-selected="false">
+            <span><ruby>ことば<rt>あさ・アイス</rt></ruby></span>
+            <span class="script-btn-sub sub-lang" data-i18n="scriptWordSub"></span>
+          </button>
         </div>
       </div>
 
@@ -1599,8 +1991,14 @@
       </div>
     </div>
 
-    <!-- 行ミッションバー（12ミッション） -->
-    <div id="mission-strip" class="mission-strip" role="tablist" aria-label="行ミッション"></div>
+    <!-- 行ミッションバー（12ミッション ＋ ことばモード時専用の ひらがな/カタカナ切替） -->
+    <div class="mission-bar-wrap">
+      <div id="word-script-toggle" class="word-script-toggle" role="group" aria-label="ことばの文字種">
+        <button type="button" id="btn-word-hira" class="btn wscript-btn is-active-hira"><ruby>ひらがな<rt>あ</rt></ruby></button>
+        <button type="button" id="btn-word-kata" class="btn wscript-btn"><ruby>カタカナ<rt>ア</rt></ruby></button>
+      </div>
+      <div id="mission-strip" class="mission-strip" role="tablist" aria-label="行ミッション"></div>
+    </div>
 
     <!-- ====================================================================
          サブビュー1：精密SVGなぞり練習
@@ -1614,9 +2012,14 @@
             <div id="mission-romaji" class="sub-lang" style="font-size:0.74rem;font-weight:700;color:var(--ink-sub);">a - i - u - e - o</div>
           </div>
           <div id="char-grid" class="char-grid"></div>
-          <div style="margin-top:auto;font-size:0.75rem;color:var(--ink-sub);line-height:1.4;">
+          <div id="word-grid" class="word-grid" aria-label="ことば一覧"></div>
+          <div class="hint-kana-only" style="margin-top:auto;font-size:0.74rem;color:var(--ink-sub);line-height:1.38;">
             <span>①の まるから <ruby>順番<rt>じゅんばん</rt></ruby>に なぞろう！</span>
             <div class="sub-lang" data-i18n="traceHint" style="margin-top:2px;font-weight:700;"></div>
+          </div>
+          <div class="hint-word-only" style="margin-top:auto;font-size:0.74rem;color:#9a3412;line-height:1.38;">
+            <span>1もじずつ <ruby>順番<rt>じゅんばん</rt></ruby>に なぞろう！</span>
+            <div class="sub-lang" data-i18n="wordHint" style="margin-top:2px;font-weight:700;"></div>
           </div>
         </div>
 
@@ -1630,6 +2033,8 @@
               <button type="button" id="btn-lvl-blank" class="btn lvl-btn"><span class="lvl-star-ico" aria-hidden="true"><svg viewBox="0 0 36 36"><polygon points="18,3 22.6,12.4 33,13.9 25.5,21.2 27.3,31.5 18,26.6 8.7,31.5 10.5,21.2 3,13.9 13.4,12.4" fill="url(#grad-star-rainbow)" stroke="#581C87" stroke-width="2.4"/></svg></span><span><ruby>白紙<rt>はくし</rt></ruby></span><span class="sub-lang btn-sub-inline" data-i18n="lvlBlank"></span></button>
             </div>
           </div>
+
+          <div id="word-slots-bar" class="word-slots-bar" role="group" aria-label="ことばの1文字ずつ"></div>
 
           <div id="svg-board-wrap" class="svg-board-wrap" aria-label="文字なぞりボード">
             <svg id="kana-svg" viewBox="0 0 100 100" fill="none">
@@ -1686,27 +2091,53 @@
             </div>
           </div>
 
-          <div class="pair-card">
-            <div style="display:flex;align-items:center;gap:9px;">
-              <div id="pair-glyph-box" class="pair-glyph-box">ア</div>
-              <div>
-                <div id="pair-label" style="font-size:0.82rem;font-weight:900;color:#92400e;">おなじ<ruby>音<rt>おと</rt></ruby>の カタカナ</div>
-                <div class="sub-lang" data-i18n="sameSound" style="font-size:0.72rem;font-weight:700;color:#b45309;"></div>
+          <!-- かな1文字モード専用カード -->
+          <div id="kana-only-cards" class="kana-only-cards">
+            <div class="pair-card">
+              <div style="display:flex;align-items:center;gap:9px;">
+                <div id="pair-glyph-box" class="pair-glyph-box">ア</div>
+                <div>
+                  <div id="pair-label" style="font-size:0.82rem;font-weight:900;color:#92400e;">おなじ<ruby>音<rt>おと</rt></ruby>の <ruby>カタカナ<rt>ア・イ・ウ</rt></ruby></div>
+                  <div class="sub-lang" data-i18n="sameSound" style="font-size:0.72rem;font-weight:700;color:#b45309;"></div>
+                </div>
               </div>
+              <button type="button" id="btn-jump-pair" class="btn btn-amber" style="padding:6px 11px;font-size:0.78rem;">
+                <span>かいてみる</span>
+                <span class="sub-lang btn-sub-inline" data-i18n="btnWritePair"></span>
+              </button>
             </div>
-            <button type="button" id="btn-jump-pair" class="btn btn-amber" style="padding:6px 11px;font-size:0.78rem;">
-              <span>かいてみる</span>
-              <span class="sub-lang btn-sub-inline" data-i18n="btnWritePair"></span>
-            </button>
+
+            <div class="mouth-tip-box">
+              <div style="font-weight:900;margin-bottom:2px;">
+                <span><ruby>発音<rt>はつおん</rt></ruby>のコツ</span>
+                <span class="sub-lang" data-i18n="tipTitle"></span>
+              </div>
+              <div id="tip-jp">くちを おおきく あけて「あ」と いおう。</div>
+              <div id="tip-i18n" class="sub-lang" style="margin-top:3px;font-weight:700;"></div>
+            </div>
           </div>
 
-          <div class="mouth-tip-box">
-            <div style="font-weight:900;margin-bottom:2px;">
-              <span><ruby>発音<rt>はつおん</rt></ruby>のコツ</span>
-              <span class="sub-lang" data-i18n="tipTitle"></span>
+          <!-- ことばモード専用：使い方（例文）カード -->
+          <div id="word-usage-card" class="word-usage-card">
+            <div class="usage-head">
+              <div class="usage-title-wrap">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span id="usage-title-stack" class="a-stack"></span>
+              </div>
+              <button type="button" id="btn-speak-example" class="btn btn-persimmon" style="padding:5px 10px;font-size:0.78rem;">
+                <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <span>きく</span>
+                <span class="sub-lang btn-sub-inline" data-i18n="btnSpeakExample"></span>
+              </button>
             </div>
-            <div id="tip-jp">くちを おおきく あけて「あ」と いおう。</div>
-            <div id="tip-i18n" class="sub-lang" style="margin-top:3px;font-weight:700;"></div>
+            <div class="usage-body-box">
+              <div id="word-example-ja" class="usage-ja"></div>
+              <div id="word-example-i18n" class="usage-i18n sub-lang"></div>
+            </div>
+            <div class="usage-foot">
+              <span id="word-slot-hint" class="sub-lang" data-i18n="wordSlotHint"></span>
+              <span id="word-step-pill" class="word-step-pill">1 / 2 もじ</span>
+            </div>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:6px;">
@@ -3020,6 +3451,11 @@
       Object.assign(WORD_SVGS, EXTRA_SVGS);
       const VOCAB_ITEMS = [{"id": "ohayo", "cat": "greet", "jp": "おはよう", "romaji": "ohayou", "svg": "sun", "qJa": "<ruby>朝<rt>あさ</rt></ruby>の あいさつは？", "q": {"en": "What is the morning greeting?", "vi": "Lời chào buổi sáng là gì?", "zh": "早上的问候语是什么？", "tl": "Ano ang pagbati sa umaga?", "pt": "Qual é o cumprimento da manhã?", "es": "¿Cuál es el saludo de la mañana?"}, "m": {"en": "Good morning", "vi": "Chào buổi sáng", "zh": "早上好", "tl": "Magandang umaga", "pt": "Bom dia", "es": "Buenos días"}}, {"id": "konnichiwa", "cat": "greet", "jp": "こんにちは", "romaji": "konnichiwa", "svg": "bow", "qJa": "<ruby>昼<rt>ひる</rt></ruby>の あいさつは？", "q": {"en": "What is the daytime greeting (Hello)?", "vi": "Lời chào buổi trưa / Xin chào là gì?", "zh": "白天见面时怎么打招呼？", "tl": "Ano ang pagbati sa tanghali (Hello)?", "pt": "Qual é o cumprimento da tarde (Olá)?", "es": "¿Cuál es el saludo del día (Hola)?"}, "m": {"en": "Hello", "vi": "Xin chào", "zh": "你好", "tl": "Magandang araw / Hello", "pt": "Olá / Boa tarde", "es": "Hola / Buenas tardes"}}, {"id": "sayonara", "cat": "greet", "jp": "さようなら", "romaji": "sayounara", "svg": "bye", "qJa": "<ruby>帰<rt>かえ</rt></ruby>るときの あいさつは？", "q": {"en": "What do you say when going home (Goodbye)?", "vi": "Khi ra về (Tạm biệt) em nói gì?", "zh": "放学回家时说什么（再见）？", "tl": "Ano ang sinasabi kapag pauwi na (Paalam)?", "pt": "O que você diz ao ir para casa (Tchau)?", "es": "¿Qué dices al irte a casa (Adiós)?"}, "m": {"en": "Goodbye", "vi": "Tạm biệt", "zh": "再见", "tl": "Paalam", "pt": "Tchau / Adeus", "es": "Adiós"}}, {"id": "arigato", "cat": "greet", "jp": "ありがとう", "romaji": "arigatou", "svg": "heart", "qJa": "お<ruby>礼<rt>れい</rt></ruby>を いうときの ことばは？", "q": {"en": "How do you say 'Thank you'?", "vi": "Nói 'Cảm ơn' bằng tiếng Nhật thế nào?", "zh": "表示感谢（谢谢）时说什么？", "tl": "Paano sabihin ang 'Salamat'?", "pt": "Como se diz 'Obrigado(a)'?", "es": "¿Cómo se dice 'Gracias'?"}, "m": {"en": "Thank you", "vi": "Cảm ơn", "zh": "谢谢", "tl": "Salamat", "pt": "Obrigado(a)", "es": "Gracias"}}, {"id": "gomen", "cat": "greet", "jp": "ごめんなさい", "romaji": "gomennasai", "svg": "sorry", "qJa": "あやまるときの ことばは？", "q": {"en": "What do you say when apologizing (I'm sorry)?", "vi": "Khi xin lỗi em nói gì?", "zh": "道歉（对不起）时说什么？", "tl": "Ano ang sinasabi kapag humihingi ng tawad?", "pt": "O que você diz para pedir desculpas?", "es": "¿Qué dices para pedir perdón (Lo siento)?"}, "m": {"en": "I'm sorry", "vi": "Xin lỗi", "zh": "对不起", "tl": "Paumanhin / Sorry", "pt": "Desculpe", "es": "Lo siento / Perdón"}}, {"id": "itadakimasu", "cat": "greet", "jp": "いただきます", "romaji": "itadakimasu", "svg": "meal", "qJa": "ごはんを <ruby>食<rt>た</rt></ruby>べる <ruby>前<rt>まえ</rt></ruby>の ことばは？", "q": {"en": "What do you say before eating a meal?", "vi": "Trước khi ăn cơm em nói gì?", "zh": "吃饭前说什么？", "tl": "Ano ang sinasabi bago kumain?", "pt": "O que você diz antes de comer?", "es": "¿Qué dices antes de comer?"}, "m": {"en": "Thank you for the meal (before eating)", "vi": "Xin phép ăn cơm", "zh": "我开动了", "tl": "Kain na po (bago kumain)", "pt": "Obrigado pela refeição (antes)", "es": "Buen provecho (antes de comer)"}}, {"id": "gochisosama", "cat": "greet", "jp": "ごちそうさま", "romaji": "gochisousama", "svg": "emptybowl", "qJa": "ごはんを <ruby>食<rt>た</rt></ruby>べた あとの ことばは？", "q": {"en": "What do you say after finishing a meal?", "vi": "Sau khi ăn xong em nói gì?", "zh": "吃完饭后说什么？", "tl": "Ano ang sinasabi pagkatapos kumain?", "pt": "O que você diz depois de comer?", "es": "¿Qué dices después de comer?"}, "m": {"en": "Thank you for the meal (after eating)", "vi": "Cảm ơn vì bữa ăn (sau khi ăn)", "zh": "我吃饱了/谢谢款待", "tl": "Salamat sa pagkain (pagkatapos)", "pt": "Obrigado pela refeição (depois)", "es": "Gracias por la comida (después)"}}, {"id": "daijoubu", "cat": "greet", "jp": "だいじょうぶ", "romaji": "daijoubu", "svg": "ok", "qJa": "「<ruby>平気<rt>へいき</rt></ruby>だよ・OK」と つたえる ことばは？", "q": {"en": "How do you say 'I'm okay / All right'?", "vi": "Nói 'Không sao đâu / Ổn rồi' là gì?", "zh": "表示“没关系 / 可以”时说什么？", "tl": "Paano sabihin ang 'Ayos lang / Okay lang'?", "pt": "Como se diz 'Tudo bem / Estou bem'?", "es": "¿Cómo se dice 'Está bien / No pasa nada'?"}, "m": {"en": "It's okay / I'm fine", "vi": "Không sao đâu", "zh": "没关系", "tl": "Ayos lang", "pt": "Tudo bem", "es": "Está bien"}}, {"id": "onegaishimasu", "cat": "greet", "jp": "おねがいします", "romaji": "onegaishimasu", "svg": "bow", "qJa": "だれかに たのむときの ことばは？", "q": {"en": "How do you say 'Please' when asking a favor?", "vi": "Khi nhờ vả (Làm ơn / Xin nhờ) em nói gì?", "zh": "拜托别人（请多关照/请帮忙）时说什么？", "tl": "Ano ang sinasabi kapag humihingi ng pabor (Please)?", "pt": "Como se diz 'Por favor' ao pedir algo?", "es": "¿Cómo se dice 'Por favor' al pedir ayuda?"}, "m": {"en": "Please", "vi": "Làm ơn / Nhờ bạn nhé", "zh": "拜托了 / 请", "tl": "Pakiusap / Please", "pt": "Por favor", "es": "Por favor"}}, {"id": "wakarimashita", "cat": "greet", "jp": "わかりました", "romaji": "wakarimashita", "svg": "ok", "qJa": "「りかいできた！」と つたえる ことばは？", "q": {"en": "How do you say 'I understand / Got it'?", "vi": "Nói 'Em hiểu rồi' bằng tiếng Nhật là gì?", "zh": "表示“我明白了 / 知道了”时说什么？", "tl": "Paano sabihin ang 'Naintindihan ko po'?", "pt": "Como se diz 'Entendi'?", "es": "¿Cómo se dice 'Entendido / Lo entendí'?"}, "m": {"en": "I understand", "vi": "Em hiểu rồi", "zh": "明白了", "tl": "Naintindihan ko", "pt": "Entendi", "es": "Entendido"}}, {"id": "shitsurei", "cat": "greet", "jp": "しつれいします", "romaji": "shitsureishimasu", "svg": "room", "qJa": "<ruby>職員室<rt>しょくいんしつ</rt></ruby>に はいるときの ことばは？", "q": {"en": "What do you say when entering a room (Excuse me)?", "vi": "Khi bước vào phòng giáo viên (Xin phép) em nói gì?", "zh": "进办公室或房间时说什么（打扰了）？", "tl": "Ano ang sinasabi pagpasok sa silid (Excuse me)?", "pt": "O que você diz ao entrar numa sala (Com licença)?", "es": "¿Qué dices al entrar a una sala (Con permiso)?"}, "m": {"en": "Excuse me (entering)", "vi": "Xin phép (vào phòng)", "zh": "打扰了", "tl": "Makikiraan po / Excuse me", "pt": "Com licença", "es": "Con permiso"}}, {"id": "oyasumi", "cat": "greet", "jp": "おやすみなさい", "romaji": "oyasuminasai", "svg": "moon", "qJa": "<ruby>夜<rt>よる</rt></ruby> ねるときの あいさつは？", "q": {"en": "What do you say before sleeping (Good night)?", "vi": "Trước khi đi ngủ (Chúc ngủ ngon) em nói gì?", "zh": "晚上睡觉前说什么（晚安）？", "tl": "Ano ang pagbati bago matulog (Good night)?", "pt": "O que você diz antes de dormir (Boa noite)?", "es": "¿Qué dices antes de dormir (Buenas noches)?"}, "m": {"en": "Good night", "vi": "Chúc ngủ ngon", "zh": "晚安", "tl": "Magandang gabi", "pt": "Boa noite", "es": "Buenas noches"}}, {"id": "kokugo", "cat": "subject", "jp": "こくご", "romaji": "kokugo", "svg": "book", "qJa": "にほんごの <ruby>文章<rt>ぶんしょう</rt></ruby>や <ruby>漢字<rt>かんじ</rt></ruby>を まなぶ <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Japanese Language class?", "vi": "Môn Tiếng Nhật (Quốc ngữ) gọi là gì?", "zh": "学习日语和汉字的科目（语文/国语）是什么？", "tl": "Alin ang asignaturang Wikang Hapones (Japanese)?", "pt": "Qual matéria é Língua Japonesa?", "es": "¿Qué materia es Lengua Japonesa?"}, "m": {"en": "Japanese class", "vi": "Môn Quốc ngữ (Tiếng Nhật)", "zh": "国语（日语课）", "tl": "Wikang Hapones", "pt": "Língua Japonesa", "es": "Lengua Japonesa"}}, {"id": "sansuu", "cat": "subject", "jp": "さんすう", "romaji": "sansuu", "svg": "math", "qJa": "<ruby>計算<rt>けいさん</rt></ruby>や <ruby>図形<rt>ずけい</rt></ruby>を まなぶ <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Math?", "vi": "Môn Toán học gọi là gì?", "zh": "学习计算和图形的科目（数学/算数）是什么？", "tl": "Alin ang asignaturang Matematika (Math)?", "pt": "Qual matéria é Matemática?", "es": "¿Qué materia es Matemáticas?"}, "m": {"en": "Math", "vi": "Môn Toán", "zh": "算数 / 数学", "tl": "Matematika (Math)", "pt": "Matemática", "es": "Matemáticas"}}, {"id": "rika", "cat": "subject", "jp": "りか", "romaji": "rika", "svg": "science", "qJa": "<ruby>実験<rt>じっけん</rt></ruby>や <ruby>自然<rt>しぜん</rt></ruby>を まなぶ <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Science?", "vi": "Môn Khoa học (thí nghiệm, tự nhiên) là gì?", "zh": "做实验和学习自然的科目（科学/理科）是什么？", "tl": "Alin ang asignaturang Agham (Science)?", "pt": "Qual matéria é Ciências?", "es": "¿Qué materia es Ciencias Naturales?"}, "m": {"en": "Science", "vi": "Môn Khoa học", "zh": "科学 / 理科", "tl": "Agham (Science)", "pt": "Ciências", "es": "Ciencias"}}, {"id": "shakai", "cat": "subject", "jp": "しゃかい", "romaji": "shakai", "svg": "map", "qJa": "<ruby>地図<rt>ちず</rt></ruby>や まちの くらしを まなぶ <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Social Studies?", "vi": "Môn Xã hội (bản đồ, đời sống) gọi là gì?", "zh": "学习地图和社会的科目（社会课）是什么？", "tl": "Alin ang asignaturang Araling Panlipunan (Social Studies)?", "pt": "Qual matéria é Estudos Sociais?", "es": "¿Qué materia es Estudios Sociales?"}, "m": {"en": "Social Studies", "vi": "Môn Xã hội", "zh": "社会课", "tl": "Araling Panlipunan", "pt": "Estudos Sociais", "es": "Estudios Sociales"}}, {"id": "zukou", "cat": "subject", "jp": "ずこう", "romaji": "zukou", "svg": "art", "qJa": "<ruby>絵<rt>え</rt></ruby>をかいたり <ruby>工作<rt>こうさく</rt></ruby>したりする <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Arts & Crafts?", "vi": "Môn Mỹ thuật & Thủ công gọi là gì?", "zh": "画画和做手工的科目（美术手工）是什么？", "tl": "Alin ang asignaturang Sining (Arts & Crafts)?", "pt": "Qual matéria é Artes?", "es": "¿Qué materia es Arte y Manualidades?"}, "m": {"en": "Arts & Crafts", "vi": "Môn Mỹ thuật & Thủ công", "zh": "美术手工", "tl": "Sining (Art)", "pt": "Artes", "es": "Arte"}}, {"id": "ongaku", "cat": "subject", "jp": "おんがく", "romaji": "ongaku", "svg": "music", "qJa": "うたったり <ruby>楽器<rt>がっき</rt></ruby>を ひいたりする <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Music?", "vi": "Môn Âm nhạc gọi là gì?", "zh": "唱歌和演奏乐器的科目（音乐）是什么？", "tl": "Alin ang asignaturang Musika (Music)?", "pt": "Qual matéria é Música?", "es": "¿Qué materia es Música?"}, "m": {"en": "Music", "vi": "Môn Âm nhạc", "zh": "音乐", "tl": "Musika", "pt": "Música", "es": "Música"}}, {"id": "taiiku", "cat": "subject", "jp": "たいいく", "romaji": "taiiku", "svg": "soccer", "qJa": "からだを うごかす <ruby>運動<rt>うんどう</rt></ruby>の <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is P.E. (Physical Education)?", "vi": "Môn Thể dục gọi là gì?", "zh": "运动锻炼身体的科目（体育）是什么？", "tl": "Alin ang asignaturang P.E. (Edukasyong Pangkatawan)?", "pt": "Qual matéria é Educação Física?", "es": "¿Qué materia es Educación Física?"}, "m": {"en": "P.E. (Physical Education)", "vi": "Môn Thể dục", "zh": "体育", "tl": "P.E. (Physical Education)", "pt": "Educação Física", "es": "Educación Física"}}, {"id": "doutoku", "cat": "subject", "jp": "どうとく", "romaji": "doutoku", "svg": "heart", "qJa": "こころや やさしさについて <ruby>考<rt>かんが</rt></ruby>える <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Moral Education?", "vi": "Môn Đạo đức gọi là gì?", "zh": "学习品德与善良的科目（道德）是什么？", "tl": "Alin ang asignaturang Edukasyon sa Pagpapakatao (Moral)?", "pt": "Qual matéria é Educação Moral?", "es": "¿Qué materia es Educación Moral / Ética?"}, "m": {"en": "Moral Education", "vi": "Môn Đạo đức", "zh": "道德课", "tl": "Moral Education", "pt": "Educação Moral", "es": "Ética / Moral"}}, {"id": "gaikokugo", "cat": "subject", "jp": "がいこくご", "romaji": "gaikokugo", "svg": "english", "qJa": "えいごなどを まなぶ <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Foreign Language (English)?", "vi": "Môn Ngoại ngữ (Tiếng Anh) gọi là gì?", "zh": "学习英语等的科目（外语课）是什么？", "tl": "Alin ang asignaturang Wikang Banyaga (English)?", "pt": "Qual matéria é Língua Estrangeira (Inglês)?", "es": "¿Qué materia es Idioma Extranjero (Inglés)?"}, "m": {"en": "Foreign Language (English)", "vi": "Môn Ngoại ngữ (Tiếng Anh)", "zh": "外语（英语）", "tl": "Foreign Language (English)", "pt": "Língua Estrangeira", "es": "Idioma Extranjero"}}, {"id": "kateika", "cat": "subject", "jp": "かていか", "romaji": "kateika", "svg": "cooking", "qJa": "<ruby>料理<rt>りょうり</rt></ruby>や さいほうを まなぶ <ruby>教科<rt>きょうか</rt></ruby>は？", "q": {"en": "Which subject is Home Economics (cooking & sewing)?", "vi": "Môn Gia đình (nấu ăn, khâu vá) gọi là gì?", "zh": "学习做饭和缝纫的科目（家政课）是什么？", "tl": "Alin ang asignaturang Home Economics (pagluluto/pananahi)?", "pt": "Qual matéria é Economia Doméstica?", "es": "¿Qué materia es Economía Doméstica?"}, "m": {"en": "Home Economics", "vi": "Môn Gia đình (Kỹ thuật)", "zh": "家政课", "tl": "Home Economics", "pt": "Economia Doméstica", "es": "Economía Doméstica"}}, {"id": "kyuushoku", "cat": "school", "jp": "きゅうしょく", "romaji": "kyuushoku", "svg": "lunch", "qJa": "がっこうの おひるごはんは？", "q": {"en": "What is 'School Lunch' in Japanese?", "vi": "Bữa ăn trưa ở trường gọi là gì?", "zh": "学校的营养午餐叫什么？", "tl": "Ano ang 'Tanghalian sa Paaralan' (School lunch)?", "pt": "Como se chama o 'Almoço Escolar'?", "es": "¿Cómo se llama el 'Almuerzo Escolar'?"}, "m": {"en": "School lunch", "vi": "Bữa trưa ở trường", "zh": "学校午餐", "tl": "School lunch", "pt": "Merenda / Almoço escolar", "es": "Almuerzo escolar"}}, {"id": "souji", "cat": "school", "jp": "そうじ", "romaji": "souji", "svg": "broom", "qJa": "きょうしつを きれいにする ことは？", "q": {"en": "What is 'Cleaning' in Japanese?", "vi": "Việc dọn dẹp vệ sinh lớp học gọi là gì?", "zh": "打扫教室卫生叫什么？", "tl": "Ano ang 'Paglilinis' (Cleaning)?", "pt": "Como se chama 'Limpeza'?", "es": "¿Cómo se llama 'Limpieza'?"}, "m": {"en": "Cleaning", "vi": "Dọn vệ sinh", "zh": "打扫卫生", "tl": "Paglilinis", "pt": "Limpeza", "es": "Limpieza"}}, {"id": "housou", "cat": "school", "jp": "ほうそう", "romaji": "housou", "svg": "speaker", "qJa": "スピーカーから ながれる おしらせは？", "q": {"en": "What is a 'School Broadcast / Announcement'?", "vi": "Thông báo phát qua loa trường gọi là gì?", "zh": "学校喇叭里的广播叫什么？", "tl": "Ano ang 'Anunsyo sa speaker' (Broadcast)?", "pt": "Como se chama o 'Aviso no alto-falante'?", "es": "¿Cómo se llama el 'Anuncio por altavoz'?"}, "m": {"en": "Broadcast / Announcement", "vi": "Phát thanh / Thông báo loa", "zh": "广播", "tl": "Broadcast / Anunsyo", "pt": "Transmissão / Aviso", "es": "Transmisión / Aviso"}}, {"id": "yasumijikan", "cat": "school", "jp": "やすみじかん", "romaji": "yasumijikan", "svg": "recess", "qJa": "<ruby>授業<rt>じゅぎょう</rt></ruby>の あいだに あそべる じかんは？", "q": {"en": "What is 'Recess / Break time'?", "vi": "Giờ ra chơi giữa các tiết học gọi là gì?", "zh": "课间休息时间叫什么？", "tl": "Ano ang 'Oras ng recess / pahinga'?", "pt": "Como se chama o 'Recreio / Intervalo'?", "es": "¿Cómo se llama el 'Recreo / Descanso'?"}, "m": {"en": "Recess / Break time", "vi": "Giờ ra chơi", "zh": "课间休息", "tl": "Recess / Break", "pt": "Recreio", "es": "Recreo"}}, {"id": "shukudai", "cat": "school", "jp": "しゅくだい", "romaji": "shukudai", "svg": "homework", "qJa": "いえで やってくる べんきょうは？", "q": {"en": "What is 'Homework' in Japanese?", "vi": "Bài tập về nhà gọi là gì?", "zh": "在家里做的家庭作业叫什么？", "tl": "Ano ang 'Takdang-aralin' (Homework)?", "pt": "Como se chama 'Tarefa de casa'?", "es": "¿Cómo se llama 'Tarea'?"}, "m": {"en": "Homework", "vi": "Bài tập về nhà", "zh": "家庭作业", "tl": "Takdang-aralin", "pt": "Tarefa de casa", "es": "Tarea"}}, {"id": "renrakucho", "cat": "school", "jp": "れんらくちょう", "romaji": "renrakuchou", "svg": "renrakucho", "qJa": "もちものや <ruby>予定<rt>よてい</rt></ruby>を かく ノートは？", "q": {"en": "What is the 'Communication Notebook'?", "vi": "Sổ liên lạc ghi dặn dò gọi là gì?", "zh": "记录通知和携带物品的联系本叫什么？", "tl": "Ano ang 'Kuwaderno ng paalala' (Communication notebook)?", "pt": "Como se chama o 'Caderno de recados'?", "es": "¿Cómo se llama el 'Cuaderno de avisos'?"}, "m": {"en": "Communication notebook", "vi": "Sổ liên lạc", "zh": "联系本", "tl": "Kuwaderno ng paalala", "pt": "Caderno de recados", "es": "Cuaderno de avisos"}}, {"id": "taiikukan", "cat": "school", "jp": "たいいくかん", "romaji": "taiikukan", "svg": "gym", "qJa": "みんなで うんどうや <ruby>集会<rt>しゅうかい</rt></ruby>を する ところは？", "q": {"en": "What is the 'School Gym'?", "vi": "Nhà thể chất gọi là gì?", "zh": "学校的体育馆叫什么？", "tl": "Ano ang 'Gym' ng paaralan?", "pt": "Como se chama o 'Ginásio'?", "es": "¿Cómo se llama el 'Gimnasio'?"}, "m": {"en": "Gymnasium", "vi": "Nhà thể chất", "zh": "体育馆", "tl": "Gym", "pt": "Ginásio", "es": "Gimnasio"}}, {"id": "hokenshitsu", "cat": "school", "jp": "ほけんしつ", "romaji": "hokenshitsu", "svg": "nurse", "qJa": "けがや びょうきのときに いく へやは？", "q": {"en": "What is the 'Nurse's Office / Infirmary'?", "vi": "Phòng y tế trường học gọi là gì?", "zh": "受伤或不舒服时去的保健室叫什么？", "tl": "Ano ang 'Clinic / Nurse's office' ng paaralan?", "pt": "Como se chama a 'Enfermaria'?", "es": "¿Cómo se llama la 'Enfermería'?"}, "m": {"en": "Nurse's office", "vi": "Phòng y tế", "zh": "保健室", "tl": "Clinic / Nurse's office", "pt": "Enfermaria", "es": "Enfermería"}}, {"id": "toshoshitsu", "cat": "school", "jp": "としょしつ", "romaji": "toshoshitsu", "svg": "library", "qJa": "たくさんの ほんが ある へやは？", "q": {"en": "What is the 'School Library'?", "vi": "Thư viện trường học gọi là gì?", "zh": "有很多书的图书室叫什么？", "tl": "Ano ang 'Aklatan / Library' ng paaralan?", "pt": "Como se chama a 'Biblioteca'?", "es": "¿Cómo se llama la 'Biblioteca'?"}, "m": {"en": "Library", "vi": "Thư viện", "zh": "图书室", "tl": "Library", "pt": "Biblioteca", "es": "Biblioteca"}}, {"id": "shokuinshitsu", "cat": "school", "jp": "しょくいんしつ", "romaji": "shokuinshitsu", "svg": "teacher", "qJa": "せんせいたちが いる へやは？", "q": {"en": "What is the 'Teachers' Room'?", "vi": "Phòng giáo viên gọi là gì?", "zh": "老师们办公的教职工室叫什么？", "tl": "Ano ang 'Faculty room / Teachers' room'?", "pt": "Como se chama a 'Sala dos professores'?", "es": "¿Cómo se llama la 'Sala de profesores'?"}, "m": {"en": "Teachers' room", "vi": "Phòng giáo viên", "zh": "教职工室", "tl": "Teachers' room", "pt": "Sala dos professores", "es": "Sala de profesores"}}, {"id": "kyoushitsu", "cat": "school", "jp": "きょうしつ", "romaji": "kyoushitsu", "svg": "classroom", "qJa": "いつも べんきょうする じぶんの へやは？", "q": {"en": "What is a 'Classroom'?", "vi": "Phòng học (Lớp học) gọi là gì?", "zh": "平时上课的教室叫什么？", "tl": "Ano ang 'Silid-aralan' (Classroom)?", "pt": "Como se chama a 'Sala de aula'?", "es": "¿Cómo se llama el 'Salón de clases / Aula'?"}, "m": {"en": "Classroom", "vi": "Lớp học", "zh": "教室", "tl": "Classroom", "pt": "Sala de aula", "es": "Aula"}}, {"id": "koutei", "cat": "school", "jp": "こうてい", "romaji": "koutei", "svg": "playground", "qJa": "そとで はしったり あそんだりする ひろばは？", "q": {"en": "What is the 'Schoolyard / Playground'?", "vi": "Sân trường gọi là gì?", "zh": "在室外跑步玩耍的操场叫什么？", "tl": "Ano ang 'Palatuntunan / Playground' ng paaralan?", "pt": "Como se chama o 'Pátio / Quadra'?", "es": "¿Cómo se llama el 'Patio de la escuela'?"}, "m": {"en": "Schoolyard", "vi": "Sân trường", "zh": "操场", "tl": "Schoolyard / Playground", "pt": "Pátio", "es": "Patio escolar"}}, {"id": "genkan", "cat": "school", "jp": "げんかん", "romaji": "genkan", "svg": "entrance", "qJa": "くつを はきかえる いりぐちは？", "q": {"en": "What is the 'Entrance' (where you change shoes)?", "vi": "Lối vào trường (chỗ thay giày) gọi là gì?", "zh": "换鞋子的学校入口（玄关）叫什么？", "tl": "Ano ang 'Pasukan' (kung saan nagpapalit ng sapatos)?", "pt": "Como se chama a 'Entrada' (onde troca o calçado)?", "es": "¿Cómo se llama la 'Entrada' (donde se cambian los zapatos)?"}, "m": {"en": "Entrance", "vi": "Lối vào (chỗ để giày)", "zh": "入口 / 玄关", "tl": "Entrance", "pt": "Entrada", "es": "Entrada"}}, {"id": "toire", "cat": "school", "jp": "トイレ", "romaji": "toire", "svg": "toilet", "qJa": "おてあらいは？", "q": {"en": "What is the 'Restroom / Toilet'?", "vi": "Nhà vệ sinh gọi là gì?", "zh": "洗手间 / 厕所叫什么？", "tl": "Ano ang 'Palikuran / CR / Toilet'?", "pt": "Como se chama o 'Banheiro'?", "es": "¿Cómo se llama el 'Baño'?"}, "m": {"en": "Restroom / Toilet", "vi": "Nhà vệ sinh", "zh": "洗手间 / 厕所", "tl": "CR / Toilet", "pt": "Banheiro", "es": "Baño"}}];
 
+
+      const WORD_MODE_I18N = {"none": {"scriptWordSub": "", "wordHiraSub": "", "wordKataSub": "", "wordUsageTitle": "", "btnSpeakExample": "", "wordHint": "", "wordSlotHint": "", "wordCharStepLabel": "", "wordCompleteSub": ""}, "en": {"scriptWordSub": "Words", "wordHiraSub": "Hiragana Words", "wordKataSub": "Katakana Words", "wordUsageTitle": "How to use", "btnSpeakExample": "/ Listen", "wordHint": "Trace the word 1 letter at a time!", "wordSlotHint": "Tap any letter box to practice it", "wordCharStepLabel": "Letter", "wordCompleteSub": "Word Complete!"}, "vi": {"scriptWordSub": "Từ vựng", "wordHiraSub": "Từ Hiragana", "wordKataSub": "Từ Katakana", "wordUsageTitle": "Cách dùng", "btnSpeakExample": "/ Nghe câu", "wordHint": "Tập viết từng chữ cái của từ vựng nhé!", "wordSlotHint": "Chạm vào từng ô chữ để chọn chữ muốn viết", "wordCharStepLabel": "Chữ", "wordCompleteSub": "Hoàn thành từ!"}, "zh": {"scriptWordSub": "词语", "wordHiraSub": "平假名词语", "wordKataSub": "片假名词语", "wordUsageTitle": "用法示例", "btnSpeakExample": "/ 听例句", "wordHint": "按顺序一个字一个字描红词语吧！", "wordSlotHint": "点击任意字格可单独练习该字", "wordCharStepLabel": "第", "wordCompleteSub": "词语完成！"}, "tl": {"scriptWordSub": "Mga Salita", "wordHiraSub": "Salitang Hiragana", "wordKataSub": "Salitang Katakana", "wordUsageTitle": "Halimbawa ng gamit", "btnSpeakExample": "/ Makinig", "wordHint": "Bakatin ang salita nang paisa-isang titik!", "wordSlotHint": "Pindutin ang kahon ng titik upang magsanay", "wordCharStepLabel": "Titik", "wordCompleteSub": "Tapos na ang salita!"}, "pt": {"scriptWordSub": "Palavras", "wordHiraSub": "Palavras Hiragana", "wordKataSub": "Palavras Katakana", "wordUsageTitle": "Como usar", "btnSpeakExample": "/ Ouvir", "wordHint": "Trace a palavra uma letra de cada vez!", "wordSlotHint": "Toque em qualquer letra para praticar", "wordCharStepLabel": "Letra", "wordCompleteSub": "Palavra concluída!"}, "es": {"scriptWordSub": "Palabras", "wordHiraSub": "Palabras Hiragana", "wordKataSub": "Palabras Katakana", "wordUsageTitle": "Cómo se usa", "btnSpeakExample": "/ Escuchar", "wordHint": "¡Traza la palabra letra por letra!", "wordSlotHint": "Toca cualquier casilla para practicar esa letra", "wordCharStepLabel": "Letra", "wordCompleteSub": "¡Palabra completada!"}};
+      Object.keys(WORD_MODE_I18N).forEach((lc) => { if (I18N[lc]) Object.assign(I18N[lc], WORD_MODE_I18N[lc]); });
+      const WORD_EXAMPLES = {"あさ": {"ja": "あさ、げんきに 「おはよう」と いいます。", "speak": "あさ、げんきに おはようと いいます。", "tr": {"en": "In the morning, I cheerfully say 'Good morning.'", "vi": "Buổi sáng, em vui vẻ nói 'Chào buổi sáng'.", "zh": "早上，我精神饱满地说“早上好”。", "tl": "Sa umaga, masigla akong bumabati ng 'Magandang umaga.'", "pt": "De manhã, eu digo 'Bom dia' com alegria.", "es": "Por la mañana, digo 'Buenos días' con alegría."}}, "いぬ": {"ja": "こうえんで かわいい いぬを みました。", "speak": "こうえんで かわいい いぬを みました。", "tr": {"en": "I saw a cute dog at the park.", "vi": "Em đã thấy một chú chó dễ thương ở công viên.", "zh": "我在公园里看到了一只可爱的小狗。", "tl": "Nakakita ako ng cute na aso sa parke.", "pt": "Eu vi um cachorro fofo no parque.", "es": "Vi un perro lindo en el parque."}}, "うみ": {"ja": "<ruby>夏休<rt>なつやす</rt></ruby>みに うみへ いきます。", "speak": "なつやすみに うみへ いきます。", "tr": {"en": "I will go to the sea during summer vacation.", "vi": "Kỳ nghỉ hè em sẽ đi biển.", "zh": "暑假我要去海边。", "tl": "Pupunta ako sa dagat sa bakasyon sa tag-init.", "pt": "Vou para o mar nas férias de verão.", "es": "Iré al mar en las vacaciones de verano."}}, "えんぴつ": {"ja": "えんぴつで じを ていねいに かきます。", "speak": "えんぴつで じを ていねいに かきます。", "tr": {"en": "I write letters neatly with a pencil.", "vi": "Em viết chữ thật cẩn thận bằng bút chì.", "zh": "我用铅笔工整地写字。", "tl": "Nagsusulat ako nang maayos gamit ang lapis.", "pt": "Eu escrevo as letras com capricho usando lápis.", "es": "Escribo las letras con cuidado usando un lápiz."}}, "おちゃ": {"ja": "すいとうの おちゃを のみます。", "speak": "すいとうの おちゃを のみます。", "tr": {"en": "I drink tea from my water bottle.", "vi": "Em uống trà trong bình nước.", "zh": "我喝水壶里的茶。", "tl": "Umiinom ako ng tsaa mula sa aking lalagyan ng tubig.", "pt": "Eu bebo chá da minha garrafa de água.", "es": "Bebo té de mi botella de agua."}}, "かさ": {"ja": "あめが ふったら かさを さします。", "speak": "あめが ふったら かさを さします。", "tr": {"en": "When it rains, I open my umbrella.", "vi": "Khi trời mưa, em sẽ che ô.", "zh": "下雨的时候我会打雨伞。", "tl": "Kapag umuulan, nagpapayong ako.", "pt": "Quando chove, eu abro o guarda-chuva.", "es": "Cuando llueve, abro el paraguas."}}, "き": {"ja": "こうていに おおきな きが あります。", "speak": "こうていに おおきな きが あります。", "tr": {"en": "There is a big tree in the schoolyard.", "vi": "Ở sân trường có một cái cây rất to.", "zh": "操场上有一棵大树。", "tl": "May malaking puno sa palaruan ng paaralan.", "pt": "Há uma grande árvore no pátio da escola.", "es": "Hay un árbol grande en el patio de la escuela."}}, "くつ": {"ja": "げんかんで くつを そろえます。", "speak": "げんかんで くつを そろえます。", "tr": {"en": "I line up my shoes neatly at the entrance.", "vi": "Em xếp giày ngay ngắn ở lối vào.", "zh": "我在玄关把鞋子摆放整齐。", "tl": "Inaayos ko ang aking sapatos sa pasukan.", "pt": "Eu alinho meus sapatos na entrada.", "es": "Acomodo mis zapatos en la entrada."}}, "けしごむ": {"ja": "まちがえたら けしごむで けします。", "speak": "まちがえたら けしごむで けします。", "tr": {"en": "If I make a mistake, I erase it with an eraser.", "vi": "Nếu viết sai, em dùng cục tẩy để xóa.", "zh": "写错了的话，我用橡皮擦擦掉。", "tl": "Kapag nagkamali ako, binubura ko gamit ang pambura.", "pt": "Se eu errar, apago com a borracha.", "es": "Si me equivoco, lo borro con la goma."}}, "こくばん": {"ja": "こくばんの じを ノートに うつします。", "speak": "こくばんの じを ノートに うつします。", "tr": {"en": "I copy the words on the blackboard into my notebook.", "vi": "Em chép chữ trên bảng đen vào vở.", "zh": "我把黑板上的字抄到笔记本上。", "tl": "Kinokopya ko sa kuwaderno ang nakasulat sa pisara.", "pt": "Eu copio as letras do quadro-negro no caderno.", "es": "Copio las letras de la pizarra en mi cuaderno."}}, "さかな": {"ja": "きょうの きゅうしょくは さかなです。", "speak": "きょうの きゅうしょくは さかなです。", "tr": {"en": "Today's school lunch is fish.", "vi": "Bữa trưa ở trường hôm nay có món cá.", "zh": "今天的学校午餐有鱼。", "tl": "Isda ang tanghalian sa paaralan ngayon.", "pt": "O almoço escolar de hoje é peixe.", "es": "El almuerzo escolar de hoy es pescado."}}, "しゅくだい": {"ja": "いえで しゅくだいを がんばります。", "speak": "いえで しゅくだいを がんばります。", "tr": {"en": "I work hard on my homework at home.", "vi": "Em cố gắng làm bài tập về nhà.", "zh": "我在家里认真做家庭作业。", "tl": "Nagsisikap akong gawin ang takdang-aralin sa bahay.", "pt": "Eu me esforço na tarefa de casa.", "es": "Me esfuerzo con mi tarea en casa."}}, "すいとう": {"ja": "まいにち すいとうを もって きます。", "speak": "まいにち すいとうを もって きます。", "tr": {"en": "I bring my water bottle every day.", "vi": "Hằng ngày em đều mang bình nước theo.", "zh": "我每天都带水壶来学校。", "tl": "Nagdadala ako ng lalagyan ng tubig araw-araw.", "pt": "Eu trago minha garrafa de água todos os dias.", "es": "Traigo mi botella de agua todos los días."}}, "せんせい": {"ja": "わからない ときは せんせいに ききます。", "speak": "わからない ときは せんせいに ききます。", "tr": {"en": "When I don't understand, I ask the teacher.", "vi": "Khi không hiểu bài, em sẽ hỏi thầy cô giáo.", "zh": "不懂的时候，我会问老师。", "tl": "Kapag hindi ko maintindihan, nagtatanong ako sa guro.", "pt": "Quando não entendo, pergunto para o professor.", "es": "Cuando no entiendo, le pregunto al profesor."}}, "そら": {"ja": "きょうの そらは あおくて きれいです。", "speak": "きょうの そらは あおくて きれいです。", "tr": {"en": "Today's sky is blue and beautiful.", "vi": "Bầu trời hôm nay thật xanh và đẹp.", "zh": "今天的天空很蓝很美。", "tl": "Asul at maganda ang langit ngayon.", "pt": "O céu de hoje está azul e bonito.", "es": "El cielo de hoy está azul y hermoso."}}, "たいいくかん": {"ja": "たいいくかんで たいいくの べんきょうを します。", "speak": "たいいくかんで たいいくの べんきょうを します。", "tr": {"en": "We have P.E. class in the gym.", "vi": "Chúng em học môn thể dục ở nhà thể chất.", "zh": "我们在体育馆上体育课。", "tl": "Nag-aaral kami ng P.E. sa gym.", "pt": "Temos aula de educação física no ginásio.", "es": "Tenemos clase de educación física en el gimnasio."}}, "ちず": {"ja": "しゃかいの じかんで ちずを みます。", "speak": "しゃかいの じかんで ちずを みます。", "tr": {"en": "We look at a map in Social Studies class.", "vi": "Em xem bản đồ trong giờ môn Xã hội.", "zh": "我们在社会课上看地图。", "tl": "Tinitingnan namin ang mapa sa Araling Panlipunan.", "pt": "Olhamos o mapa na aula de Estudos Sociais.", "es": "Miramos el mapa en la clase de Estudios Sociales."}}, "つくえ": {"ja": "つくえの うえを きれいに かたづけます。", "speak": "つくえの うえを きれいに かたづけます。", "tr": {"en": "I tidy up the top of my desk neatly.", "vi": "Em dọn dẹp mặt bàn học thật gọn gàng.", "zh": "我把课桌上面收拾整齐。", "tl": "Inaayos ko nang malinis ang ibabaw ng mesa ko.", "pt": "Eu arrumo bem a minha carteira.", "es": "Ordeno bien mi escritorio."}}, "て": {"ja": "きゅうしょくの まえに てを あらいます。", "speak": "きゅうしょくの まえに てを あらいます。", "tr": {"en": "I wash my hands before school lunch.", "vi": "Em rửa tay trước khi ăn trưa.", "zh": "吃午饭前我先洗手。", "tl": "Naghuhugas ako ng kamay bago ang tanghalian.", "pt": "Eu lavo as mãos antes do almoço.", "es": "Me lavo las manos antes del almuerzo."}}, "ともだち": {"ja": "ともだちと なかよく あそびます。", "speak": "ともだちと なかよく あそびます。", "tr": {"en": "I play happily together with my friends.", "vi": "Em chơi thật vui vẻ cùng các bạn.", "zh": "我和朋友们友好地一起玩。", "tl": "Masaya akong nakikipaglaro sa aking mga kaibigan.", "pt": "Eu brinco bem com meus amigos.", "es": "Juego contento con mis amigos."}}, "なまえ": {"ja": "プリントに じぶんの なまえを かきます。", "speak": "プリントに じぶんの なまえを かきます。", "tr": {"en": "I write my name on the worksheet.", "vi": "Em viết tên của mình lên tờ bài tập.", "zh": "我在练习纸上写下自己的名字。", "tl": "Isinusulat ko ang aking pangalan sa papel.", "pt": "Eu escrevo meu nome na folha de atividades.", "es": "Escribo mi nombre en la hoja de trabajo."}}, "にほん": {"ja": "にほんの がっこうの ことばを おぼえます。", "speak": "にほんの がっこうの ことばを おぼえます。", "tr": {"en": "I learn Japanese school words.", "vi": "Em học các từ vựng trường học ở Nhật Bản.", "zh": "我学习日本学校的常用词语。", "tl": "Pinag-aaralan ko ang mga salitang pampaaralan sa Japan.", "pt": "Eu aprendo palavras das escolas do Japão.", "es": "Aprendo palabras de las escuelas de Japón."}}, "ぬいぐるみ": {"ja": "かわいい くまの ぬいぐるみが すきです。", "speak": "かわいい くまの ぬいぐるみが すきです。", "tr": {"en": "I like cute teddy bear stuffed toys.", "vi": "Em thích thú nhồi bông hình gấu dễ thương.", "zh": "我喜欢可爱的小熊毛绒玩具。", "tl": "Gusto ko ang cute na stuffed toy na oso.", "pt": "Eu gosto de bichinho de pelúcia de urso fofo.", "es": "Me gustan los peluches lindos de osito."}}, "ねこ": {"ja": "しろい ねこが ひなたで ねています。", "speak": "しろい ねこが ひなたで ねています。", "tr": {"en": "A white cat is sleeping in the sun.", "vi": "Chú mèo trắng đang ngủ dưới ánh nắng.", "zh": "一只白猫正在太阳下睡觉。", "tl": "Natutulog ang puting pusa sa maaraw na lugar.", "pt": "Um gato branco está dormindo no sol.", "es": "Un gato blanco está durmiendo al sol."}}, "のり": {"ja": "ずこうで のりを つかって はります。", "speak": "ずこうで のりを つかって はります。", "tr": {"en": "I use glue to paste things in Arts & Crafts.", "vi": "Trong giờ thủ công em dùng keo dán để dán.", "zh": "美术课上我用胶水粘贴。", "tl": "Gumagamit ako ng pandikit sa klase ng sining.", "pt": "Eu uso cola para colar na aula de artes.", "es": "Uso pegamento para pegar en la clase de arte."}}, "はさみ": {"ja": "はさみで かみを きります。", "speak": "はさみで かみを きります。", "tr": {"en": "I cut paper with scissors.", "vi": "Em dùng kéo để cắt giấy.", "zh": "我用剪刀剪纸。", "tl": "Ginugupit ko ang papel gamit ang gunting.", "pt": "Eu corto papel com a tesoura.", "es": "Corto papel con las tijeras."}}, "ひっさん": {"ja": "さんすうで ひっさんの けいさんを します。", "speak": "さんすうで ひっさんの けいさんを します。", "tr": {"en": "I do written calculations in Math.", "vi": "Trong giờ Toán em làm phép tính đặt tính rồi tính.", "zh": "数学课上我做竖式计算。", "tl": "Gumagawa ako ng nakasulat na kalkulasyon sa Math.", "pt": "Eu faço contas armadas na aula de matemática.", "es": "Hago cálculos escritos en clase de matemáticas."}}, "ふでばこ": {"ja": "えんぴつを ふでばこに しまいます。", "speak": "えんぴつを ふでばこに しまいます。", "tr": {"en": "I put my pencil away in my pencil case.", "vi": "Em cất bút chì vào trong hộp bút.", "zh": "我把铅笔收进文具盒里。", "tl": "Inilalagay ko ang lapis ko sa pencil case.", "pt": "Eu guardo o lápis no estojo.", "es": "Guardo el lápiz en mi estuche."}}, "へや": {"ja": "じぶんの へやを そうじします。", "speak": "じぶんの へやを そうじします。", "tr": {"en": "I clean my own room.", "vi": "Em dọn dẹp căn phòng của mình.", "zh": "我打扫自己的房间。", "tl": "Nililinis ko ang aking kwarto.", "pt": "Eu limpo o meu quarto.", "es": "Limpio mi habitación."}}, "ほん": {"ja": "としょしつで ほんを かります。", "speak": "としょしつで ほんを かります。", "tr": {"en": "I borrow a book from the library.", "vi": "Em mượn sách ở thư viện.", "zh": "我在图书室借书。", "tl": "Humihiram ako ng libro sa library.", "pt": "Eu pego um livro emprestado na biblioteca.", "es": "Pido prestado un libro en la biblioteca."}}, "まど": {"ja": "あさ、きょうしつの まどを あけます。", "speak": "あさ、きょうしつの まどを あけます。", "tr": {"en": "In the morning, I open the classroom window.", "vi": "Buổi sáng, em mở cửa sổ lớp học.", "zh": "早上，我打开教室的窗户。", "tl": "Sa umaga, binubuksan ko ang bintana ng silid-aralan.", "pt": "De manhã, abro a janela da sala de aula.", "es": "Por la mañana, abro la ventana del aula."}}, "みず": {"ja": "はなに みずを あげます。", "speak": "はなに みずを あげます。", "tr": {"en": "I give water to the flowers.", "vi": "Em tưới nước cho hoa.", "zh": "我给花浇水。", "tl": "Dinidiligan ko ng tubig ang mga bulaklak.", "pt": "Eu dou água para as flores.", "es": "Les doy agua a las flores."}}, "むし": {"ja": "こうえんで ちいさな むしを みつけました。", "speak": "こうえんで ちいさな むしを みつけました。", "tr": {"en": "I found a small insect in the park.", "vi": "Em đã tìm thấy một con côn trùng nhỏ ở công viên.", "zh": "我在公园里发现了一只小虫子。", "tl": "Nakakita ako ng maliit na insekto sa parke.", "pt": "Encontrei um pequeno inseto no parque.", "es": "Encontré un pequeño insecto en el parque."}}, "めあて": {"ja": "きょうの べんきょうの めあてを かきます。", "speak": "きょうの べんきょうの めあてを かきます。", "tr": {"en": "I write today's lesson goal.", "vi": "Em viết mục tiêu bài học hôm nay.", "zh": "我写下今天的学习目标。", "tl": "Isinusulat ko ang layunin ng aralin ngayon.", "pt": "Eu escrevo o objetivo da aula de hoje.", "es": "Escribo la meta de la clase de hoy."}}, "もちもの": {"ja": "あしたの もちものを かくにんします。", "speak": "あしたの もちものを かくにんします。", "tr": {"en": "I check my belongings for tomorrow.", "vi": "Em kiểm tra đồ dùng cần mang cho ngày mai.", "zh": "我检查明天要带的物品。", "tl": "Sinusuri ko ang mga gamit na dadalhin bukas.", "pt": "Eu confiro os pertences para amanhã.", "es": "Reviso las pertenencias para mañana."}}, "やすみじかん": {"ja": "やすみじかんに そとで あそびます。", "speak": "やすみじかんに そとで あそびます。", "tr": {"en": "I play outside during recess.", "vi": "Giờ ra chơi em ra ngoài sân chơi.", "zh": "课间休息时我去外面玩。", "tl": "Naglalaro ako sa labas tuwing recess.", "pt": "Eu brinco lá fora no recreio.", "es": "Juego afuera durante el recreo."}}, "ゆき": {"ja": "ふゆに しろい ゆきが ふります。", "speak": "ふゆに しろい ゆきが ふります。", "tr": {"en": "White snow falls in winter.", "vi": "Mùa đông có tuyết trắng rơi.", "zh": "冬天会下白色的雪。", "tl": "Pumapatak ang puting niyebe sa taglamig.", "pt": "Cai neve branca no inverno.", "es": "Cae nieve blanca en invierno."}}, "よむ": {"ja": "おおきな こえで きょうかしょを よみます。", "speak": "おおきな こえで きょうかしょを よみます。", "tr": {"en": "I read the textbook in a loud voice.", "vi": "Em đọc sách giáo khoa bằng giọng to rõ.", "zh": "我大声朗读课本。", "tl": "Binabasa ko nang malakas ang aklat.", "pt": "Eu leio o livro didático em voz alta.", "es": "Leo el libro de texto en voz alta."}}, "らんどせる": {"ja": "らんどせるを せおって がっこうへ いきます。", "speak": "らんどせるを せおって がっこうへ いきます。", "tr": {"en": "I wear my school backpack and go to school.", "vi": "Em đeo cặp sách Randoseru đến trường.", "zh": "我背着书包去上学。", "tl": "Suot ko ang aking bag papunta sa paaralan.", "pt": "Coloco a mochila escolar nas costas e vou para a escola.", "es": "Llevo mi mochila escolar y voy a la escuela."}}, "りか": {"ja": "りかの じっけんは とても たのしいです。", "speak": "りかの じっけんは とても たのしいです。", "tr": {"en": "Science experiments are very fun.", "vi": "Thí nghiệm môn Khoa học rất vui.", "zh": "科学课的实验非常有趣。", "tl": "Napakasaya ng mga eksperimento sa Science.", "pt": "As experiências de ciências são muito divertidas.", "es": "Los experimentos de ciencias son muy divertidos."}}, "るすばん": {"ja": "いえで しっかり るすばんを します。", "speak": "いえで しっかり るすばんを します。", "tr": {"en": "I carefully watch the house while my family is out.", "vi": "Em ở nhà trông nhà thật ngoan.", "zh": "我在家好好看家。", "tl": "Maayos akong nagbabantay ng bahay.", "pt": "Eu cuido bem da casa quando fico sozinho.", "es": "Cuido bien la casa."}}, "れんらくちょう": {"ja": "れんらくちょうに しゅくだいを かきます。", "speak": "れんらくちょうに しゅくだいを かきます。", "tr": {"en": "I write my homework in the communication notebook.", "vi": "Em ghi bài tập về nhà vào sổ liên lạc.", "zh": "我把作业写在联系本上。", "tl": "Isinusulat ko ang takdang-aralin sa kuwaderno ng paalala.", "pt": "Eu anoto a tarefa no caderno de recados.", "es": "Anoto la tarea en el cuaderno de avisos."}}, "ろうか": {"ja": "ろうかは はしらずに あるきます。", "speak": "ろうかは はしらずに あるきます。", "tr": {"en": "I walk without running in the hallway.", "vi": "Em đi bộ chứ không chạy ở hành lang.", "zh": "在走廊里不奔跑，慢慢走。", "tl": "Naglalakad ako nang hindi tumatakbo sa pasilyo.", "pt": "Eu ando sem correr no corredor.", "es": "Camino sin correr por el pasillo."}}, "わかる": {"ja": "もんだいの こたえが わかりました！", "speak": "もんだいの こたえが わかりました！", "tr": {"en": "I understood the answer to the question!", "vi": "Em đã hiểu câu trả lời của bài tập rồi!", "zh": "我明白这道题的答案了！", "tl": "Naintindihan ko na ang sagot sa tanong!", "pt": "Eu entendi a resposta da questão!", "es": "¡Entendí la respuesta de la pregunta!"}}, "ほんを よむ": {"ja": "まいにち 10ぷん ほんを よみます。", "speak": "まいにち じゅっぷん ほんを よみます。", "tr": {"en": "I read a book for 10 minutes every day.", "vi": "Mỗi ngày em đọc sách 10 phút.", "zh": "我每天读十分钟书。", "tl": "Nagbabasa ako ng libro ng 10 minuto araw-araw.", "pt": "Eu leio um livro por 10 minutos todos os dias.", "es": "Leo un libro durante 10 minutos todos los días."}}, "ぶんすう": {"ja": "さんすうで ぶんすうを べんきょうします。", "speak": "さんすうで ぶんすうを べんきょうします。", "tr": {"en": "We study fractions in Math.", "vi": "Em học phân số trong giờ Toán.", "zh": "我们在数学课上学习分数。", "tl": "Pinag-aaralan namin ang praksiyon sa Math.", "pt": "Estudamos frações em Matemática.", "es": "Estudiamos fracciones en Matemáticas."}}, "がっこう": {"ja": "がっこうへ いくのが たのしみです。", "speak": "がっこうへ いくのが たのしみです。", "tr": {"en": "I look forward to going to school.", "vi": "Em rất háo hức được đến trường.", "zh": "我很期待去学校。", "tl": "Nasasabik akong pumasok sa paaralan.", "pt": "Estou animado para ir à escola.", "es": "Me emociona ir a la escuela."}}, "ざっし": {"ja": "としょしつで ざっしを みます。", "speak": "としょしつで ざっしを みます。", "tr": {"en": "I read a magazine in the library.", "vi": "Em xem tạp chí ở thư viện.", "zh": "我在图书室看杂志。", "tl": "Nagbabasa ako ng magasin sa library.", "pt": "Eu leio uma revista na biblioteca.", "es": "Leo una revista en la biblioteca."}}, "じょうぎ": {"ja": "じょうぎで まっすぐ せんを ひきます。", "speak": "じょうぎで まっすぐ せんを ひきます。", "tr": {"en": "I draw a straight line with a ruler.", "vi": "Em dùng thước kẻ để kẻ đường thẳng.", "zh": "我用尺子画直线。", "tl": "Gumuguhit ako ng tuwid na linya gamit ang ruler.", "pt": "Eu traço uma linha reta com a régua.", "es": "Trazo una línea recta con la regla."}}, "ずこう": {"ja": "ずこうの じかんで えを かきます。", "speak": "ずこうの じかんで えを かきます。", "tr": {"en": "I draw a picture in Arts & Crafts class.", "vi": "Em vẽ tranh trong giờ Mỹ thuật.", "zh": "我在美术手工课上画画。", "tl": "Gumuguhit ako ng larawan sa klase ng Sining.", "pt": "Eu desenho na aula de Artes.", "es": "Dibujo en la clase de Arte."}}, "だいじょうぶ": {"ja": "こまった ともだちに 「だいじょうぶ？」と ききます。", "speak": "こまった ともだちに だいじょうぶと ききます。", "tr": {"en": "I ask a friend in trouble, 'Are you okay?'", "vi": "Em hỏi bạn đang gặp khó khăn: 'Bạn có sao không?'", "zh": "我问遇到困难的朋友：“你还好吗？”", "tl": "Tinanong ko ang kaibigan ko, 'Ayos ka lang ba?'", "pt": "Pergunto ao amigo em apuros: 'Você está bem?'", "es": "Le pregunto a un amigo: '¿Estás bien?'"}}, "ばしょ": {"ja": "つぎの じゅぎょうの ばしょを みます。", "speak": "つぎの じゅぎょうの ばしょを みます。", "tr": {"en": "I check the place for the next class.", "vi": "Em xem địa điểm của tiết học tiếp theo.", "zh": "我确认下一节课的地点。", "tl": "Tinitingnan ko ang lugar para sa susunod na klase.", "pt": "Verifico o lugar da próxima aula.", "es": "Reviso el lugar de la próxima clase."}}, "ぱん": {"ja": "あさごはんに やわらかい ぱんを たべます。", "speak": "あさごはんに やわらかい ぱんを たべます。", "tr": {"en": "I eat soft bread for breakfast.", "vi": "Em ăn bánh mì mềm vào bữa sáng.", "zh": "早餐我吃软软的面包。", "tl": "Kumakain ako ng malambot na tinapay sa almusal.", "pt": "Eu como pão macio no café da manhã.", "es": "Como pan suave en el desayuno."}}, "きって": {"ja": "てがみに きってを はります。", "speak": "てがみに きってを はります。", "tr": {"en": "I put a postage stamp on the letter.", "vi": "Em dán con tem lên phong thư.", "zh": "我在信封上贴邮票。", "tl": "Nagdidikit ako ng selyo sa sulat.", "pt": "Eu colo um selo na carta.", "es": "Pego un sello postal en la carta."}}, "ぐるーぷ": {"ja": "4にんの ぐるーぷで はなしあいます。", "speak": "よにんの ぐるーぷで はなしあいます。", "tr": {"en": "We discuss in a group of four.", "vi": "Chúng em thảo luận theo nhóm 4 người.", "zh": "我们四个人一组进行讨论。", "tl": "Nag-uusap kami sa isang grupo ng apat.", "pt": "Conversamos em um grupo de quatro.", "es": "Conversamos en un grupo de cuatro."}}, "ぞうきん": {"ja": "ぞうきんで つくえを きれいに ふきます。", "speak": "ぞうきんで つくえを きれいに ふきます。", "tr": {"en": "I wipe my desk clean with a cleaning cloth.", "vi": "Em lau sạch bàn học bằng khăn lau.", "zh": "我用抹布把课桌擦干净。", "tl": "Pinupunasan ko nang malinis ang mesa gamit ang basahan.", "pt": "Eu limpo a carteira com o pano de limpeza.", "es": "Limpio el escritorio con el trapo."}}, "アイス": {"ja": "あつい ひに つめたい アイスを たべます。", "speak": "あつい ひに つめたい アイスを たべます。", "tr": {"en": "I eat cold ice cream on a hot day.", "vi": "Vào ngày nóng em ăn kem mát lạnh.", "zh": "热天我吃冰凉的冰淇淋。", "tl": "Kumakain ako ng malamig na ice cream sa mainit na araw.", "pt": "Eu como sorvete gelado num dia quente.", "es": "Como helado frío en un día caluroso."}}, "いす / イルカ": {"ja": "うみで イルカが げんきに およいでいます。", "speak": "うみで イルカが げんきに およいでいます。", "tr": {"en": "A dolphin is swimming energetically in the sea.", "vi": "Chú cá heo đang bơi lội khỏe khoắn dưới biển.", "zh": "海豚在大海里欢快地游泳。", "tl": "Masiglang lumalangoy ang lumba-lumba sa dagat.", "pt": "Um golfinho está nadando alegremente no mar.", "es": "Un delfín nada alegremente en el mar."}}, "うさぎ / ウサギ": {"ja": "かわいい ウサギが にんじんを たべます。", "speak": "かわいい ウサギが にんじんを たべます。", "tr": {"en": "A cute rabbit eats a carrot.", "vi": "Chú thỏ dễ thương đang ăn cà rốt.", "zh": "可爱的小兔子在吃胡萝卜。", "tl": "Kumakain ng karot ang cute na kuneho.", "pt": "Um coelho fofo come uma cenoura.", "es": "Un conejo lindo come una zanahoria."}}, "エプロン": {"ja": "きゅうしょくの ときに エプロンを つけます。", "speak": "きゅうしょくの ときに エプロンを つけます。", "tr": {"en": "I put on an apron at school lunch time.", "vi": "Đến giờ ăn trưa em mặc tạp dề.", "zh": "吃午饭值日时我系上围裙。", "tl": "Nagsusuot ako ng apron kapag oras ng tanghalian.", "pt": "Eu coloco o avental na hora do almoço escolar.", "es": "Me pongo el delantal a la hora del almuerzo."}}, "おにぎり / オニギリ": {"ja": "えんそくで オニギリを たべます。", "speak": "えんそくで オニギリを たべます。", "tr": {"en": "I eat an onigiri rice ball on the field trip.", "vi": "Em ăn cơm nắm Onigiri trong buổi dã ngoại.", "zh": "远足时我吃饭团。", "tl": "Kumakain ako ng onigiri sa field trip.", "pt": "Eu como bolinho de arroz na excursão.", "es": "Como bolas de arroz en la excursión."}}, "カメラ": {"ja": "カメラで ともだちと しゃしんを とります。", "speak": "カメラで ともだちと しゃしんを とります。", "tr": {"en": "I take a photo with my friends using a camera.", "vi": "Em chụp ảnh cùng bạn bè bằng máy ảnh.", "zh": "我用照相机和朋友合影。", "tl": "Kumukuha ako ng litrato kasama ang mga kaibigan gamit ang kamera.", "pt": "Eu tiro foto com meus amigos usando a câmera.", "es": "Tomo una foto con mis amigos usando la cámara."}}, "きいろ / キイロ": {"ja": "キイロの ぼうしを かぶって とうこうします。", "speak": "キイロの ぼうしを かぶって とうこうします。", "tr": {"en": "I wear a yellow hat when going to school.", "vi": "Em đội chiếc mũ màu vàng khi đi học.", "zh": "我戴着黄色的帽子去上学。", "tl": "Nagsusuot ako ng dilaw na sumbrero papuntang paaralan.", "pt": "Eu uso um chapéu amarelo para ir à escola.", "es": "Uso un sombrero amarillo para ir a la escuela."}}, "クラス": {"ja": "わたしの クラスは みんな やさしいです。", "speak": "わたしの クラスは みんな やさしいです。", "tr": {"en": "Everyone in my class is kind.", "vi": "Mọi người trong lớp em ai cũng tốt bụng.", "zh": "我们班的每个人都很友善。", "tl": "Mababait ang lahat sa aming klase.", "pt": "Todos na minha turma são gentis.", "es": "Todos en mi clase son amables."}}, "ケーキ": {"ja": "たんじょうびに ケーキを たべます。", "speak": "たんじょうびに ケーキを たべます。", "tr": {"en": "I eat cake on my birthday.", "vi": "Em ăn bánh kem vào ngày sinh nhật.", "zh": "生日那天我吃蛋糕。", "tl": "Kumakain ako ng cake sa aking kaarawan.", "pt": "Eu como bolo no meu aniversário.", "es": "Como pastel en mi cumpleaños."}}, "コンパス": {"ja": "コンパスで きれいな まるを かきます。", "speak": "コンパスで きれいな まるを かきます。", "tr": {"en": "I draw a neat circle with a compass.", "vi": "Em dùng com-pa vẽ một hình tròn thật đẹp.", "zh": "我用圆规画一个漂亮的圆。", "tl": "Gumuguhit ako ng maayos na bilog gamit ang kompas.", "pt": "Eu desenho um círculo certinho com o compasso.", "es": "Dibujo un círculo bonito con el compás."}}, "サッカー": {"ja": "こうていで サッカーを します。", "speak": "こうていで サッカーを します。", "tr": {"en": "I play soccer in the schoolyard.", "vi": "Em chơi đá bóng ở sân trường.", "zh": "我在操场上踢足球。", "tl": "Naglalaro ako ng soccer sa palaruan.", "pt": "Eu jogo futebol no pátio da escola.", "es": "Juego al fútbol en el patio de la escuela."}}, "シール": {"ja": "がんばったから シールを もらいました！", "speak": "がんばったから シールを もらいました！", "tr": {"en": "I got a sticker because I tried my best!", "vi": "Vì cố gắng nên em đã nhận được hình dán!", "zh": "因为我很努力，所以得到了贴纸！", "tl": "Nakakuha ako ng sticker dahil nagsikap ako!", "pt": "Ganhei um adesivo porque me esforcei!", "es": "¡Recibí una pegatina porque me esforcé!"}}, "スプーン": {"ja": "スプーンで カレーを たべます。", "speak": "スプーンで カレーを たべます。", "tr": {"en": "I eat curry with a spoon.", "vi": "Em ăn cà ri bằng thìa.", "zh": "我用勺子吃咖喱饭。", "tl": "Kumakain ako ng curry gamit ang kutsara.", "pt": "Eu como curry com uma colher.", "es": "Como curry con una cuchara."}}, "セット": {"ja": "はぶらし セットを もって きます。", "speak": "はぶらし セットを もって きます。", "tr": {"en": "I bring my toothbrush set.", "vi": "Em mang theo bộ bàn chải đánh răng.", "zh": "我带牙刷套装来学校。", "tl": "Nagdadala ako ng toothbrush set.", "pt": "Eu trago meu kit de escova de dentes.", "es": "Traigo mi juego de cepillo de dientes."}}, "ソファー": {"ja": "いえの ソファーで ゆっくり やすみます。", "speak": "いえの ソファーで ゆっくり やすみます。", "tr": {"en": "I relax on the sofa at home.", "vi": "Em nghỉ ngơi thoải mái trên ghế sô-pha ở nhà.", "zh": "我在家里的沙发上轻松休息。", "tl": "Nagpapahinga ako sa sofa sa bahay.", "pt": "Eu descanso no sofá de casa.", "es": "Descanso en el sofá de casa."}}, "タオル": {"ja": "たいいくの あとに タオルで あせを ふきます。", "speak": "たいいくの あとに タオルで あせを ふきます。", "tr": {"en": "After P.E., I wipe my sweat with a towel.", "vi": "Sau giờ thể dục, em lau mồ hôi bằng khăn.", "zh": "体育课后我用毛巾擦汗。", "tl": "Pagkatapos ng P.E., pinupunasan ko ang pawis gamit ang tuwalya.", "pt": "Depois da educação física, seco o suor com a toalha.", "es": "Después de educación física, me seco el sudor con la toalla."}}, "チーム": {"ja": "おなじ チームで ちからを あわせます。", "speak": "おなじ チームで ちからを あわせます。", "tr": {"en": "We work together in the same team.", "vi": "Chúng em hợp sức trong cùng một đội.", "zh": "我们在同一个团队里齐心协力。", "tl": "Nagtutulungan kami sa iisang koponan.", "pt": "Trabalhamos juntos no mesmo time.", "es": "Trabajamos juntos en el mismo equipo."}}, "ツアー / ツリー": {"ja": "クリスマスの ツリーを きれいに かざります。", "speak": "クリスマスの ツリーを きれいに かざります。", "tr": {"en": "I decorate the Christmas tree nicely.", "vi": "Em trang trí cây thông Giáng sinh thật đẹp.", "zh": "我把圣诞树装饰得很漂亮。", "tl": "Pinapalamutian ko nang maganda ang Christmas tree.", "pt": "Eu enfeito a árvore de Natal com capricho.", "es": "Decoro el árbol de Navidad muy bonito."}}, "テスト": {"ja": "あしたは かんじの テストが あります。", "speak": "あしたは かんじの テストが あります。", "tr": {"en": "Tomorrow we have a kanji test.", "vi": "Ngày mai chúng em có bài kiểm tra chữ Hán.", "zh": "明天有汉字测验。", "tl": "May pagsusulit kami sa kanji bukas.", "pt": "Amanhã temos uma prova de kanji.", "es": "Mañana tenemos un examen de kanji."}}, "トマト": {"ja": "あかい トマトは おいしいです。", "speak": "あかい トマトは おいしいです。", "tr": {"en": "Red tomatoes are delicious.", "vi": "Quả cà chua đỏ rất ngon.", "zh": "红红的西红柿很好吃。", "tl": "Masarap ang pulang kamatis.", "pt": "O tomate vermelho é delicioso.", "es": "El tomate rojo es delicioso."}}, "ナイフ / ナプキン": {"ja": "つくえに ナプキンを しいて たべます。", "speak": "つくえに ナプキンを しいて たべます。", "tr": {"en": "I spread a lunch cloth on my desk and eat.", "vi": "Em trải khăn ăn lên bàn rồi ăn cơm.", "zh": "我在桌上铺好餐巾再吃饭。", "tl": "Inilalatag ko ang napkin sa mesa bago kumain.", "pt": "Eu estendo o guardanapo na mesa para comer.", "es": "Pongo la servilleta en la mesa para comer."}}, "ニュース": {"ja": "あさ、テレビで ニュースを みます。", "speak": "あさ、テレビで ニュースを みます。", "tr": {"en": "I watch the news on TV in the morning.", "vi": "Buổi sáng em xem tin tức trên ti vi.", "zh": "早上我在电视上看新闻。", "tl": "Nanonood ako ng balita sa TV tuwing umaga.", "pt": "Eu assisto às notícias na TV de manhã.", "es": "Veo las noticias en la televisión por la mañana."}}, "ヌードル": {"ja": "あたたかい ヌードルを たべます。", "speak": "あたたかい ヌードルを たべます。", "tr": {"en": "I eat warm noodles.", "vi": "Em ăn mì nóng hổi.", "zh": "我吃热腾腾的面条。", "tl": "Kumakain ako ng mainit na noodles.", "pt": "Eu como macarrão quentinho.", "es": "Como fideos calientes."}}, "ネクタイ": {"ja": "せんせいは あおい ネクタイを しています。", "speak": "せんせいは あおい ネクタイを しています。", "tr": {"en": "The teacher is wearing a blue necktie.", "vi": "Thầy giáo đeo một chiếc cà vạt màu xanh.", "zh": "老师系着蓝色的领带。", "tl": "Naka-asul na kurbata ang guro.", "pt": "O professor está usando uma gravata azul.", "es": "El profesor lleva una corbata azul."}}, "ノート": {"ja": "さんすうの ノートを ひらきます。", "speak": "さんすうの ノートを ひらきます。", "tr": {"en": "I open my Math notebook.", "vi": "Em mở quyển vở môn Toán ra.", "zh": "我打开数学笔记本。", "tl": "Binubuksan ko ang kuwaderno ko sa Math.", "pt": "Eu abro meu caderno de matemática.", "es": "Abro mi cuaderno de matemáticas."}}, "ハンカチ": {"ja": "てを あらったら ハンカチで ふきます。", "speak": "てを あらったら ハンカチで ふきます。", "tr": {"en": "After washing my hands, I dry them with a handkerchief.", "vi": "Sau khi rửa tay, em lau khô bằng khăn tay.", "zh": "洗完手后，我用手帕擦干。", "tl": "Pagkatapos maghugas ng kamay, pinupunasan ko ng panyo.", "pt": "Depois de lavar as mãos, seco com o lenço.", "es": "Después de lavarme las manos, me seco con el pañuelo."}}, "ヒント": {"ja": "むずかしい ときは ヒントを みます。", "speak": "むずかしい ときは ヒントを みます。", "tr": {"en": "When it's difficult, I look at the hint.", "vi": "Khi gặp câu khó, em xem gợi ý.", "zh": "遇到难题时，我看看提示。", "tl": "Kapag mahirap, tinitingnan ko ang hint.", "pt": "Quando está difícil, eu olho a dica.", "es": "Cuando es difícil, miro la pista."}}, "フォーク": {"ja": "フォークで スパゲッティを たべます。", "speak": "フォークで スパゲッティを たべます。", "tr": {"en": "I eat spaghetti with a fork.", "vi": "Em ăn mì Ý bằng dĩa.", "zh": "我用叉子吃意大利面。", "tl": "Kumakain ako ng spaghetti gamit ang tinidor.", "pt": "Eu como macarrão com garfo.", "es": "Como espaguetis con tenedor."}}, "ヘルメット": {"ja": "じてんしゃに のるときは ヘルメットを かぶります。", "speak": "じてんしゃに のるときは ヘルメットを かぶります。", "tr": {"en": "I wear a helmet when riding a bicycle.", "vi": "Khi đi xe đạp em đội mũ bảo hiểm.", "zh": "骑自行车时我戴上头盔。", "tl": "Nagsusuot ako ng helmet kapag nagbibisikleta.", "pt": "Eu uso capacete quando ando de bicicleta.", "es": "Uso casco cuando ando en bicicleta."}}, "ホワイトボード": {"ja": "ホワイトボードに グループの いけんを かきます。", "speak": "ホワイトボードに グループの いけんを かきます。", "tr": {"en": "We write our group's ideas on the whiteboard.", "vi": "Chúng em viết ý kiến của nhóm lên bảng trắng.", "zh": "我们把小组的想法写在白板上。", "tl": "Isinusulat namin ang ideya ng grupo sa whiteboard.", "pt": "Escrevemos as ideias do grupo no quadro branco.", "es": "Escribimos las ideas del grupo en la pizarra blanca."}}, "マスク": {"ja": "きゅうしょくの とうばんは マスクを つけます。", "speak": "きゅうしょくの とうばんは マスクを つけます。", "tr": {"en": "The lunch duty students wear masks.", "vi": "Trực nhật bữa trưa sẽ đeo khẩu trang.", "zh": "午餐值日生要戴口罩。", "tl": "Nagsusuot ng mask ang naka-duty sa tanghalian.", "pt": "Quem serve o almoço escolar usa máscara.", "es": "Quienes sirven el almuerzo llevan mascarilla."}}, "ミルク": {"ja": "きゅうしょくで つめたい ミルクを のみます。", "speak": "きゅうしょくで つめたい ミルクを のみます。", "tr": {"en": "I drink cold milk at school lunch.", "vi": "Em uống sữa mát trong bữa trưa ở trường.", "zh": "学校午餐时我喝凉牛奶。", "tl": "Umiinom ako ng malamig na gatas sa tanghalian.", "pt": "Eu bebo leite gelado no almoço escolar.", "es": "Bebo leche fría en el almuerzo escolar."}}, "チーム / ムシ": {"ja": "りかの じかんで ムシを かんさつします。", "speak": "りかの じかんで ムシを かんさつします。", "tr": {"en": "We observe insects in Science class.", "vi": "Em quan sát côn trùng trong giờ Khoa học.", "zh": "我们在科学课上观察昆虫。", "tl": "Pinagmamasdan namin ang mga insekto sa Science.", "pt": "Observamos insetos na aula de ciências.", "es": "Observamos insectos en clase de ciencias."}}, "メロン": {"ja": "あまい メロンが だいすきです。", "speak": "あまい メロンが だいすきです。", "tr": {"en": "I love sweet melon.", "vi": "Em rất thích quả dưa lưới ngọt.", "zh": "我非常喜欢甜甜的哈密瓜。", "tl": "Gustong-gusto ko ang matamis na melon.", "pt": "Eu adoro melão doce.", "es": "Me encanta el melón dulce."}}, "モノサシ": {"ja": "モノサシで ながさを はかります。", "speak": "モノサシで ながさを はかります。", "tr": {"en": "I measure the length with a ruler.", "vi": "Em đo độ dài bằng thước kẻ.", "zh": "我用尺子量长度。", "tl": "Sinusukat ko ang haba gamit ang ruler.", "pt": "Eu meço o comprimento com a régua.", "es": "Mido la longitud con la regla."}}, "ヤカン / ヤサイ": {"ja": "からだの ために ヤサイを しっかり たべます。", "speak": "からだの ために ヤサイを しっかり たべます。", "tr": {"en": "I eat plenty of vegetables for my health.", "vi": "Em ăn nhiều rau củ để khỏe mạnh.", "zh": "为了身体健康，我好好吃蔬菜。", "tl": "Kumakain ako ng gulay para sa aking kalusugan.", "pt": "Eu como bem os legumes para ficar saudável.", "es": "Como verduras para estar saludable."}}, "ユニフォーム": {"ja": "サッカーの ユニフォームを きて れんしゅうします。", "speak": "サッカーの ユニフォームを きて れんしゅうします。", "tr": {"en": "I practice wearing my soccer uniform.", "vi": "Em mặc đồng phục bóng đá để luyện tập.", "zh": "我穿着足球队服练习。", "tl": "Nagsasanay ako suot ang uniporme ko sa soccer.", "pt": "Eu treino vestindo meu uniforme de futebol.", "es": "Practico usando mi uniforme de fútbol."}}, "ヨット / ヨテイ": {"ja": "あさ、きょうの ヨテイを たしかめます。", "speak": "あさ、きょうの ヨテイを たしかめます。", "tr": {"en": "In the morning, I check today's schedule.", "vi": "Buổi sáng em xem lại lịch trình hôm nay.", "zh": "早上我确认今天的日程安排。", "tl": "Sa umaga, tinitingnan ko ang iskedyul ngayong araw.", "pt": "De manhã, confiro a programação de hoje.", "es": "Por la mañana, reviso el horario de hoy."}}, "ランドセル": {"ja": "ランドセルに きょうかしょを いれます。", "speak": "ランドセルに きょうかしょを いれます。", "tr": {"en": "I put my textbooks into my school backpack.", "vi": "Em xếp sách giáo khoa vào cặp Randoseru.", "zh": "我把课本放进书包里。", "tl": "Inilalagay ko ang mga aklat sa aking bag.", "pt": "Eu coloco os livros na mochila escolar.", "es": "Pongo los libros en mi mochila escolar."}}, "リボン": {"ja": "プレゼントに あかい リボンを むすびます。", "speak": "プレゼントに あかい リボンを むすびます。", "tr": {"en": "I tie a red ribbon on the gift.", "vi": "Em thắt dải ruy-băng màu đỏ lên món quà.", "zh": "我在礼物上系上红丝带。", "tl": "Nagtatali ako ng pulang laso sa regalo.", "pt": "Eu amarro uma fita vermelha no presente.", "es": "Ato una cinta roja en el regalo."}}, "ルール": {"ja": "みんなで ルールを まもって あそびます。", "speak": "みんなで ルールを まもって あそびます。", "tr": {"en": "Everyone follows the rules and plays together.", "vi": "Mọi người cùng tuân thủ quy tắc khi chơi.", "zh": "大家遵守规则一起玩。", "tl": "Sumusunod ang lahat sa patakaran habang naglalaro.", "pt": "Todos seguem as regras ao brincar.", "es": "Todos siguen las reglas al jugar."}}, "レモン": {"ja": "レモンは すっぱくて いい かおりです。", "speak": "レモンは すっぱくて いい かおりです。", "tr": {"en": "Lemons are sour and smell nice.", "vi": "Quả chanh vàng có vị chua và mùi thơm.", "zh": "柠檬酸酸的，闻起来很香。", "tl": "Maasim at mabango ang lemon.", "pt": "O limão é azedo e tem um cheiro bom.", "es": "El limón es ácido y huele bien."}}, "ロケット": {"ja": "うちゅうへ ロケットが とんでいきます。", "speak": "うちゅうへ ロケットが とんでいきます。", "tr": {"en": "A rocket flies up into space.", "vi": "Tên lửa bay vút lên vũ trụ.", "zh": "火箭飞向宇宙。", "tl": "Lumilipad ang rocket papunta sa kalawakan.", "pt": "Um foguete voa para o espaço.", "es": "Un cohete vuela hacia el espacio."}}, "ワッフル": {"ja": "おやつに あまい ワッフルを たべます。", "speak": "おやつに あまい ワッフルを たべます。", "tr": {"en": "I eat a sweet waffle for a snack.", "vi": "Em ăn bánh quế ngọt vào bữa xế.", "zh": "点心时间我吃甜甜的华夫饼。", "tl": "Kumakain ako ng matamis na waffle bilang meryenda.", "pt": "Eu como um waffle doce no lanche.", "es": "Como un gofre dulce de merienda."}}, "ヲ": {"ja": "カタカナの ぶんの なかで つかう 「ヲ」です。", "speak": "カタカナの ぶんの なかで つかう お です。", "tr": {"en": "This is 'wo/o', used as a particle in Katakana sentences.", "vi": "Đây là trợ từ 'o' dùng trong câu viết bằng Katakana.", "zh": "这是在片假名句子中使用的助词“ヲ”。", "tl": "Ito ang 'wo/o' na ginagamit sa pangungusap na Katakana.", "pt": "Esta é a partícula 'wo/o' usada em frases em Katakana.", "es": "Esta es la partícula 'wo/o' usada en frases de Katakana."}}, "パン": {"ja": "きょうの きゅうしょくは パンと スープです。", "speak": "きょうの きゅうしょくは パンと スープです。", "tr": {"en": "Today's school lunch is bread and soup.", "vi": "Bữa trưa hôm nay có bánh mì và súp.", "zh": "今天的学校午餐是面包和汤。", "tl": "Tinapay at sabaw ang tanghalian ngayon.", "pt": "O almoço escolar de hoje é pão com sopa.", "es": "El almuerzo escolar de hoy es pan y sopa."}}, "ガラス": {"ja": "まどの ガラスが ピカピカです。", "speak": "まどの ガラスが ピカピカです。", "tr": {"en": "The window glass is shiny and clean.", "vi": "Kính cửa sổ sạch bóng loáng.", "zh": "窗户玻璃擦得亮晶晶的。", "tl": "Makintab at malinis ang salamin ng bintana.", "pt": "O vidro da janela está brilhando de limpo.", "es": "El vidrio de la ventana está reluciente."}}, "ピザ": {"ja": "かぞくで あつあつの ピザを たべます。", "speak": "かぞくで あつあつの ピザを たべます。", "tr": {"en": "I eat hot pizza with my family.", "vi": "Em ăn bánh pizza nóng hổi cùng gia đình.", "zh": "我和家人一起吃热腾腾的披萨。", "tl": "Kumakain ako ng mainit na pizza kasama ang pamilya.", "pt": "Eu como pizza quentinha com minha família.", "es": "Como pizza caliente con mi familia."}}, "ジュース": {"ja": "つめたい オレンジ ジュースを のみます。", "speak": "つめたい オレンジ ジュースを のみます。", "tr": {"en": "I drink cold orange juice.", "vi": "Em uống nước ép cam mát lạnh.", "zh": "我喝冰凉的橙汁。", "tl": "Umiinom ako ng malamig na orange juice.", "pt": "Eu bebo suco de laranja gelado.", "es": "Bebo jugo de naranja frío."}}, "チーズ": {"ja": "パンに チーズを のせて たべます。", "speak": "パンに チーズを のせて たべます。", "tr": {"en": "I put cheese on bread and eat it.", "vi": "Em đặt phô mai lên bánh mì rồi ăn.", "zh": "我在面包上放上奶酪一起吃。", "tl": "Naglalagay ako ng keso sa tinapay at kinakain ito.", "pt": "Eu coloco queijo no pão para comer.", "es": "Pongo queso en el pan y lo como."}}, "パンダ": {"ja": "どうぶつえんで パンダを みました。", "speak": "どうぶつえんで パンダを みました。", "tr": {"en": "I saw a panda at the zoo.", "vi": "Em đã nhìn thấy gấu trúc ở sở thú.", "zh": "我在动物园看到了大熊猫。", "tl": "Nakakita ako ng panda sa zoo.", "pt": "Eu vi um panda no zoológico.", "es": "Vi un panda en el zoológico."}}, "バス": {"ja": "バスに のって えんそくへ いきます。", "speak": "バスに のって えんそくへ いきます。", "tr": {"en": "We ride a bus to go on a field trip.", "vi": "Chúng em đi xe buýt để đi dã ngoại.", "zh": "我们坐公交车去远足。", "tl": "Sumasakay kami ng bus papunta sa field trip.", "pt": "Pegamos o ônibus para ir à excursão.", "es": "Tomamos el autobús para ir de excursión."}}, "ピアノ": {"ja": "おんがくしつで ピアノの おとを ききます。", "speak": "おんがくしつで ピアノの おとを ききます。", "tr": {"en": "I listen to the piano in the music room.", "vi": "Em nghe tiếng đàn piano trong phòng âm nhạc.", "zh": "我在音乐教室听钢琴声。", "tl": "Nakikinig ako sa tunog ng piyano sa silid-musika.", "pt": "Eu ouço o piano na sala de música.", "es": "Escucho el piano en la sala de música."}}, "プール": {"ja": "なつは プールで およぎます。", "speak": "なつは プールで およぎます。", "tr": {"en": "In summer, I swim in the swimming pool.", "vi": "Mùa hè em bơi ở bể bơi.", "zh": "夏天我在游泳池里游泳。", "tl": "Sa tag-init, lumalangoy ako sa swimming pool.", "pt": "No verão, eu nado na piscina.", "es": "En verano, nado en la piscina."}}, "シャツ": {"ja": "しろい たいそうぎの シャツを きます。", "speak": "しろい たいそうぎの シャツを きます。", "tr": {"en": "I wear a white gym shirt.", "vi": "Em mặc áo thể dục màu trắng.", "zh": "我穿白色的体操服上衣。", "tl": "Nagsusuot ako ng puting kamiseta pang-P.E.", "pt": "Eu visto uma camiseta branca de ginástica.", "es": "Llevo una camiseta blanca de gimnasia."}}, "クレヨン": {"ja": "クレヨンで にじの えを かきます。", "speak": "クレヨンで にじの えを かきます。", "tr": {"en": "I draw a rainbow picture with crayons.", "vi": "Em vẽ bức tranh cầu vồng bằng bút sáp màu.", "zh": "我用蜡笔画了一幅彩虹画。", "tl": "Gumuguhit ako ng bahaghari gamit ang krayola.", "pt": "Eu desenho um arco-íris com giz de cera.", "es": "Dibujo un arcoíris con crayones."}}, "ライオン": {"ja": "ライオンは おおきな こえで ほえます。", "speak": "ライオンは おおきな こえで ほえます。", "tr": {"en": "A lion roars in a loud voice.", "vi": "Con sư tử gầm lên tiếng rất to.", "zh": "狮子发出响亮的吼声。", "tl": "Umaatungal nang malakas ang leon.", "pt": "O leão ruge com uma voz bem alta.", "es": "El león ruge con una voz muy fuerte."}}};
+
       const BASE_PATHS = {
         // --- ひらがな (48字) ---
         'あ': ['M 24 28 Q 48 26 72 24', 'M 47 14 Q 44 48 48 82', 'M 64 40 Q 48 74 26 74 Q 18 62 32 50 Q 54 40 74 52 Q 84 66 64 82'],
@@ -3149,8 +3585,31 @@
         });
       }
 
+      const SMALL_KANA_MAP = {
+        'ぁ':'あ','ぃ':'い','ぅ':'う','ぇ':'え','ぉ':'お',
+        'ゃ':'や','ゅ':'ゆ','ょ':'よ',
+        'ァ':'ア','ィ':'イ','ゥ':'ウ','ェ':'エ','ォ':'オ',
+        'ャ':'ヤ','ュ':'ユ','ョ':'ヨ'
+      };
+
+      function scaleSmallKanaPath(d) {
+        return d.replace(/([MLQ])\s*([0-9.]+)\s+([0-9.]+)(?:\s+([0-9.]+)\s+([0-9.]+))?/g, function (_, cmd, x1, y1, x2, y2) {
+          const nx1 = (Number(x1) * 0.70 + 17).toFixed(1);
+          const ny1 = (Number(y1) * 0.70 + 24).toFixed(1);
+          if (cmd === 'Q') {
+            const nx2 = (Number(x2) * 0.70 + 17).toFixed(1);
+            const ny2 = (Number(y2) * 0.70 + 24).toFixed(1);
+            return `Q ${nx1} ${ny1} ${nx2} ${ny2}`;
+          }
+          return `${cmd} ${nx1} ${ny1}`;
+        });
+      }
+
       function getCharStrokes(ch) {
         if (BASE_PATHS[ch]) return BASE_PATHS[ch];
+        if (SMALL_KANA_MAP[ch] && BASE_PATHS[SMALL_KANA_MAP[ch]]) {
+          return BASE_PATHS[SMALL_KANA_MAP[ch]].map(scaleSmallKanaPath);
+        }
         if (DAKUTEN_MAP[ch] && BASE_PATHS[DAKUTEN_MAP[ch]]) {
           return BASE_PATHS[DAKUTEN_MAP[ch]].map(shiftPathLeft).concat([
             'M 73 15 L 81 24',
@@ -3526,10 +3985,14 @@
 
       const State = {
         script: 'hira',       // 'hira' | 'kata'
+        wordMode: false,      // true: ことば1文字ずつなぞりモード
         activity: 'trace',    // 'trace' | 'listen' | 'match' | 'vocab'
         lang: 'none',         // 'none' | 'en' | 'vi' | 'zh' | 'tl' | 'pt' | 'es'
         missionIdx: 0,
         charIdx: 0,
+        wordCharIdx: 0,
+        wordSlotsDone: {},
+        wordAdvanceTimer: null,
         guideLevel: 'guide',  // 'guide' | 'faint' | 'blank'
         strokeStep: 0,
         animTimer: null,
@@ -3540,6 +4003,7 @@
           kataCharsDone: {},
           kataMissionsCleared: {},
           kanaStars: { hira: {}, kata: {} },
+          wordStars: { hira: {}, kata: {} },
           vocabStars: 0,
           vocabClears: 0,
           karutaClears: 0,
@@ -3581,6 +4045,11 @@
               }
               if (!State.progress.kanaStars.hira) State.progress.kanaStars.hira = {};
               if (!State.progress.kanaStars.kata) State.progress.kanaStars.kata = {};
+              if (!State.progress.wordStars || typeof State.progress.wordStars !== 'object') {
+                State.progress.wordStars = { hira: {}, kata: {} };
+              }
+              if (!State.progress.wordStars.hira) State.progress.wordStars.hira = {};
+              if (!State.progress.wordStars.kata) State.progress.wordStars.kata = {};
               if (typeof State.progress.vocabStars !== 'number') State.progress.vocabStars = 0;
               if (typeof State.progress.vocabClears !== 'number') State.progress.vocabClears = 0;
             }
@@ -3653,6 +4122,61 @@
         return tier;
       }
 
+      function getCleanWord(item) {
+        if (!item || !item.w) return '';
+        let w = String(item.w);
+        if (w.indexOf('/') !== -1) {
+          w = w.split('/').pop();
+        }
+        return w.replace(/[\s　]+/g, '').trim();
+      }
+
+      function getCleanWordChars(item) {
+        return Array.from(getCleanWord(item));
+      }
+
+      function getActiveTraceChar() {
+        const item = getCurrentCharObj();
+        if (!item) return 'あ';
+        if (State.wordMode) {
+          const chars = getCleanWordChars(item);
+          return chars[State.wordCharIdx] || chars[0] || item.c;
+        }
+        return item.c;
+      }
+
+      function ensureWordStarRecord(script, wordKey) {
+        if (!State.progress.wordStars) State.progress.wordStars = { hira: {}, kata: {} };
+        if (!State.progress.wordStars[script]) State.progress.wordStars[script] = {};
+        const map = State.progress.wordStars[script];
+        if (!map[wordKey]) map[wordKey] = { normal: 0, gold: 0, rainbow: 0 };
+        return map[wordKey];
+      }
+
+      function getWordStarTotals(script, wordKey) {
+        const rec = ensureWordStarRecord(script, wordKey);
+        const total = (rec.normal || 0) + (rec.gold || 0) + (rec.rainbow || 0);
+        return { normal: rec.normal || 0, gold: rec.gold || 0, rainbow: rec.rainbow || 0, total: total };
+      }
+
+      function awardWordStar(wordKey) {
+        const rec = ensureWordStarRecord(State.script, wordKey);
+        let tier = 'normal';
+        if (State.guideLevel === 'blank') {
+          rec.rainbow = (rec.rainbow || 0) + 1;
+          tier = 'rainbow';
+        } else if (State.guideLevel === 'faint') {
+          rec.gold = (rec.gold || 0) + 1;
+          tier = 'gold';
+        } else {
+          rec.normal = (rec.normal || 0) + 1;
+          tier = 'normal';
+        }
+        saveProgress();
+        updateStarSummary();
+        return tier;
+      }
+
       function updateStarSummary() {
         let sumN = 0, sumG = 0, sumR = 0;
         ['hira', 'kata'].forEach((sc) => {
@@ -3667,6 +4191,12 @@
           });
           Object.keys(doneMap || {}).forEach((k) => {
             if (doneMap[k] && !seen[k]) sumN += 1;
+          });
+          const wMap = (State.progress.wordStars && State.progress.wordStars[sc]) || {};
+          Object.keys(wMap).forEach((wk) => {
+            sumN += wMap[wk].normal || 0;
+            sumG += wMap[wk].gold || 0;
+            sumR += wMap[wk].rainbow || 0;
           });
         });
         sumG += (State.progress.vocabStars || 0);
@@ -3700,7 +4230,22 @@
       }
 
 
+      function speakSingleGlyph(ch) {
+        if (ch === 'っ' || ch === 'ッ') {
+          Speech.speak('ちいさい つ', 'ja-JP');
+        } else if (ch === 'ー') {
+          Speech.speak('のばすおと', 'ja-JP');
+        } else if (ch === 'を' || ch === 'ヲ') {
+          Speech.speak('お', 'ja-JP');
+        } else if (SMALL_KANA_MAP[ch]) {
+          Speech.speak('ちいさい ' + SMALL_KANA_MAP[ch], 'ja-JP');
+        } else {
+          Speech.speak(ch, 'ja-JP');
+        }
+      }
+
       function speakKanaChar(item) {
+        if (typeof item === 'string') { speakSingleGlyph(item); return; }
         if (item.c === 'っ' || item.c === 'ッ') {
           Speech.speak('ちいさい つ。きって。', 'ja-JP');
         } else if (item.c === 'ー') {
@@ -3751,6 +4296,7 @@
         if (ch) {
           $('word-meaning').textContent = getWordMeaning(ch.w);
           $('tip-i18n').textContent = (pack.tips && pack.tips[ch.tipKey]) ? pack.tips[ch.tipKey] : '';
+          renderWordUsagePanel(ch);
         }
         renderTraceBoard();
         if (State.activity === 'listen' && State.lq.current) {
@@ -3794,10 +4340,10 @@
       }
 
       function renderTraceBoard(animHighlightIdx) {
-        const ch = getCurrentCharObj();
-        const strokes = getCharStrokes(ch.c);
+        const activeChar = getActiveTraceChar();
+        const strokes = getCharStrokes(activeChar);
         const total = strokes.length;
-        const accentColor = State.script === 'hira' ? '#0f766e' : '#4338ca';
+        const accentColor = State.wordMode ? '#ea580c' : (State.script === 'hira' ? '#0f766e' : '#4338ca');
 
         const layerModel = $('layer-model');
         const layerDone = $('layer-completed');
@@ -3936,8 +4482,9 @@
 
         wrap.addEventListener('pointerdown', (e) => {
           e.preventDefault();
-          const ch = getCurrentCharObj();
-          const strokes = getCharStrokes(ch.c);
+          clearTimeout(State.wordAdvanceTimer);
+          const activeChar = getActiveTraceChar();
+          const strokes = getCharStrokes(activeChar);
           // すでに完成している場合はリセットして1画目から書き直せるようにする
           if (State.strokeStep >= strokes.length) {
             State.strokeStep = 0;
@@ -3966,7 +4513,8 @@
           livePath.setAttribute('d', '');
 
           const ch = getCurrentCharObj();
-          const strokes = getCharStrokes(ch.c);
+          const activeChar = getActiveTraceChar();
+          const strokes = getCharStrokes(activeChar);
           if (State.strokeStep >= strokes.length) return;
 
           const targetD = strokes[State.strokeStep];
@@ -3975,16 +4523,20 @@
             State.strokeStep += 1;
             renderTraceBoard();
             if (State.strokeStep >= strokes.length) {
-              const tier = awardCharStar(ch.c);
-              if (tier === 'rainbow') Sound.rainbow();
-              else if (tier === 'gold') Sound.gold();
-              else Sound.ok();
-              renderCharGrid();
-              speakKanaChar(ch);
-              const jpMsg = tier === 'rainbow' ? `「${ch.c}」にじいろの ほし ゲット！` : (tier === 'gold' ? `「${ch.c}」きんの ほし ゲット！` : `「${ch.c}」ほし ゲット！`);
-              const subKey = tier === 'rainbow' ? 'starRainbowGot' : (tier === 'gold' ? 'starGoldGot' : 'starNormalGot');
-              const subMsg = t(subKey);
-              showToast(subMsg ? `${jpMsg} / ${subMsg}` : jpMsg);
+              if (State.wordMode) {
+                handleWordCharCompleted(ch, activeChar);
+              } else {
+                const tier = awardCharStar(ch.c);
+                if (tier === 'rainbow') Sound.rainbow();
+                else if (tier === 'gold') Sound.gold();
+                else Sound.ok();
+                renderCharGrid();
+                speakKanaChar(ch);
+                const jpMsg = tier === 'rainbow' ? `「${ch.c}」にじいろの ほし ゲット！` : (tier === 'gold' ? `「${ch.c}」きんの ほし ゲット！` : `「${ch.c}」ほし ゲット！`);
+                const subKey = tier === 'rainbow' ? 'starRainbowGot' : (tier === 'gold' ? 'starGoldGot' : 'starNormalGot');
+                const subMsg = t(subKey);
+                showToast(subMsg ? `${jpMsg} / ${subMsg}` : jpMsg);
+              }
             } else {
               Sound.step(finishedIdx);
             }
@@ -4000,8 +4552,7 @@
 
       function playStrokeAnimation() {
         clearInterval(State.animTimer);
-        const ch = getCurrentCharObj();
-        const strokes = getCharStrokes(ch.c);
+        const strokes = getCharStrokes(getActiveTraceChar());
         let idx = 0;
         renderTraceBoard(0);
         Sound.tap();
@@ -4041,8 +4592,11 @@
           }
           btn.addEventListener('click', () => {
             Sound.tap();
+            clearTimeout(State.wordAdvanceTimer);
             State.missionIdx = idx;
             State.charIdx = 0;
+            State.wordCharIdx = 0;
+            State.wordSlotsDone = {};
             State.strokeStep = 0;
             renderMissionStrip();
             renderCharGrid();
@@ -4054,21 +4608,26 @@
         });
       }
 
+      const SLOT_CHECK_SVG = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8.5 6.5 12 13 4.5"/></svg>`;
+
       function renderCharGrid() {
         const m = getCurrentMission();
         const doneMap = getDoneCharsMap();
         $('mission-title').innerHTML = m.title;
-        $('mission-title').style.color = State.script === 'hira' ? 'var(--teal-dark)' : 'var(--indigo-dark)';
+        $('mission-title').style.color = State.wordMode
+          ? 'var(--persimmon-dark)'
+          : (State.script === 'hira' ? 'var(--teal-dark)' : 'var(--indigo-dark)');
         $('mission-romaji').textContent = m.romaji;
 
+        // 1. かな1文字リスト（縦1列）
         const grid = $('char-grid');
         grid.innerHTML = '';
-        let doneCount = 0;
+        let charDoneCount = 0;
 
         m.chars.forEach((item, idx) => {
           const stars = getCharStarTotals(State.script, item.c);
           const isDone = Boolean(doneMap[item.c]) || stars.total > 0;
-          if (isDone) doneCount++;
+          if (isDone) charDoneCount++;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'btn char-btn';
@@ -4077,8 +4636,10 @@
           if (stars.rainbow > 0) btn.classList.add('has-rainbow');
           else if (stars.gold > 0) btn.classList.add('has-gold');
           btn.innerHTML = `
-            <span class="char-btn-glyph">${item.c}</span>
-            <span class="char-btn-romaji">${item.r}</span>
+            <span class="char-btn-left">
+              <span class="char-btn-glyph">${item.c}</span>
+              <span class="char-btn-romaji">${item.r}</span>
+            </span>
             ${buildCharStarsHtml(stars)}
           `;
           btn.addEventListener('click', () => {
@@ -4092,19 +4653,171 @@
           grid.appendChild(btn);
         });
 
-        const pct = Math.round((doneCount / m.chars.length) * 100);
+        // 2. ことば一覧（独立要素 #word-grid・縦1列）
+        const wGrid = $('word-grid');
+        let wordDoneCount = 0;
+        if (wGrid) {
+          wGrid.innerHTML = '';
+          m.chars.forEach((item, idx) => {
+            const cleanW = getCleanWord(item);
+            const wStars = getWordStarTotals(State.script, cleanW);
+            const isWDone = wStars.total > 0;
+            if (isWDone) wordDoneCount++;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn word-list-btn';
+            if (idx === State.charIdx) btn.classList.add('is-active');
+            if (isWDone) btn.classList.add('is-done');
+            if (wStars.rainbow > 0) btn.classList.add('has-rainbow');
+            else if (wStars.gold > 0) btn.classList.add('has-gold');
+            btn.innerHTML = `
+              <span class="word-list-top">
+                <span class="word-list-jp">${cleanW}</span>
+                ${buildCharStarsHtml(wStars)}
+              </span>
+              <span class="word-list-romaji">${item.wr}</span>
+            `;
+            btn.addEventListener('click', () => {
+              clearTimeout(State.wordAdvanceTimer);
+              Sound.tap();
+              State.charIdx = idx;
+              State.wordCharIdx = 0;
+              State.wordSlotsDone = {};
+              State.strokeStep = 0;
+              renderCharGrid();
+              loadSelectedCharacter();
+              Speech.speak(cleanW, 'ja-JP');
+            });
+            wGrid.appendChild(btn);
+          });
+        }
+
+        const countNow = State.wordMode ? wordDoneCount : charDoneCount;
+        const pct = Math.round((countNow / m.chars.length) * 100);
         $('mission-progress-fill').style.width = pct + '%';
-        $('mission-progress-text').textContent = doneCount + ' / ' + m.chars.length;
+        $('mission-progress-text').textContent = countNow + ' / ' + m.chars.length;
+      }
+
+      function renderWordSlotsBar() {
+        const bar = $('word-slots-bar');
+        if (!bar) return;
+        const ch = getCurrentCharObj();
+        const chars = getCleanWordChars(ch);
+        bar.classList.toggle('is-long-word', chars.length >= 6);
+        bar.innerHTML = '';
+
+        chars.forEach((glyph, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn word-slot-btn';
+          const isDone = Boolean(State.wordSlotsDone[idx]);
+          if (isDone) btn.classList.add('is-done');
+          if (idx === State.wordCharIdx) btn.classList.add('is-current');
+          btn.innerHTML = `<span>${glyph}</span>${isDone ? `<span class="slot-check-ico" aria-hidden="true">${SLOT_CHECK_SVG}</span>` : ''}`;
+          btn.addEventListener('click', () => {
+            clearTimeout(State.wordAdvanceTimer);
+            Sound.tap();
+            State.wordCharIdx = idx;
+            State.strokeStep = 0;
+            renderWordSlotsBar();
+            updateActiveWordCharUI();
+            renderTraceBoard();
+            speakSingleGlyph(glyph);
+          });
+          bar.appendChild(btn);
+        });
+        updateActiveWordCharUI();
+      }
+
+      function updateActiveWordCharUI() {
+        const ch = getCurrentCharObj();
+        const chars = getCleanWordChars(ch);
+        const activeChar = getActiveTraceChar();
+        $('btn-speak-char-label').textContent = `「${activeChar}」`;
+        const pill = $('word-step-pill');
+        if (pill) {
+          const labelSub = t('wordCharStepLabel');
+          pill.textContent = labelSub
+            ? `${labelSub} ${State.wordCharIdx + 1} / ${chars.length}`
+            : `${State.wordCharIdx + 1} / ${chars.length} もじ`;
+        }
+      }
+
+      function renderWordUsagePanel(ch) {
+        const titleEl = $('usage-title-stack');
+        if (titleEl) {
+          titleEl.innerHTML = aPlanHtml(t('wordUsageTitle'), 'つかいかた');
+        }
+        const ex = WORD_EXAMPLES[ch.w];
+        const jaEl = $('word-example-ja');
+        const trEl = $('word-example-i18n');
+        if (jaEl) {
+          jaEl.innerHTML = ex ? ex.ja : `「${getCleanWord(ch)}」を つかってみよう。`;
+        }
+        if (trEl) {
+          const trText = (State.lang !== 'none' && ex && ex.tr)
+            ? (ex.tr[State.lang] || ex.tr.en || '')
+            : '';
+          trEl.textContent = trText;
+        }
+      }
+
+      function handleWordCharCompleted(item, completedGlyph) {
+        const chars = getCleanWordChars(item);
+        const cleanW = getCleanWord(item);
+        State.wordSlotsDone[State.wordCharIdx] = true;
+        renderWordSlotsBar();
+
+        let allDone = true;
+        let nextIdx = -1;
+        for (let i = State.wordCharIdx + 1; i < chars.length; i++) {
+          if (!State.wordSlotsDone[i]) { nextIdx = i; break; }
+        }
+        if (nextIdx === -1) {
+          for (let i = 0; i < chars.length; i++) {
+            if (!State.wordSlotsDone[i]) { nextIdx = i; break; }
+          }
+        }
+        if (nextIdx !== -1) allDone = false;
+
+        if (allDone) {
+          const tier = awardWordStar(cleanW);
+          if (tier === 'rainbow') Sound.rainbow();
+          else if (tier === 'gold') Sound.gold();
+          else Sound.fanfare();
+          renderCharGrid();
+          Speech.speak(cleanW, 'ja-JP');
+          const jpMsg = tier === 'rainbow'
+            ? `「${cleanW}」かんせい！にじいろの ほし ゲット！`
+            : (tier === 'gold' ? `「${cleanW}」かんせい！きんの ほし ゲット！` : `「${cleanW}」かんせい！ほし ゲット！`);
+          const subKey = tier === 'rainbow' ? 'starRainbowGot' : (tier === 'gold' ? 'starGoldGot' : 'starNormalGot');
+          const subMsg = t(subKey);
+          showToast(subMsg ? `${jpMsg} / ${subMsg}` : jpMsg);
+        } else {
+          Sound.ok();
+          speakSingleGlyph(completedGlyph);
+          const nextGlyph = chars[nextIdx];
+          showToast(`「${completedGlyph}」OK！つぎは「${nextGlyph}」`);
+          clearTimeout(State.wordAdvanceTimer);
+          State.wordAdvanceTimer = setTimeout(() => {
+            State.wordCharIdx = nextIdx;
+            State.strokeStep = 0;
+            renderWordSlotsBar();
+            renderTraceBoard();
+          }, 480);
+        }
       }
 
       function loadSelectedCharacter() {
         clearInterval(State.animTimer);
+        clearTimeout(State.wordAdvanceTimer);
         const ch = getCurrentCharObj();
+        const cleanW = getCleanWord(ch);
         $('word-svg-box').innerHTML = WORD_SVGS[ch.svg] || WORD_SVGS.sun;
-        $('word-jp-big').textContent = ch.w;
+        $('word-jp-big').textContent = State.wordMode ? cleanW : ch.w;
         $('word-romaji-big').textContent = ch.wr;
         $('word-meaning').textContent = getWordMeaning(ch.w);
-        $('btn-speak-char-label').textContent = `「${ch.c}」`;
+        $('btn-speak-char-label').textContent = `「${getActiveTraceChar()}」`;
 
         $('pair-glyph-box').textContent = ch.pair;
         $('pair-label').innerHTML = State.script === 'hira'
@@ -4115,6 +4828,10 @@
         const pack = I18N[State.lang] || I18N.none;
         $('tip-i18n').textContent = (pack.tips && pack.tips[ch.tipKey]) ? pack.tips[ch.tipKey] : '';
 
+        renderWordUsagePanel(ch);
+        if (State.wordMode) {
+          renderWordSlotsBar();
+        }
         renderTraceBoard();
       }
 
@@ -4264,7 +4981,7 @@
 
 
       /* ====================================================================
-         10-B. ④ 基本用語クイズ（2段階操作：タップ発声 ➔ これにする！ / A案）
+         10-B. ④ 基本用語クイズ（2段階操作：タップ発声 -> これにする！ / A案）
          ==================================================================== */
       const SPK_ICON_SVG = `<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
 
@@ -4450,22 +5167,43 @@
       /* ====================================================================
          11. 切替制御 & イベント登録 & 初期化
          ==================================================================== */
-      function setScript(script) {
-        State.script = script;
-        State.charIdx = 0;
-        State.strokeStep = 0;
-        const isKata = (script === 'kata');
-        document.body.classList.toggle('is-kata', isKata);
+      function updateScriptSwitchUI() {
+        const isKata = (State.script === 'kata');
+        const isWord = Boolean(State.wordMode);
+        document.body.classList.toggle('is-kata', isKata && !isWord);
+        document.body.classList.toggle('is-word-mode', isWord);
 
-        $('btn-script-hira').className = 'btn script-btn' + (!isKata ? ' is-hira-active' : '');
-        $('btn-script-kata').className = 'btn script-btn' + (isKata ? ' is-kata-active' : '');
+        $('btn-script-hira').className = 'btn script-btn' + (!isWord && !isKata ? ' is-hira-active' : '');
+        $('btn-script-hira').setAttribute('aria-selected', (!isWord && !isKata) ? 'true' : 'false');
+        $('btn-script-kata').className = 'btn script-btn' + (!isWord && isKata ? ' is-kata-active' : '');
+        $('btn-script-kata').setAttribute('aria-selected', (!isWord && isKata) ? 'true' : 'false');
+        $('btn-script-word').className = 'btn script-btn' + (isWord ? ' is-word-active' : '');
+        $('btn-script-word').setAttribute('aria-selected', isWord ? 'true' : 'false');
 
-        $('btn-anim-stroke').className = 'btn ' + (isKata ? 'btn-indigo' : 'btn-teal');
-        $('btn-step-skip').className = 'btn ' + (isKata ? 'btn-soft-indigo' : 'btn-soft-teal');
-        $('btn-speak-word').className = 'btn ' + (isKata ? 'btn-indigo' : 'btn-teal');
+        const wHira = $('btn-word-hira');
+        const wKata = $('btn-word-kata');
+        if (wHira) wHira.className = 'btn wscript-btn' + (!isKata ? ' is-active-hira' : '');
+        if (wKata) wKata.className = 'btn wscript-btn' + (isKata ? ' is-active-kata' : '');
+
+        const primaryBtn = isWord ? 'btn-persimmon' : (isKata ? 'btn-indigo' : 'btn-teal');
+        const softBtn = isWord ? 'btn-soft-persimmon' : (isKata ? 'btn-soft-indigo' : 'btn-soft-teal');
+        $('btn-anim-stroke').className = 'btn ' + primaryBtn;
+        $('btn-step-skip').className = 'btn ' + softBtn;
+        $('btn-speak-word').className = 'btn ' + primaryBtn;
         $('btn-lq-listen').className = 'btn ' + (isKata ? 'btn-indigo' : 'btn-teal');
         $('btn-lq-next').className = 'btn ' + (isKata ? 'btn-indigo' : 'btn-teal');
         $('btn-mq-next').className = 'btn ' + (isKata ? 'btn-indigo' : 'btn-teal');
+      }
+
+      function setScript(script, keepWordMode) {
+        clearTimeout(State.wordAdvanceTimer);
+        State.script = script;
+        if (!keepWordMode) State.wordMode = false;
+        State.charIdx = 0;
+        State.wordCharIdx = 0;
+        State.wordSlotsDone = {};
+        State.strokeStep = 0;
+        updateScriptSwitchUI();
 
         renderMissionStrip();
         renderCharGrid();
@@ -4474,9 +5212,29 @@
         if (State.activity === 'match') startMatchQuiz();
       }
 
+      function setWordMode(enabled) {
+        clearTimeout(State.wordAdvanceTimer);
+        State.wordMode = Boolean(enabled);
+        State.wordCharIdx = 0;
+        State.wordSlotsDone = {};
+        State.strokeStep = 0;
+        if (State.wordMode && State.activity !== 'trace') {
+          setActivity('trace');
+        }
+        updateScriptSwitchUI();
+        renderMissionStrip();
+        renderCharGrid();
+        loadSelectedCharacter();
+      }
+
       function setActivity(act) {
+        clearTimeout(State.wordAdvanceTimer);
         State.activity = act;
         Speech.stop();
+        if (act !== 'trace' && State.wordMode) {
+          State.wordMode = false;
+          updateScriptSwitchUI();
+        }
         document.body.classList.toggle('is-vocab-mode', act === 'vocab');
         ['trace', 'listen', 'match', 'vocab'].forEach((a) => {
           const btn = $('btn-act-' + a);
@@ -4507,8 +5265,11 @@
           updateSpeedLabel();
         });
 
-        $('btn-script-hira').addEventListener('click', () => { Sound.tap(); setScript('hira'); });
-        $('btn-script-kata').addEventListener('click', () => { Sound.tap(); setScript('kata'); });
+        $('btn-script-hira').addEventListener('click', () => { Sound.tap(); setScript('hira', false); });
+        $('btn-script-kata').addEventListener('click', () => { Sound.tap(); setScript('kata', false); });
+        $('btn-script-word').addEventListener('click', () => { Sound.tap(); setWordMode(true); });
+        $('btn-word-hira').addEventListener('click', () => { Sound.tap(); setScript('hira', true); });
+        $('btn-word-kata').addEventListener('click', () => { Sound.tap(); setScript('kata', true); });
 
         $('btn-act-trace').addEventListener('click', () => { Sound.tap(); setActivity('trace'); });
         $('btn-act-listen').addEventListener('click', () => { Sound.tap(); setActivity('listen'); });
@@ -4530,8 +5291,8 @@
 
         $('btn-anim-stroke').addEventListener('click', playStrokeAnimation);
         $('btn-step-skip').addEventListener('click', () => {
-          const ch = getCurrentCharObj();
-          const strokes = getCharStrokes(ch.c);
+          const activeChar = getActiveTraceChar();
+          const strokes = getCharStrokes(activeChar);
           if (State.strokeStep < strokes.length) {
             Sound.step(State.strokeStep);
             State.strokeStep += 1;
@@ -4539,13 +5300,46 @@
           }
         });
         $('btn-reset-stroke').addEventListener('click', () => {
+          clearTimeout(State.wordAdvanceTimer);
           Sound.tap();
           State.strokeStep = 0;
           renderTraceBoard();
         });
         $('btn-mark-done').addEventListener('click', () => {
+          clearTimeout(State.wordAdvanceTimer);
           const m = getCurrentMission();
           const ch = getCurrentCharObj();
+          if (State.wordMode) {
+            const chars = getCleanWordChars(ch);
+            const cleanW = getCleanWord(ch);
+            State.wordSlotsDone[State.wordCharIdx] = true;
+            if (State.wordCharIdx < chars.length - 1) {
+              Sound.step(State.wordCharIdx);
+              State.wordCharIdx += 1;
+              State.strokeStep = 0;
+              renderWordSlotsBar();
+              renderTraceBoard();
+              return;
+            }
+            const tier = awardWordStar(cleanW);
+            if (tier === 'rainbow') Sound.rainbow();
+            else if (tier === 'gold') Sound.gold();
+            else Sound.ok();
+            Speech.speak(cleanW, 'ja-JP');
+            const jpMsg = tier === 'rainbow' ? `「${cleanW}」にじいろの ほし ゲット！` : (tier === 'gold' ? `「${cleanW}」きんの ほし ゲット！` : `「${cleanW}」できたね！ほし +1`);
+            const subKey = tier === 'rainbow' ? 'starRainbowGot' : (tier === 'gold' ? 'starGoldGot' : 'starNormalGot');
+            const subMsg = t(subKey);
+            showToast(subMsg ? `${jpMsg} / ${subMsg}` : jpMsg);
+            if (State.charIdx < m.chars.length - 1) {
+              State.charIdx += 1;
+            }
+            State.wordCharIdx = 0;
+            State.wordSlotsDone = {};
+            State.strokeStep = 0;
+            renderCharGrid();
+            loadSelectedCharacter();
+            return;
+          }
           const tier = awardCharStar(ch.c);
           if (tier === 'rainbow') Sound.rainbow();
           else if (tier === 'gold') Sound.gold();
@@ -4564,11 +5358,19 @@
 
         $('btn-speak-char').addEventListener('click', () => {
           Sound.tap();
-          speakKanaChar(getCurrentCharObj());
+          if (State.wordMode) speakSingleGlyph(getActiveTraceChar());
+          else speakKanaChar(getCurrentCharObj());
         });
         $('btn-speak-word').addEventListener('click', () => {
           Sound.tap();
-          Speech.speak(getCurrentCharObj().w, 'ja-JP');
+          const ch = getCurrentCharObj();
+          Speech.speak(State.wordMode ? getCleanWord(ch) : ch.w, 'ja-JP');
+        });
+        $('btn-speak-example').addEventListener('click', () => {
+          Sound.tap();
+          const ch = getCurrentCharObj();
+          const ex = WORD_EXAMPLES[ch.w];
+          Speech.speak(ex ? ex.speak : getCleanWord(ch), 'ja-JP');
         });
 
         // 対照文字（ひらがな⇔カタカナ）の同じ音の文字へ正確にジャンプ
@@ -4660,10 +5462,11 @@
 
         const urlScript = (params.get('script') || '').trim().toLowerCase();
         if (urlScript === 'kata') State.script = 'kata';
+        else if (urlScript === 'word') State.wordMode = true;
 
         setupSvgPointerTracing();
         bindEvents();
-        setScript(State.script);
+        setScript(State.script, State.wordMode);
         updateStarSummary();
         renderVocabChrome();
         applyLanguage();
